@@ -501,7 +501,7 @@ function normStore() {
   if (!store || typeof store !== 'object') store = { version: 2 };
   store.entries = store.entries || {}; store.favs = Array.isArray(store.favs) ? store.favs : []; store.questions = Array.isArray(store.questions) ? store.questions : []; store.meds = Array.isArray(store.meds) ? store.meds : []; store.doses = (store.doses && typeof store.doses === 'object') ? store.doses : {}; store.lists = store.lists || {}; store.lists.symptoms = store.lists.symptoms || []; ['foods', 'supps', 'meds'].forEach(k => { if (!Array.isArray(store.lists[k])) store.lists[k] = []; });
   if (!Array.isArray(store.places)) store.places = [{ id: 'home', name: 'Home' }, { id: 'work', name: 'Work' }];
-  store.routine = Array.isArray(store.routine) ? store.routine.filter(b => b && Array.isArray(b.days)).map(b => ({ ...b, ctx: b.ctx || {} })) : [];
+  store.routine = Array.isArray(store.routine) ? store.routine.filter(b => b && Array.isArray(b.days)).map(b => { const x = { ...b, ctx: b.ctx || {}, ranges: Array.isArray(b.ranges) ? b.ranges.filter(r => r && num(r.start) && num(r.end)) : (num(b.start) && num(b.end) ? [{ start: b.start, end: b.end }] : []) }; delete x.start; delete x.end; return x; }) : [];
   store.routineRest = (store.routineRest && typeof store.routineRest === 'object') ? store.routineRest : {};
   store.checks = Array.isArray(store.checks) ? store.checks.filter(c => c && c.date && c.ctx) : [];
   store.ctxOpts = (store.ctxOpts && typeof store.ctxOpts === 'object') ? store.ctxOpts : {};
@@ -1164,15 +1164,21 @@ const DOINGP = { Computer: 'at the computer', Phone: 'on the phone', Reading: 'r
 const ctxPhrase = (k, v) => k === 'where' ? 'at ' + v : k === 'pos' ? 'while ' + v.toLowerCase() : 'while ' + (DOINGP[v] || 'doing “' + v + '”');
 const isSleepBlock = b => /sleep|bed|nap/i.test(b.name || '');
 const daysText = d => { const s = [...d].sort().join(''); return s === '0123456' ? 'Every day' : s === '12345' ? 'Mon–Fri' : s === '06' ? 'Sat & Sun' : [1, 2, 3, 4, 5, 6, 0].filter(i => d.includes(i)).map(i => DAY3[i]).join(', ') || 'No days'; };
-function inBlock(b, wd, m) {
-  if (!num(b.start) || !num(b.end) || b.start === b.end) return false;
-  if (b.start < b.end) return b.days.includes(wd) && m >= b.start && m < b.end;
-  return (b.days.includes(wd) && m >= b.start) || (b.days.includes((wd + 6) % 7) && m < b.end);
+const rangesOf = b => b.ranges || [];
+function inRange(b, r, wd, m) {
+  if (!num(r.start) || !num(r.end) || r.start === r.end) return false;
+  if (r.start < r.end) return b.days.includes(wd) && m >= r.start && m < r.end;
+  return (b.days.includes(wd) && m >= r.start) || (b.days.includes((wd + 6) % 7) && m < r.end);
 }
+// Length of the range of block b covering this moment, or null.
+function hitLen(b, wd, m) { let L = null; for (const r of rangesOf(b)) if (inRange(b, r, wd, m)) { const l = span(r.start, r.end); if (L === null || l < L) L = l; } return L; }
+const inBlock = (b, wd, m) => hitLen(b, wd, m) !== null;
+const rangesText = b => rangesOf(b).map(r => fmtTime(r.start) + ' – ' + fmtTime(r.end)).join(', ');
 // The routine block covering this moment (the shortest one if they overlap), or null.
 function routineAt(date, m) {
   const wd = parse(date).getDay(); let best = null;
-  for (const b of store.routine) if (inBlock(b, wd, m) && (!best || span(b.start, b.end) < span(best.start, best.end))) best = b;
+  let bl = null;
+  for (const b of store.routine) { const l = hitLen(b, wd, m); if (l !== null && (bl === null || l < bl)) { best = b; bl = l; } }
   return best;
 }
 // What the routine says about this moment: a block's setting, or "the rest of the time".
@@ -1334,11 +1340,13 @@ function rtFormHTML() {
   return '<div class="card box" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">' + (f.id ? 'Edit' : 'Add to my week') + '</h3>'
     + '<label class="fl">Name<input class="in" id="rfName" value="' + esc(f.name) + '" placeholder="e.g. Work" autocomplete="off"></label>'
     + '<span class="fl" style="font-size:13px">Days</span><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<button class="chip" data-a="rfDay" data-v="' + i + '" aria-pressed="' + f.days.includes(i) + '" style="padding:0">' + DAY3[i].slice(0, 2) + '</button>').join('') + '</div>'
-    + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label class="fl">From<input class="in" type="time" id="rfStart" value="' + pad(Math.floor(f.start / 60)) + ':' + pad(f.start % 60) + '"></label><label class="fl">To<input class="in" type="time" id="rfEnd" value="' + pad(Math.floor(f.end / 60)) + ':' + pad(f.end % 60) + '"></label></div>'
+    + '<span class="fl" style="font-size:13px">Times' + (f.ranges.length > 1 ? ' · ' + f.ranges.length + ' each day' : '') + '</span>' + f.ranges.map((r, i) => '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)' + (f.ranges.length > 1 ? ' 44px' : '') + ';gap:8px;align-items:end"><label class="fl">From<input class="in" type="time" id="rfS' + i + '" value="' + hm(r.start) + '"></label><label class="fl">To<input class="in" type="time" id="rfE' + i + '" value="' + hm(r.end) + '"></label>' + (f.ranges.length > 1 ? '<button class="chip" data-a="rfDelR" data-v="' + i + '" aria-label="Remove time ' + (i + 1) + '" style="min-height:44px;padding:0">✕</button>' : '') + '</div>').join('')
+    + '<button class="chip" data-a="rfAddR" style="align-self:flex-start;border-style:dashed">+ Add another time</button><p class="msg" style="margin:-4px 0 0">For example, a commute to work, to and from lunch, and home.</p>'
     + CTXK.map(sel).join('')
     + '<div style="display:flex;gap:8px"><button class="btn ghost" data-a="rfCancel" style="flex:none;width:auto">Cancel</button><button class="btn" data-a="rfSave" style="flex:1">Save</button></div></div>';
 }
-function readRtForm() { if (!rtForm || !$('rfName')) return; rtForm.name = $('rfName').value.trim(); const tm = id => { const [h, m] = ($(id).value || '').split(':').map(Number); return num(h) ? h * 60 + m : null; }; const s = tm('rfStart'), e = tm('rfEnd'); if (s !== null) rtForm.start = s; if (e !== null) rtForm.end = e; CTXK.forEach(k => rtForm.ctx[k] = $('rf_' + k).value); }
+const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+function readRtForm() { if (!rtForm || !$('rfName')) return; rtForm.name = $('rfName').value.trim(); const tm = id => { const el = $(id); if (!el) return null; const [h, m] = (el.value || '').split(':').map(Number); return num(h) ? h * 60 + m : null; }; rtForm.ranges.forEach((r, i) => { const s2 = tm('rfS' + i), e2 = tm('rfE' + i); if (s2 !== null) r.start = s2; if (e2 !== null) r.end = e2; }); CTXK.forEach(k => rtForm.ctx[k] = $('rf_' + k).value); }
 function placesHTML() {
   const P = store.places;
   return '<p class="msg" style="color:var(--ink);font-size:16px">Places show up as buttons under “Where” when you log. Saving a location is optional: it lets the app fill in “Where” by itself.</p>'
@@ -1351,13 +1359,13 @@ const RCOL = ['#B45309', '#4F46E5', '#0F766E', '#BE185D', '#0284C7', '#15803D', 
 // A Monday-to-Sunday chart of the routine: one 24-hour bar per day.
 function weekChart() {
   const R = store.routine, col = b => RCOL[R.indexOf(b) % RCOL.length];
-  const seg = (b, a, z) => '<button data-a="rfEdit" data-v="' + esc(b.id) + '" aria-label="' + esc(b.name + ' ' + fmtTime(b.start) + ' to ' + fmtTime(b.end)) + '" style="position:absolute;top:0;bottom:0;left:' + (a / 14.4) + '%;width:' + Math.max(0.8, (z - a) / 14.4) + '%;background:' + col(b) + ';border-radius:3px;padding:0;min-height:0"></button>';
+  const seg = (b, a, z) => '<button data-a="rfEdit" data-v="' + esc(b.id) + '" aria-label="' + esc(b.name + ' ' + fmtTime(a % 1440) + ' to ' + fmtTime(z % 1440)) + '" style="position:absolute;top:0;bottom:0;left:' + (a / 14.4) + '%;width:' + Math.max(0.8, (z - a) / 14.4) + '%;background:' + col(b) + ';border-radius:3px;padding:0;min-height:0"></button>';
   let h = '<div class="card box" style="display:flex;flex-direction:column;gap:6px" role="group" aria-label="Week chart">';
   [1, 2, 3, 4, 5, 6, 0].forEach(wd => {
     let bars = '';
-    R.forEach(b => { if (!num(b.start) || !num(b.end) || b.start === b.end) return;
-      if (b.start < b.end) { if (b.days.includes(wd)) bars += seg(b, b.start, b.end); }
-      else { if (b.days.includes(wd)) bars += seg(b, b.start, 1440); if (b.days.includes((wd + 6) % 7)) bars += seg(b, 0, b.end); } });
+    R.forEach(b => rangesOf(b).forEach(r => { if (!num(r.start) || !num(r.end) || r.start === r.end) return;
+      if (r.start < r.end) { if (b.days.includes(wd)) bars += seg(b, r.start, r.end); }
+      else { if (b.days.includes(wd)) bars += seg(b, r.start, 1440); if (b.days.includes((wd + 6) % 7)) bars += seg(b, 0, r.end); } }));
     h += '<div style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center"><span style="font-size:13px;font-weight:700">' + DAY3[wd] + '</span><span style="position:relative;height:22px;border-radius:4px;background:var(--soft)">' + bars + '</span></div>';
   });
   h += '<div style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px"><span></span><span style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></span></div>';
@@ -1368,10 +1376,10 @@ function weekHTML() {
   const R = store.routine, rest = store.routineRest || {};
   let h = '<p class="msg" style="color:var(--ink);font-size:16px">Your regular times, like work and sleep. They pre-fill “The setting” when you log, and Insights uses them to know what’s normal for you.</p>';
   if (rtForm) return h + rtFormHTML();
-  if (R.length) h += weekChart() + '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => a.start - b.start).map(b => { const ov = overlapsOf(b); return '<div class="row2"><span class="cic" style="background:' + RCOL[R.indexOf(b) % RCOL.length] + ';width:14px;height:14px;flex:none"></span><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + fmtTime(b.start) + ' – ' + fmtTime(b.end) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + (ov.length ? '<br>Overlaps ' + esc(ov.map(o => o.name).join(', ')) + ': the shorter one is used' : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove ' + esc(b.name) + '">✕</button></div>'; }).join('') + '</div>';
+  if (R.length) h += weekChart() + '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => (rangesOf(a)[0]?.start ?? 0) - (rangesOf(b)[0]?.start ?? 0)).map(b => { const ov = overlapsOf(b); return '<div class="row2"><span class="cic" style="background:' + RCOL[R.indexOf(b) % RCOL.length] + ';width:14px;height:14px;flex:none"></span><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + rangesText(b) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + (ov.length ? '<br>Overlaps ' + esc(ov.map(o => o.name).join(', ')) + ': the shorter one is used' : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove ' + esc(b.name) + '">✕</button></div>'; }).join('') + '</div>';
   else h += '<p class="msg">Nothing yet. Start with one of these, then adjust:</p>';
   const tpl = Object.entries(RT_TPL).filter(([, t]) => !R.some(b => b.name.toLowerCase() === t.name.toLowerCase()));
-  if (tpl.length) h += '<div class="chips">' + tpl.map(([k, t]) => '<button class="chip" data-a="rfTpl" data-v="' + k + '">+ ' + esc(t.name) + ' · ' + daysText(t.days) + ' ' + fmtTime(t.start).replace(':00', '') + '–' + fmtTime(t.end).replace(':00', '') + '</button>').join('') + '</div>';
+  if (tpl.length) h += '<div class="chips">' + tpl.map(([k, t]) => '<button class="chip" data-a="rfTpl" data-v="' + k + '">+ ' + esc(t.name) + ' · ' + daysText(t.days) + ' ' + (t.ranges.length > 1 ? t.ranges.length + ' times a day' : fmtTime(t.ranges[0].start).replace(':00', '') + '–' + fmtTime(t.ranges[0].end).replace(':00', '')) + '</button>').join('') + '</div>';
   h += '<button class="btn ghost" data-a="rfNew">+ Add to my week</button>';
   h += '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><b>The rest of the time I’m usually</b>' + CTXK.map(k => '<label class="fl" style="font-size:13px">' + CTXL[k] + '<select data-rest="' + k + '">' + opt(ctxOpts(k), rest[k] || '', 'Not set') + '</select></label>').join('') + '<p class="msg" style="margin:0">Leave these empty if it varies. Hours that aren’t covered are left out of “expected”.</p></div>';
   const nc = store.checks.length;
@@ -1380,7 +1388,7 @@ function weekHTML() {
     + '<p class="msg">Check-ins on good moments show what a normal day really looks like. With 15 or more, Insights uses them instead of this week plan.</p>';
   return h;
 }
-const RT_TPL = { work: { name: 'Work', days: [1, 2, 3, 4, 5], start: 480, end: 1020, ctx: { where: 'Work', pos: 'Sitting', doing: 'Computer' } }, sleep: { name: 'Sleep', days: [0, 1, 2, 3, 4, 5, 6], start: 1350, end: 390, ctx: { where: 'Home', pos: 'Lying down', doing: '' } }, drive: { name: 'Commute', days: [1, 2, 3, 4, 5], start: 450, end: 480, ctx: { where: 'Car', pos: 'Driving', doing: 'Driving' } } };
+const RT_TPL = { work: { name: 'Work', days: [1, 2, 3, 4, 5], ranges: [{ start: 480, end: 1020 }], ctx: { where: 'Work', pos: 'Sitting', doing: 'Computer' } }, lunch: { name: 'Lunch', days: [1, 2, 3, 4, 5], ranges: [{ start: 720, end: 780 }], ctx: { where: '', pos: 'Sitting', doing: 'Eating' } }, drive: { name: 'Commute', days: [1, 2, 3, 4, 5], ranges: [{ start: 450, end: 480 }, { start: 710, end: 720 }, { start: 780, end: 790 }, { start: 1020, end: 1050 }], ctx: { where: 'Car', pos: 'Driving', doing: 'Driving' } }, sleep: { name: 'Sleep', days: [0, 1, 2, 3, 4, 5, 6], ranges: [{ start: 1350, end: 390 }], ctx: { where: 'Home', pos: 'Lying down', doing: '' } } };
 
 /* ================= editor ================= */
 let draft = null, dirty = false;
@@ -1840,13 +1848,15 @@ document.addEventListener('click', async ev => {
     case 'plcDel': { const i = store.places.findIndex(x => x.id === v); if (i < 0) break; const [x] = store.places.splice(i, 1); persist(); renderSheet(); toast(x.name + ' removed', () => { store.places.splice(i, 0, x); persist(); renderSheet(); }); break; }
     case 'plcAdd': { const n = ((await askText('Name this place.', 'e.g. Mom’s house', { yes: 'Add' })) || '').slice(0, 30); if (!n) break; if (store.places.some(x => x.name.toLowerCase() === n.toLowerCase())) { toast('That place is already saved'); break; } store.places.push({ id: uid(), name: n }); persist(); renderSheet(); break; }
     case 'plcAuto': meta.placeAuto = !meta.placeAuto; saveMeta(); if (meta.placeAuto && !store.places.some(p => num(p.lat))) toast('Now tap “I’m here now” next to a place while you are there'); renderSheet(); break;
-    case 'rfNew': rtForm = { id: null, name: '', days: [1, 2, 3, 4, 5], start: 480, end: 1020, ctx: { where: '', pos: '', doing: '' } }; renderSheet(); break;
+    case 'rfNew': rtForm = { id: null, name: '', days: [1, 2, 3, 4, 5], ranges: [{ start: 480, end: 1020 }], ctx: { where: '', pos: '', doing: '' } }; renderSheet(); break;
+    case 'rfAddR': { readRtForm(); const L = rtForm.ranges[rtForm.ranges.length - 1], st = L ? L.end : 480; rtForm.ranges.push({ start: st, end: (st + 30) % 1440 }); renderSheet(); break; }
+    case 'rfDelR': readRtForm(); rtForm.ranges.splice(+v, 1); renderSheet(); break;
     case 'rfTpl': rtForm = { id: null, ...JSON.parse(JSON.stringify(RT_TPL[v])) }; renderSheet(); break;
-    case 'rfEdit': { const x = store.routine.find(y => y.id === v); if (x) { rtForm = JSON.parse(JSON.stringify({ ...x, ctx: { where: x.ctx.where || '', pos: x.ctx.pos || '', doing: x.ctx.doing || '' } })); renderSheet(); } break; }
+    case 'rfEdit': { const x = store.routine.find(y => y.id === v); if (x) { rtForm = JSON.parse(JSON.stringify({ ...x, ranges: rangesOf(x).length ? rangesOf(x) : [{ start: 480, end: 1020 }], ctx: { where: x.ctx.where || '', pos: x.ctx.pos || '', doing: x.ctx.doing || '' } })); renderSheet(); } break; }
     case 'rfDel': { const i = store.routine.findIndex(y => y.id === v); if (i < 0) break; const [x] = store.routine.splice(i, 1); persist(); renderSheet(); toast((x.name || 'Item') + ' removed', () => { store.routine.splice(i, 0, x); persist(); renderSheet(); }); break; }
     case 'rfDay': { readRtForm(); const d = +v, i = rtForm.days.indexOf(d); i >= 0 ? rtForm.days.splice(i, 1) : rtForm.days.push(d); renderSheet(); break; }
     case 'rfCancel': rtForm = null; renderSheet(); break;
-    case 'rfSave': { readRtForm(); const f = rtForm; if (!f.days.length) { toast('Pick at least one day'); break; } if (f.start === f.end) { toast('Start and end can’t be the same time'); break; } const blk = { id: f.id || uid(), name: f.name || 'My time', days: [...new Set(f.days)].sort(), start: f.start, end: f.end, ctx: { where: f.ctx.where, pos: f.ctx.pos, doing: f.ctx.doing } }; const i = store.routine.findIndex(y => y.id === blk.id); if (i >= 0) store.routine[i] = blk; else store.routine.push(blk); rtForm = null; persist(); renderSheet(); toast('Saved to my week'); break; }
+    case 'rfSave': { readRtForm(); const f = rtForm; if (!f.days.length) { toast('Pick at least one day'); break; } const ranges = f.ranges.filter(r => num(r.start) && num(r.end) && r.start !== r.end).sort((a, b) => a.start - b.start); if (!ranges.length) { toast('Start and end can’t be the same time'); break; } const blk = { id: f.id || uid(), name: f.name || 'My time', days: [...new Set(f.days)].sort(), ranges, ctx: { where: f.ctx.where, pos: f.ctx.pos, doing: f.ctx.doing } }; const i = store.routine.findIndex(y => y.id === blk.id); if (i >= 0) store.routine[i] = blk; else store.routine.push(blk); rtForm = null; persist(); renderSheet(); toast('Saved to my week'); break; }
     case 'ciToggle': meta.checkins = !meta.checkins; meta.ciSnooze = 0; saveMeta(); renderSheet(); break;
     case 'ciClear': { if (!await ask('Remove all ' + store.checks.length + ' check-ins? Entries are not affected.', 'Remove', true)) break; const old = store.checks; store.checks = []; persist(); renderSheet(); toast('Check-ins removed', () => { store.checks = old; persist(); renderSheet(); }); break; }
     case 'ciLater': meta.ciSnooze = Date.now() + 3 * 3600e3; saveMeta(); renderCheckin(); break;

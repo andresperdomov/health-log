@@ -69,3 +69,6 @@
 ## v10
 - My data now has two separate rows: "My usual week" (week chart, regular times, the rest of the time, check-ins) and "My places".
 - Fixes: changing an entry's time now re-checks the routine even when nothing matched at first; closing the week or places screen from inside an entry refreshes its setting; "expected" is hidden when the routine covers too little time; Escape closes sheets the same way as Done.
+
+## v11
+- An item in My usual week can have several times a day (`routine[].ranges`, replacing `start`/`end`; older data is converted on load, restore and import). The Commute starter now has 4 times (to work, to and from lunch, home), and there is a Lunch starter.
