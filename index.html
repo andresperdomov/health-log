@@ -121,6 +121,7 @@ main.wrap{padding-top:12px}
 <button class="chip" data-a="new" data-c="med">+ Medicine</button>
 <button class="chip" data-a="new" data-c="water">+ Water</button>
 <button class="chip" data-a="new" data-c="sleep">+ Sleep</button>
+<button class="chip" data-a="new" data-c="wake">+ Waking up</button>
 <button class="chip" data-a="new" data-c="note">+ Note</button>
 </div>
 <button class="add" data-a="new">+ Add entry</button>
@@ -317,9 +318,9 @@ const K2 = 'healthlog.v2', K1 = 'healthlog.v1', KM = 'healthlog.meta';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const TINT = ['#D9F0E0','#E2F2D6','#ECF2CC','#F6EFC2','#FBE6B8','#FCDAAE','#F9CBA3','#F5B99A','#F0A592','#EA8F8B','#E27A86'];
-const CATS = [['sym','Symptoms'],['pain','Pain'],['food','Food & drink'],['supp','Supplement'],['med','Medicine'],['sleep','Sleep'],['mood','Mood'],['water','Water'],['bath','Bathroom'],['act','Activity'],['cycle','Cycle'],['note','Note']];
+const CATS = [['sym','Symptoms'],['pain','Pain'],['food','Food & drink'],['supp','Supplement'],['med','Medicine'],['sleep','Sleep'],['wake','Waking up'],['mood','Mood'],['water','Water'],['bath','Bathroom'],['act','Activity'],['cycle','Cycle'],['note','Note']];
 const CNAME = Object.fromEntries(CATS);
-const CCOL = { sym:'#C2410C', pain:'#DC2626', food:'#0F766E', supp:'#0D9488', med:'#7C3AED', sleep:'#4F46E5', mood:'#475569', water:'#0284C7', bath:'#92400E', act:'#15803D', cycle:'#BE185D', note:'#64748B' };
+const CCOL = { sym:'#C2410C', pain:'#DC2626', food:'#0F766E', supp:'#0D9488', med:'#7C3AED', sleep:'#4F46E5', wake:'#A16207', mood:'#475569', water:'#0284C7', bath:'#92400E', act:'#15803D', cycle:'#BE185D', note:'#64748B' };
 const GROUPS = [
   ['Head & nerves', ['Headache','Migraine','Dizziness','Brain fog','Tingling','Numbness','Blurred vision']],
   ['Stomach & digestion', ['Nausea','Vomiting','Cramps','Bloating','Heartburn','Diarrhea','Constipation','Loss of appetite']],
@@ -330,6 +331,7 @@ const GROUPS = [
 ];
 const AREAS = ['Head','Forehead','Temples','Back of head','Eyes','Jaw','Neck','Shoulders','Chest','Upper back','Lower back','Stomach','Lower belly','Arms','Hands','Hips','Legs','Knees','Feet','Whole body','Other'];
 const FTAGS = ['Caffeine','Dairy','Gluten','Sugar','Alcohol','Spicy','Fried or fatty','Processed','Big meal','Skipped meal'];
+const REST = ['Exhausted', 'Tired', 'Okay', 'Rested', 'Full of energy'];
 const ACTS = ['Walk','Yoga','Stretching','Swimming','Gym','Cycling','Housework','Gardening'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -436,16 +438,17 @@ function sleepLine(s) {
 }
 const wakeList = s => (s?.wakes || []).filter(w => num(w.woke)).map(w => fmtTime(w.woke) + (num(w.back) ? '–' + fmtTime(w.back) : '')).join(', ');
 function dayStats(date) {
-  const es = byDate(date), pains = [], sevs = [], moods = [], stress = []; let sleep = 0, water = 0;
+  const es = byDate(date), pains = [], sevs = [], moods = [], stress = [], rested = []; let sleep = 0, water = 0;
   es.forEach(e => {
     const d = e.d || {};
     if (has(e, 'pain') && num(d.pain?.v)) pains.push(d.pain.v);
     if (has(e, 'sym')) (d.sym || []).forEach(s => { if (num(s.sev)) sevs.push(s.sev); });
     if (has(e, 'sleep')) sleep += sleepMin(d.sleep);
     if (has(e, 'water')) water += +d.water?.cups || 0;
+    if (has(e, 'wake') && num(d.wake?.level)) rested.push(d.wake.level);
     if (has(e, 'mood')) { if (num(d.mood?.mood)) moods.push(d.mood.mood); if (num(d.mood?.stress)) stress.push(d.mood.stress); }
   });
-  return { n: es.length, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress) };
+  return { n: es.length, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress), rested: avg(rested) };
 }
 function summary(e) {
   const d = e.d || {}, parts = [];
@@ -457,6 +460,7 @@ function summary(e) {
     if (c === 'supp') t = [v.name, v.dose].filter(Boolean).join(' ');
     if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '');
     if (c === 'sleep') t = (num(v.start) ? fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (slept ' + hrs(sleepMin(v)) + ')' : '') + (wakeCount(v) ? ' · woke ' + wakeCount(v) + 'x' + (wakeList(v) ? ' (' + wakeList(v) + ')' : '') : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
+    if (c === 'wake') t = (num(v.level) ? 'Rested ' + v.level + '/5 (' + REST[v.level - 1] + ')' : '') + (v.note ? ' · ' + v.note : '');
     if (c === 'mood') t = [num(v.mood) && 'Mood ' + v.mood + '/5', num(v.energy) && 'Energy ' + v.energy + '/5', num(v.stress) && 'Stress ' + v.stress + '/5'].filter(Boolean).join(' · ');
     if (c === 'water') t = v.cups + ' cup' + (v.cups == 1 ? '' : 's');
     if (c === 'bath') t = [v.kind, v.type, v.note].filter(Boolean).join(' · ');
@@ -584,6 +588,7 @@ function analyze(days) {
       if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= 1) pats.push({ strong: a.length >= 6 && Math.abs(d) >= 1.5, score: Math.abs(d) / 5, text: label + ', pain averages ' + r1(avg(a)) + ' vs ' + r1(avg(b)) + ' otherwise', count: a.length + ' vs ' + b.length + ' days' }); }
     };
     dayPair('On days after less than 6 hours of sleep', s => s.sleep ? s.sleep < 360 : null);
+    dayPair('On mornings you woke up tired (1 or 2 out of 5)', s => s.rested === null ? null : s.rested <= 2);
     dayPair('On high-stress days (4 or 5 out of 5)', s => s.stress === null ? null : s.stress >= 4);
     dayPair('On days with fewer than 4 cups of water', s => s.n ? s.water < 4 : null);
   }
@@ -678,6 +683,7 @@ function csv() {
     if (has(e, 'supp')) P('Supplement', d.supp?.name, d.supp?.dose, '');
     if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, d.med?.withFood ? 'with food' : '');
     if (has(e, 'sleep')) P('Sleep', 'Hours asleep', r1(sleepMin(d.sleep) / 60), (num(d.sleep?.start) ? 'In bed ' + fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (awakeMin(d.sleep) ? '; awake ' + awakeMin(d.sleep) + ' min' : '') + (wakeCount(d.sleep) ? '; woke ' + wakeCount(d.sleep) + 'x' + (wakeList(d.sleep) ? ' (' + wakeList(d.sleep) + ')' : '') : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : ''));
+    if (has(e, 'wake')) P('Waking up', 'Rested', d.wake?.level, [num(d.wake?.level) ? REST[d.wake.level - 1] + ' (1 exhausted - 5 full of energy)' : '', d.wake?.note].filter(Boolean).join('; '));
     if (has(e, 'mood')) ['mood', 'energy', 'stress'].forEach(k => num(d.mood?.[k]) && P('Mood', k[0].toUpperCase() + k.slice(1), d.mood[k], 'out of 5'));
     if (has(e, 'water')) P('Water', 'Cups', d.water?.cups, '');
     if (has(e, 'bath')) P('Bathroom', d.bath?.kind, d.bath?.type, d.bath?.note);
@@ -699,7 +705,7 @@ function renderReport() {
   const sc = A.stats.map(s => s.score).filter(v => v !== null), sl = A.stats.filter(s => s.sleep).map(s => s.sleep / 60);
   const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
   let h = '<h1>Health log report</h1><p class="msg" style="color:#56636F">' + f(A.start) + ' to ' + f(A.end) + ' · made ' + f(todayId()) + '</p>';
-  h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
+  h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
   h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
   const md = Object.entries(A.meds).sort((a, b) => b[1] - a[1]);
   h += '<h2>Medicines and supplements</h2>' + (md.length ? '<table class="tbl"><thead><tr><th>Name</th><th class="n">Times taken</th></tr></thead><tbody>' + md.map(([n, c]) => '<tr><td>' + esc(n) + '</td><td class="n">' + c + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
@@ -750,7 +756,7 @@ function openEditor(e, cat) {
 }
 function defaults(c) {
   const d = draft.d;
-  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wakes: [] }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wakes: [] }, wake: { level: null, note: '' }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 function renderCats() {
   $('edCats').innerHTML = CATS.map(([c, l]) => '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + draft.cats.includes(c) + '">' + (draft.cats.includes(c) ? '✓ ' : '') + esc(l) + '</button>').join('');
@@ -784,6 +790,7 @@ function renderSecs() {
         + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>'
         + '<div id="sleepMsg" style="background:var(--tealbg);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px">' + (sleepLine(v) || 'Set when you went to sleep and woke up') + '</div>'
         + '<div class="five">' + five('Quality', 'sleep.quality', v.quality) + '</div>'; }
+    if (c === 'wake') h += '<span class="fl" style="font-size:13px">How did you feel after waking up?</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">' + REST.map((l, i) => '<button data-a="set" data-f="wake.level" data-v="' + (i + 1) + '" aria-pressed="' + (v.level === i + 1) + '" style="min-height:64px;border-radius:12px;border:1.5px solid ' + (v.level === i + 1 ? '#0F766E' : 'var(--line2)') + ';background:' + (v.level === i + 1 ? '#0F766E' : 'var(--card)') + ';color:' + (v.level === i + 1 ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px"><b style="font-size:18px">' + (i + 1) + '</b><span style="font-size:11px;font-weight:700;line-height:1.15;text-align:center">' + l + '</span></button>').join('') + '</div>' + txt('wake.note', v.note, 'Anything else? (optional)', null, 'e.g. groggy, stiff, woke with headache');
     if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + '</div><p class="msg">1 = very low, 5 = very high</p>';
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
@@ -802,7 +809,7 @@ function setPath(path, val) {
 const getPath = path => path.split('.').reduce((o, k) => o?.[k], draft.d);
 function hasData(c) {
   const v = draft.d[c] || {};
-  return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(v.text?.trim() || v.tags?.length), supp: () => !!v.name?.trim(), med: () => !!v.name?.trim(), sleep: () => num(v.start) && num(v.end), mood: () => num(v.mood) || num(v.energy) || num(v.stress), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
+  return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(v.text?.trim() || v.tags?.length), supp: () => !!v.name?.trim(), med: () => !!v.name?.trim(), sleep: () => num(v.start) && num(v.end), wake: () => num(v.level), mood: () => num(v.mood) || num(v.energy) || num(v.stress), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
 }
 function saveEntry() {
   readWheel();
