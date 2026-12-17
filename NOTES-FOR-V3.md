@@ -1,5 +1,12 @@
 # Version notes
 
+## v5 (done)
+
+- [x] Sleep reworked: night vs nap, steps in order (lights out, music, fell asleep, wake-ups, up), a bar of the night, problems listed in red, overlapping time counted once across all entries.
+- [x] Medicine schedule with Taken / Skip on Today; on-schedule table in Insights and the doctor report.
+- [x] Undo after deleting an entry, marking a dose, skipping, or stopping a medicine.
+- [x] Vitals category (blood pressure, heart rate, oxygen, temperature, breathing rate, weight, blood sugar) with Paste from Apple Health via a Shortcut.
+
 ## v4 (done): look and layout
 
 - [x] Icons and one color per category everywhere.
