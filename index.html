@@ -534,7 +534,7 @@ async function snapshot() {
 /* ================= helpers ================= */
 const all = () => Object.values(store.entries);
 const has = (e, c) => e.cats.includes(c);
-const tsOf = e => parse(e.date).getTime() + e.min * 60000;
+const tsOf = e => { const [y, m, d] = e.date.split('-').map(Number); return new Date(y, m - 1, d, Math.floor(e.min / 60), e.min % 60).getTime(); }; // exact on daylight-saving days
 // Entries grouped by day, rebuilt only when the data changes.
 let byDIdx = {}, byDVer = -1;
 const byDate = date => { if (byDVer !== dataVer) { byDIdx = {}; for (const e of all()) (byDIdx[e.date] = byDIdx[e.date] || []).push(e); for (const k in byDIdx) byDIdx[k].sort((a, b) => a.min - b.min); byDVer = dataVer; } return byDIdx[date] || []; };
@@ -1186,7 +1186,7 @@ function routineCtx(date, m) { const b = routineAt(date, m); if (b) return { ctx
 function lastCtx(skipId) {
   let best = null, bt = -1; const now = Date.now() + 60000;
   for (const e of all()) { if (e.id === skipId || !ctxHas(e.ctx)) continue; const t = tsOf(e); if (t <= now && t > bt) { bt = t; best = e.ctx; } }
-  for (const c of store.checks) { const t = parse(c.date).getTime() + c.min * 60000; if (t <= now && t > bt) { bt = t; best = c.ctx; } }
+  for (const c of store.checks) { const t = tsOf(c); if (t <= now && t > bt) { bt = t; best = c.ctx; } }
   return best;
 }
 // Location (only when the person turned it on and saved a place).
@@ -1238,7 +1238,7 @@ function auraText(s) {
   if (a.side) t.push(a.side === 'Not sure' ? 'side not sure' : a.side.toLowerCase() + (a.side === 'Both' || a.side === 'Center' ? '' : ' side'));
   if (num(a.len) && a.len) t.push('aura ' + a.len + ' min');
   if (a.head) t.push(a.head === 'No' ? 'no headache after' : a.head.toLowerCase() + ' headache' + (num(a.after) ? (a.after ? ' ' + a.after + ' min later' : ' right away') : ''));
-  if ((s.helped || []).length) t.push('helped: ' + s.helped.join(', ').toLowerCase());
+  const hp = (s.helped || []).filter(x => x !== 'Nothing helped'); if (hp.length) t.push('helped: ' + hp.join(', ').toLowerCase()); else if ((s.helped || []).length) t.push('nothing helped');
   return t.join(', ');
 }
 // Symptoms that deserve a "did it ease?" question on Today.
@@ -1248,7 +1248,7 @@ function pendingSymFollow() {
 }
 
 /* ================= quick check-ins ================= */
-let ciDraft = null, ciOpen = false;
+let ciDraft = null, ciOpen = false, ciAt = 0, ciTouched = false;
 function checkinDue() {
   if (!meta.checkins || cur !== todayId() || Date.now() < (meta.ciSnooze || 0)) return false;
   const m = nowMin(); if (m < 480 || m > 1260) return false;
@@ -1260,7 +1260,7 @@ function checkinDue() {
 function renderCheckin() {
   const el = $('tCheck'); if (!el) return;
   if (!checkinDue()) { el.innerHTML = ''; ciDraft = null; ciOpen = false; return; }
-  if (!ciDraft) { const r = routineCtx(todayId(), nowMin()), l = lastCtx(); ciDraft = ctxCopy(r ? r.ctx : l); ciDraft.around = []; }
+  if (!ciDraft || (!ciTouched && Date.now() - ciAt > 15 * 60000)) { const r = routineCtx(todayId(), nowMin()), l = lastCtx(); ciDraft = ctxCopy(r ? r.ctx : l); ciDraft.around = []; ciAt = Date.now(); ciTouched = false; }
   const tags = CTXK.map(k => ciDraft[k]).filter(Boolean);
   let h = '<div class="card ci"><div class="todoh" style="color:#fff;opacity:.85"><span>QUICK CHECK-IN · ' + fmtTime(nowMin()) + '</span><button data-a="ciLater" style="color:#fff">Not now</button></div><div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">Feeling fine right now? Where are you?</b>';
   if (ciOpen) h += CTXK.map(k => '<span class="lab" style="color:#fff;opacity:.8">' + CTXL[k] + '</span><div class="chips">' + ctxOpts(k).concat(ciDraft[k] && !ctxOpts(k).includes(ciDraft[k]) ? [ciDraft[k]] : []).map(o => '<button class="chip" data-a="ciSet" data-f="' + k + '" data-v="' + esc(o) + '" aria-pressed="' + (ciDraft[k] === o) + '">' + esc(o) + '</button>').join('') + '</div>').join('');
@@ -1543,6 +1543,7 @@ function saveEntry() {
   const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Add something before saving'); return; }
   const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
+  (d.sym || []).forEach(x => { if (!isAura(x.name)) delete x.aura; else if (x.aura) { if (x.aura.head !== 'Strong' && x.aura.head !== 'Mild') delete x.aura.after; Object.keys(x.aura).forEach(k => { const v2 = x.aura[k]; if (v2 === '' || v2 === null || v2 === 0 && k === 'len' || (Array.isArray(v2) && !v2.length)) delete x.aura[k]; }); if (!Object.keys(x.aura).length) delete x.aura; } if (x.helped && !x.helped.length) delete x.helped; });
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
   if ((cats.includes('sym') || cats.includes('pain')) && ctxHas(draft.ctx)) store.entries[id].ctx = { ...ctxCopy(draft.ctx), src: draft.ctx.auto || (old?.ctx && JSON.stringify(ctxCopy(old.ctx)) === JSON.stringify(ctxCopy(draft.ctx)) ? old.ctx.src || 'you' : 'you') };
@@ -1675,7 +1676,8 @@ function renderSheet() {
       + sec('Foods & drinks', store.lists.foods.map(x => itemLabel('food', x)), 'foods', 'Type a food, then tap “Save for next time”.')
       + sec('Supplements', store.lists.supps.map(x => itemLabel('supp', x)), 'supps', 'Type a supplement, then tap “Save for next time”.')
       + sec('Medicines', store.lists.meds.map(x => itemLabel('med', x)), 'meds', 'Type a medicine, then tap “Save for next time”.')
-      + '<p class="msg">Removing an item here does not change entries already saved.</p>';
+      + [['doing', 'My “Doing” buttons'], ['around', 'My “Surroundings” buttons'], ['helped', 'My “What helped” buttons'], ['looks', 'My “What you saw” buttons'], ['where', 'Older “Where” buttons']].filter(([k]) => store.ctxOpts[k].length).map(([k, t]) => sec(t, store.ctxOpts[k], 'ctx:' + k, '')).join('')
+      + '<p class="msg">Places are in My data › My places. Removing an item here does not change entries already saved.</p>';
   }
   if (shMode === 'fav') h = (store.favs.length ? '<div class="card" style="overflow:hidden">' + store.favs.map(f => '<div class="row2"><span class="t"><b>★ ' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span><button class="chip" data-a="favDel" data-v="' + esc(f.id) + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">No favorites yet.</p>') + '<p class="msg">To make one, fill in an entry and tap <b>★ Save as a favorite</b>. Favorites show as buttons on Today, so one tap fills everything in.</p>';
   if (shMode === 'q') h = '<div style="display:flex;gap:8px"><input class="in" id="qIn" placeholder="e.g. Is it safe to take ibuprofen daily?" autocomplete="off" aria-label="New question"><button class="btn" data-a="qAdd">Add</button></div>'
@@ -1824,7 +1826,7 @@ document.addEventListener('click', async ev => {
     case 'unlock': unlock(); break;
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
-    case 'listDel': { const k = b.dataset.c, L = store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
+    case 'listDel': { const k = b.dataset.c, L = k.startsWith('ctx:') ? store.ctxOpts[k.slice(4)] : store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c], f = LK[c][1], L = d.items;
       let i = Math.max(0, Math.min(svIdx[c] ?? L.length - 1, L.length - 1)); if ((L[i]?.[f] || '').trim() && L[i][f].trim().toLowerCase() !== x[f].toLowerCase()) { i = L.findIndex(y => !(y[f] || '').trim()); if (i < 0) { L.push(BLANK[c]()); i = L.length - 1; } }
       if (c === 'food') { L[i].text = x.text; d.tags = [...new Set([...(d.tags || []), ...(x.tags || [])])]; }
@@ -1837,7 +1839,7 @@ document.addEventListener('click', async ev => {
     case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
     case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw' }[k] || 'your own';
       const n = ((await askText('Add ' + L + '. It stays as a button for next time.', '', { yes: 'Add' })) || '').slice(0, 40); if (!n || !draft) break;
-      const ex = ctxOpts(k).find(y => y.toLowerCase() === n.toLowerCase()), val = ex || n; if (!ex) { store.ctxOpts[k].push(n); persist(); }
+      const ex = ctxOpts(k).find(y => y.toLowerCase() === n.toLowerCase()), val = ex || n; if (!ex) { if (k === 'where') store.places.push({ id: uid(), name: n }); else store.ctxOpts[k].push(n); persist(); }
       if (path) { const arr = getPath(path) || []; if (!arr.includes(val)) arr.push(val); setPath(path, arr); } else { const x = draft.ctx; if (k === 'around') { if (!x.around.includes(val)) x.around.push(val); } else x[k] = val; x.auto = ''; dirty = true; }
       renderSecs(); break; }
     case 'ctxLast': { const l = lastCtx(draft.id); if (l) { draft.ctx = { ...ctxCopy(l), auto: 'last' }; dirty = true; renderSecs(); } break; }
@@ -1861,7 +1863,7 @@ document.addEventListener('click', async ev => {
     case 'ciClear': { if (!await ask('Remove all ' + store.checks.length + ' check-ins? Entries are not affected.', 'Remove', true)) break; const old = store.checks; store.checks = []; persist(); renderSheet(); toast('Check-ins removed', () => { store.checks = old; persist(); renderSheet(); }); break; }
     case 'ciLater': meta.ciSnooze = Date.now() + 3 * 3600e3; saveMeta(); renderCheckin(); break;
     case 'ciOpen': ciOpen = !ciOpen; renderCheckin(); break;
-    case 'ciSet': ciDraft[b.dataset.f] = ciDraft[b.dataset.f] === v ? '' : v; renderCheckin(); break;
+    case 'ciSet': ciTouched = true; ciDraft[b.dataset.f] = ciDraft[b.dataset.f] === v ? '' : v; renderCheckin(); break;
     case 'ciSave': { if (!ctxHas(ciDraft)) { ciOpen = true; renderCheckin(); toast('Choose where you are first'); break; } const c = { id: uid(), date: todayId(), min: nowMin(), ctx: ctxCopy(ciDraft) }; store.checks.push(c); persist(); ciDraft = null; ciOpen = false; renderToday(); toast('Check-in saved', () => { store.checks = store.checks.filter(y => y !== c); persist(); renderToday(); }); break; }
     case 'ciSym': { const c = ciDraft ? ctxCopy(ciDraft) : null; openEditor(null, 'sym'); if (ctxHas(c)) { draft.ctx = { ...c, auto: 'check' }; renderSecs(); } break; }
     case 'symNoFollow': { const e = store.entries[v]; if (!e) break; (e.d.sym || []).forEach(s => { if (!num(s.end) && !(s.helped || []).length) s.noFollow = true; }); persist(); renderToday(); break; }

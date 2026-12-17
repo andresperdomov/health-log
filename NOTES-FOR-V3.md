@@ -72,3 +72,9 @@
 
 ## v11
 - An item in My usual week can have several times a day (`routine[].ranges`, replacing `start`/`end`; older data is converted on load, restore and import). The Commute starter now has 4 times (to work, to and from lunch, home), and there is a Lunch starter.
+
+## v12 — bug pass
+- "+ Other" under Where now creates a place (so it appears in My places); custom Doing, Surroundings, What helped and What you saw buttons can be removed in My saved lists (`store.ctxOpts`).
+- The check-in card refreshes its guess if it has been sitting untouched for 15+ minutes.
+- Entry times are now exact on daylight-saving days (tsOf builds the local time instead of adding minutes to midnight).
+- Saving a symptom drops empty migraine fields, and "Nothing helped" reads as "nothing helped".
