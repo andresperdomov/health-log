@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Health Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F766E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F7F6,#0F1413);--card:light-dark(#FFFFFF,#18201E);--ink:light-dark(#1F2A37,#E6ECEA);--mut:light-dark(#56636F,#A0ADA9);--line:light-dark(#E0E6E3,#2A3532);--teal:light-dark(#0F766E,#46BDAF);--amber:#B45309;--sleep:light-dark(#4F46E5,#8E89F7);--sleepbg:light-dark(#EDEFFC,#24264A);--soft:light-dark(#EEF4F2,#1E2826);--warn:light-dark(#FFF4DE,#3A2B12)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",system-ui,sans-serif;line-height:1.15;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#0F766E;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 16px}
+.top .wrap{display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar h1{font-size:20px;flex:1}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px}
+.seg button{color:#fff;padding:8px 14px;border-radius:9px;font-weight:600;font-size:15px;min-height:38px}
+.seg button[aria-pressed=true]{background:#fff;color:#0F766E}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);flex:none}
+.ico svg{width:22px;height:22px}
+.date{display:flex;align-items:center;gap:8px}
+.date .mid{flex:1;text-align:center}
+.date h2{font-size:24px}
+.date small{display:block;opacity:.92;font-size:13px;margin-top:3px}
+.status{font-size:13px;opacity:.92}
+.pill{color:#fff;font-weight:600;font-size:15px;padding:8px 14px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.16)}
+</style>
+<header class="top">
+<div class="wrap">
+<div class="bar">
+<h1>Health Log</h1>
+<div class="seg" role="group" aria-label="View">
+<button id="vDay" aria-pressed="true">Day</button>
+<button id="vMonth" aria-pressed="false">Month</button>
+</div>
+<button class="ico" id="menuBtn" aria-label="Back up, restore or export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
+</div>
+<div class="date">
+<button class="ico" id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="mid"><h2 id="dTitle">Today</h2><small id="dSub"></small></div>
+<button class="ico" id="next" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div class="bar" style="justify-content:space-between">
+<span class="status" id="status" role="status">Saved on this iPhone</span>
+<span style="display:flex;gap:8px;align-items:center">
+<label class="pill" style="padding:0 6px;display:flex;align-items:center"><span style="position:absolute;left:-9999px">Go to date</span><input type="date" id="pick" style="background:transparent;border:0;color:#fff;min-height:40px;font-size:16px;color-scheme:dark"></label>
+<button class="pill" id="todayBtn">Today</button>
+</span>
+</div>
+</div>
+</header>
+
+<style>
+.note{margin-top:14px;padding:14px;border-radius:16px;background:var(--warn);border:1px solid light-dark(#F2D9A6,#5A4420);display:flex;flex-direction:column;gap:10px}
+.note b{font-size:16px}
+.note p{margin:0;font-size:15px}
+.note .row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="wrap">
+<div class="note" id="installNote" hidden>
+<b>First, add this to your Home Screen</b>
+<p>Tap the Share button in Safari, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p>
+<div class="row"><button class="btn ghost" id="installHide">Got it</button></div>
+</div>
+<div class="note" id="backupNote" hidden>
+<b id="bnTitle">Time for your weekly backup</b>
+<p>Save a copy of your log to iCloud Drive. If this phone is lost or the app is deleted, you can restore it from that file.</p>
+<div class="row"><button class="btn" id="bnNow">Back up now</button><button class="btn ghost" id="bnLater">Remind me tomorrow</button></div>
+</div>
+</div>
+
+<style>
+main{padding:14px 0 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sum{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.sec{margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;color:var(--mut)}
+.sec em{font-style:normal;font-weight:500;font-size:13px}
+.slots{overflow:hidden}
+.slot{display:grid;grid-template-columns:62px 8px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:0 12px 0 0;min-height:52px;border-top:1px solid var(--line)}
+.slot:first-child{border-top:0}
+.slot.hr{border-top-color:light-dark(#C9D2CF,#3A4744)}
+.slot .t{padding-left:12px;font-size:14px;color:var(--mut)}
+.slot.hr .t{font-weight:700;color:var(--ink)}
+.slot .z{align-self:stretch;border-radius:4px;margin:4px 0}
+.slot .z.on{background:var(--sleep)}
+.slot .x{font-size:14px;line-height:1.35;padding:8px 0;overflow-wrap:anywhere}
+.slot .x i{color:var(--mut);font-style:normal}
+.slot .x .k{font-size:11px;font-weight:700;color:var(--mut);margin-right:4px;letter-spacing:.02em}
+.slot.now{background:var(--soft)}
+.slot.now .t::after{content:'now';display:block;font-size:11px;font-weight:700;color:var(--teal)}
+.pb{min-width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#1F2A37}
+.extra{padding:14px;display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.extra h3{font-size:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lbl{font-weight:600;font-size:14px;min-width:96px}
+.step{display:flex;align-items:center;gap:6px}
+.step button,.chip{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.cups{display:flex;gap:4px;flex-wrap:wrap}
+.cups span{width:14px;height:20px;border-radius:3px 3px 6px 6px;border:2px solid var(--teal)}
+.cups span.f{background:var(--teal)}
+select,.in,textarea{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--teal);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.danger{background:#B42318}
+</style>
+<main class="wrap" id="dayView">
+<div class="card sum" id="sum"></div>
+<div id="slotsWrap"></div>
+<section class="card extra" aria-labelledby="xT">
+<h3 id="xT">End of day</h3>
+<div class="row"><span class="lbl">Water (cups)</span><span class="step"><button id="wMinus" aria-label="One less cup">−</button><b id="wN" style="min-width:24px;text-align:center">0</b><button id="wPlus" aria-label="One more cup">+</button></span><span class="cups" id="cups" aria-hidden="true"></span></div>
+<div class="row"><span class="lbl">Overall day</span><span class="row" id="mood" style="gap:6px"></span><span style="font-size:13px;color:var(--mut)">1 rough · 5 great</span></div>
+<label style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Triggers or wins</span><textarea id="wins" rows="2"></textarea></label>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="lbl">Quick sleep fill</span>
+<div class="row" style="flex-wrap:nowrap"><select id="zFrom" aria-label="Asleep from"></select><span>to</span><select id="zTo" aria-label="Woke at"></select></div>
+<div class="row"><button class="btn" id="zFill">Mark as asleep</button><button class="btn ghost" id="zClr">Clear sleep</button></div>
+</div>
+</section>
+</main>
+
+<style>
+.mon{padding:14px 0 120px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.cell{aspect-ratio:1/1.15;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;padding:6px;text-align:left}
+.cell b{font-size:14px}
+.cell span{font-size:11px;font-weight:600}
+.cell.today{outline:2.5px solid var(--teal);outline-offset:-1px}
+.legend{display:flex;gap:3px;margin-top:14px;align-items:center;font-size:12px;color:var(--mut)}
+.legend i{flex:1;height:18px;border-radius:4px;font-style:normal;display:grid;place-items:center;color:#1F2A37;font-weight:700;font-size:11px}
+.trend{padding:14px;margin-top:16px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:10px}
+.bars div{flex:1;border-radius:3px 3px 0 0}
+</style>
+<section class="wrap mon" id="monthView" hidden>
+<div class="grid" id="mGrid"></div>
+<div class="legend"><span style="margin-right:6px">Avg pain</span><span id="leg" style="display:flex;gap:3px;flex:1"></span></div>
+<div class="card trend"><h3 style="font-size:18px">Average pain, day by day</h3><div class="bars" id="bars" role="img" aria-label="Bar chart of average pain for each day this month"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>1</span><span id="lastD">31</span></div></div>
+<div class="card sum" id="mSum" style="margin-top:16px"></div>
+</section>
+
+<style>
+.fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));min-height:56px;padding:0 22px;border-radius:18px;background:var(--amber);color:#fff;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.scrim{position:fixed;inset:0;background:rgba(10,15,14,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sheet header{display:flex;align-items:center;gap:8px}
+.sheet header h2{flex:1;text-align:center;font-size:20px}
+.sheet .nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center}
+.sheet .nav svg{width:20px;height:20px}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.pain button{height:44px;border-radius:10px;font-weight:700;color:#1F2A37;border:2px solid transparent}
+.pain button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
+.tog{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--sleepbg);font-weight:600;min-height:52px}
+.tog input{width:24px;height:24px;accent-color:var(--sleep)}
+.msg{font-size:14px;color:var(--mut);margin:0}
+.grp{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.grp h3{font-size:16px}
+</style>
+<button class="fab" id="fab">Log now</button>
+
+<div class="scrim" id="scrim" hidden>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+<header>
+<button class="nav" id="shPrev" aria-label="Previous half hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h2 id="shT">12:00 AM</h2>
+<button class="nav" id="shNext" aria-label="Next half hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</header>
+<label class="fl">Symptoms<textarea id="fS" rows="2" placeholder="e.g. headache, nausea"></textarea></label>
+<div class="fl"><span id="pLbl">Pain (0–10), tap again to clear</span><div class="pain" id="fP" role="group" aria-labelledby="pLbl"></div></div>
+<label class="fl">Food / drink / supplement<input class="in" id="fF" list="dlF" autocomplete="off"></label>
+<label class="fl">Medicine<input class="in" id="fM" list="dlM" autocomplete="off"></label>
+<label class="tog"><input type="checkbox" id="fZ"> Asleep this half hour</label>
+<label class="fl">Notes<textarea id="fN" rows="2"></textarea></label>
+<div class="row" style="justify-content:space-between"><button class="btn ghost" id="shClear">Clear</button><button class="btn" id="shDone" style="flex:1">Done</button></div>
+</div>
+</div>
+<datalist id="dlF"></datalist><datalist id="dlM"></datalist>
+
+<div class="scrim" id="mScrim" hidden>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT">
+<h2 id="mT" style="font-size:20px">Back up, restore &amp; export</h2>
+<div class="grp" style="border:0;padding:0">
+<h3>Back up to iCloud Drive</h3>
+<p class="msg">Saves your whole log as one file. In the share menu choose <b>Save to Files</b>, then <b>iCloud Drive</b>.</p>
+<button class="btn" id="bkNow">Back up now</button>
+<p class="msg" id="bkLast"></p>
+</div>
+<div class="grp">
+<h3>Restore from a backup</h3>
+<p class="msg">Use this on a new phone, or if the log was erased. Pick the backup file from Files.</p>
+<label class="btn ghost" style="display:grid;place-items:center">Choose backup file<input type="file" id="rsFile" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+<div id="rsAsk" hidden style="display:flex;flex-direction:column;gap:8px">
+<p class="msg" id="rsText" style="color:var(--ink)"></p>
+<div class="row"><button class="btn danger" id="rsYes">Replace my log</button><button class="btn ghost" id="rsNo">Cancel</button></div>
+</div>
+</div>
+<div class="grp">
+<h3>Export for the doctor</h3>
+<p class="msg">A spreadsheet file (CSV) that opens in Numbers, Excel or Google Sheets. Send it by email or Messages from the share menu.</p>
+<button class="btn ghost" id="exAll">Export all days</button>
+<button class="btn ghost" id="exMonth">Export this month</button>
+</div>
+<p class="msg" id="mMsg" role="status" style="color:var(--ink);font-weight:600"></p>
+<button class="btn" id="mClose">Close</button>
+</div>
+</div>
+
+<script>
+{
+const $ = s => document.getElementById(s);
+const KEY = 'healthlog.v1', META = 'healthlog.meta', PREV = 'healthlog.beforeRestore';
+const TINT = ['#D9F0E0','#E2F2D6','#ECF2CC','#F6EFC2','#FBE6B8','#FCDAAE','#F9CBA3','#F5B99A','#F0A592','#EA8F8B','#E27A86'];
+const SL = Array.from({length:48}, (_, i) => { const h = Math.floor(i/2), h12 = h % 12 || 12; return { i, t: h12 + ':' + (i % 2 ? '30' : '00'), ap: h < 12 ? 'AM' : 'PM' }; });
+const SECS = [['Night',0,12,'12 AM – 6 AM'],['Morning',12,24,'6 AM – noon'],['Afternoon',24,36,'Noon – 6 PM'],['Evening',36,48,'6 PM – midnight']];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY = 864e5;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayId = () => ymd(new Date());
+const nowSlot = () => { const d = new Date(); return d.getHours()*2 + (d.getMinutes() >= 30 ? 1 : 0); };
+const filled = s => s && (s.s || s.f || s.m || s.n || s.z || typeof s.p === 'number');
+const isApp = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+/* ---------- storage on this phone ---------- */
+let days = {}, meta = {}, canStore = true;
+try { days = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; meta = JSON.parse(localStorage.getItem(META) || '{}') || {}; }
+catch (e) { canStore = false; }
+let saveT;
+function setStatus(t) { $('status').textContent = t; }
+function persist() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    for (const id in days) { const d = days[id]; for (const k in d.slots) if (!filled(d.slots[k])) delete d.slots[k]; }
+    try { localStorage.setItem(KEY, JSON.stringify(days)); setStatus('Saved on this iPhone'); }
+    catch (e) { setStatus('Could not save. Back up now and free up space.'); }
+  }, 300);
+}
+function saveMeta() { try { localStorage.setItem(META, JSON.stringify(meta)); } catch (e) {} }
+const day = id => days[id] || (days[id] = { slots: {} });
+function touch() { setStatus('Saving…'); persist(); }
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+
+function stats(d) {
+  const sl = Object.values(d?.slots || {});
+  const ps = sl.map(s => s.p).filter(p => typeof p === 'number');
+  return { avg: ps.length ? ps.reduce((a,b) => a+b, 0) / ps.length : null, max: ps.length ? Math.max(...ps) : null, sleep: sl.filter(s => s.z).length / 2, n: sl.filter(filled).length };
+}
+const fmt = v => v === null ? '–' : (Math.round(v * 10) / 10).toString();
+const hasData = () => Object.values(days).some(d => Object.values(d.slots || {}).some(filled) || d.water || d.mood || d.wins);
+
+let cur = todayId(), view = 'day', mon = cur.slice(0,7), editing = null;
+
+/* ---------- banners ---------- */
+function banners() {
+  $('installNote').hidden = isApp() || meta.installSeen === true;
+  const last = meta.lastBackup || 0, snooze = meta.snoozeUntil || 0, now = Date.now();
+  const due = hasData() && now > snooze && now - last > 7 * DAY;
+  $('backupNote').hidden = !due;
+  if (due) $('bnTitle').textContent = last ? 'It has been ' + Math.floor((now - last) / DAY) + ' days since your last backup' : 'Time for your first backup';
+}
+$('installHide').addEventListener('click', () => { meta.installSeen = true; saveMeta(); banners(); });
+$('bnLater').addEventListener('click', () => { meta.snoozeUntil = Date.now() + DAY; saveMeta(); banners(); });
+
+/* ---------- day view ---------- */
+function renderDay() {
+  const d = parse(cur), y = d.getFullYear();
+  const doy = Math.round((d - new Date(y, 0, 1)) / DAY) + 1, len = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365;
+  $('dTitle').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate();
+  $('dSub').textContent = y + ' · Day ' + doy + ' of ' + len;
+  $('pick').value = cur;
+  const dd = days[cur] || { slots: {} }, st = stats(dd);
+  $('sum').innerHTML = [['Hours asleep', st.sleep ? fmt(st.sleep) : '–'], ['Average pain', fmt(st.avg)], ['Highest pain', st.max === null ? '–' : st.max]]
+    .map(([l, v]) => '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  const isToday = cur === todayId(), ns = nowSlot();
+  $('slotsWrap').innerHTML = SECS.map(([name, a, b, range]) =>
+    '<div class="sec"><span>' + name + '</span><em>' + range + '</em></div><div class="card slots">' +
+    SL.slice(a, b).map(s => {
+      const v = dd.slots[s.i] || {}, bits = [];
+      if (v.s) bits.push('<span class="k">SYMPTOM</span>' + esc(v.s));
+      if (v.f) bits.push('<span class="k">FOOD</span>' + esc(v.f));
+      if (v.m) bits.push('<span class="k">MED</span>' + esc(v.m));
+      if (v.n) bits.push('<span class="k">NOTE</span>' + esc(v.n));
+      const txt = bits.length ? bits.join(' &nbsp;') : (v.z ? '<i>Asleep</i>' : '<i>Tap to log</i>');
+      const pb = typeof v.p === 'number' ? '<span class="pb" style="background:' + TINT[v.p] + '" aria-label="Pain ' + v.p + '">' + v.p + '</span>' : '<span></span>';
+      return '<button class="slot' + (s.i % 2 ? '' : ' hr') + (isToday && s.i === ns ? ' now' : '') + '" data-i="' + s.i + '" aria-label="' + s.t + ' ' + s.ap + '"><span class="t">' + s.t + '</span><span class="z' + (v.z ? ' on' : '') + '"></span><span class="x">' + txt + '</span>' + pb + '</button>';
+    }).join('') + '</div>').join('');
+  const w = dd.water || 0;
+  $('wN').textContent = w;
+  $('cups').innerHTML = Array.from({length: Math.max(8, w)}, (_, i) => '<span' + (i < w ? ' class="f"' : '') + '></span>').join('');
+  $('mood').innerHTML = [1,2,3,4,5].map(n => '<button class="chip" data-m="' + n + '" aria-pressed="' + (dd.mood === n) + '">' + n + '</button>').join('');
+  if (document.activeElement !== $('wins')) $('wins').value = dd.wins || '';
+  $('fab').textContent = isToday ? 'Log now' : 'Log';
+}
+
+/* ---------- month view ---------- */
+$('leg').innerHTML = TINT.map((c, n) => '<i style="background:' + c + '">' + n + '</i>').join('');
+function renderMonth() {
+  const [y, m] = mon.split('-').map(Number), first = new Date(y, m-1, 1), n = new Date(y, m, 0).getDate();
+  $('dTitle').textContent = MON[m-1];
+  $('dSub').textContent = y;
+  let h = ['S','M','T','W','T','F','S'].map(w => '<div class="wd">' + w + '</div>').join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+  let bars = '', pains = [], sleeps = [], logged = 0;
+  for (let d = 1; d <= n; d++) {
+    const id = y + '-' + pad(m) + '-' + pad(d), st = stats(days[id]);
+    const bg = st.avg === null ? '' : 'background:' + TINT[Math.round(st.avg)] + ';color:#1F2A37;';
+    if (st.avg !== null) pains.push(st.avg);
+    if (st.sleep) sleeps.push(st.sleep);
+    if (st.n) logged++;
+    h += '<button class="cell' + (id === todayId() ? ' today' : '') + '" style="' + bg + '" data-d="' + id + '" aria-label="' + MON[m-1] + ' ' + d + (st.avg === null ? ', nothing logged' : ', average pain ' + fmt(st.avg)) + '"><b>' + d + '</b><span>' + (st.avg === null ? '' : 'P ' + fmt(st.avg)) + (st.sleep ? '<br>' + fmt(st.sleep) + 'h' : '') + '</span></button>';
+    bars += '<div style="height:' + (st.avg === null ? 0 : Math.max(2, st.avg * 10)) + '%;background:' + (st.avg === null ? 'transparent' : TINT[Math.round(st.avg)]) + '"></div>';
+  }
+  $('mGrid').innerHTML = h; $('bars').innerHTML = bars; $('lastD').textContent = n;
+  const avg = a => a.length ? a.reduce((x, z) => x + z, 0) / a.length : null;
+  $('mSum').innerHTML = [['Days logged', logged], ['Avg pain', fmt(avg(pains))], ['Avg sleep (h)', fmt(avg(sleeps))]]
+    .map(([l, v]) => '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+}
+
+function render() {
+  $('dayView').hidden = view !== 'day'; $('monthView').hidden = view !== 'month'; $('fab').hidden = view !== 'day';
+  $('vDay').setAttribute('aria-pressed', view === 'day'); $('vMonth').setAttribute('aria-pressed', view === 'month');
+  $('prev').setAttribute('aria-label', view === 'day' ? 'Previous day' : 'Previous month');
+  $('next').setAttribute('aria-label', view === 'day' ? 'Next day' : 'Next month');
+  view === 'day' ? renderDay() : renderMonth();
+  banners();
+}
+
+/* ---------- half-hour editor ---------- */
+function suggestions() {
+  const F = new Set(), M = new Set();
+  Object.values(days).forEach(d => Object.values(d.slots || {}).forEach(s => { if (s.f) F.add(s.f); if (s.m) M.add(s.m); }));
+  $('dlF').innerHTML = [...F].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('');
+  $('dlM').innerHTML = [...M].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('');
+}
+function openSheet(i) { editing = i; suggestions(); fillSheet(); $('scrim').hidden = false; }
+function fillSheet() {
+  const s = SL[editing], v = day(cur).slots[editing] || {};
+  $('shT').textContent = s.t + ' ' + s.ap;
+  for (const [id, k] of [['fS','s'],['fF','f'],['fM','m'],['fN','n']]) $(id).value = v[k] || '';
+  $('fZ').checked = !!v.z;
+  $('fP').innerHTML = TINT.map((c, n) => '<button data-p="' + n + '" style="background:' + c + '" aria-pressed="' + (v.p === n) + '">' + n + '</button>').join('');
+}
+const slotObj = () => { const d = day(cur); return d.slots[editing] || (d.slots[editing] = {}); };
+function closeSheet() { $('scrim').hidden = true; const i = editing; editing = null; renderDay(); banners(); const b = document.querySelector('.slot[data-i="' + i + '"]'); b && b.focus({ preventScroll: true }); }
+for (const [id, k] of [['fS','s'],['fF','f'],['fM','m'],['fN','n']])
+  $(id).addEventListener('input', e => { slotObj()[k] = e.target.value; touch(); });
+$('fZ').addEventListener('change', e => { slotObj().z = e.target.checked; touch(); });
+$('fP').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const o = slotObj(), p = +b.dataset.p; if (o.p === p) delete o.p; else o.p = p; touch(); fillSheet(); });
+$('shPrev').addEventListener('click', () => { if (editing > 0) { editing--; fillSheet(); } });
+$('shNext').addEventListener('click', () => { if (editing < 47) { editing++; fillSheet(); } });
+$('shDone').addEventListener('click', closeSheet);
+$('shClear').addEventListener('click', () => { delete day(cur).slots[editing]; touch(); fillSheet(); });
+$('scrim').addEventListener('click', e => { if (e.target === $('scrim')) closeSheet(); });
+
+/* ---------- day controls ---------- */
+$('slotsWrap').addEventListener('click', e => { const b = e.target.closest('.slot'); if (b) openSheet(+b.dataset.i); });
+$('fab').addEventListener('click', () => openSheet(cur === todayId() ? nowSlot() : 16));
+function shift(n) {
+  if (view === 'day') { const d = parse(cur); d.setDate(d.getDate() + n); cur = ymd(d); }
+  else { const [y, m] = mon.split('-').map(Number), d = new Date(y, m - 1 + n, 1); mon = d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  render(); scrollTo(0, 0);
+}
+$('prev').addEventListener('click', () => shift(-1));
+$('next').addEventListener('click', () => shift(1));
+$('todayBtn').addEventListener('click', () => { cur = todayId(); mon = cur.slice(0, 7); view = 'day'; render(); scrollNow(); });
+$('pick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; mon = cur.slice(0, 7); view = 'day'; render(); } });
+$('vDay').addEventListener('click', () => { view = 'day'; render(); });
+$('vMonth').addEventListener('click', () => { view = 'month'; mon = cur.slice(0, 7); render(); });
+$('mGrid').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { cur = b.dataset.d; view = 'day'; render(); scrollTo(0, 0); } });
+$('wPlus').addEventListener('click', () => { const d = day(cur); d.water = (d.water || 0) + 1; touch(); renderDay(); });
+$('wMinus').addEventListener('click', () => { const d = day(cur); d.water = Math.max(0, (d.water || 0) - 1); touch(); renderDay(); });
+$('mood').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const d = day(cur), m = +b.dataset.m; d.mood = d.mood === m ? null : m; touch(); renderDay(); });
+$('wins').addEventListener('input', e => { day(cur).wins = e.target.value; touch(); });
+const opts = SL.map(s => '<option value="' + s.i + '">' + s.t + ' ' + s.ap + '</option>').join('') + '<option value="48">Midnight (end of day)</option>';
+$('zFrom').innerHTML = opts; $('zTo').innerHTML = opts; $('zFrom').value = '0'; $('zTo').value = '14';
+function fillSleep(on) {
+  const a = +$('zFrom').value, b = +$('zTo').value, d = day(cur), idx = [];
+  if (!on) SL.forEach(s => idx.push(s.i));
+  else if (a <= b) for (let i = a; i < b; i++) idx.push(i);
+  else { for (let i = a; i < 48; i++) idx.push(i); for (let i = 0; i < b; i++) idx.push(i); }
+  idx.forEach(i => { const o = d.slots[i] || (d.slots[i] = {}); if (on) o.z = true; else delete o.z; });
+  touch(); renderDay();
+}
+$('zFill').addEventListener('click', () => fillSleep(true));
+$('zClr').addEventListener('click', () => fillSleep(false));
+function scrollNow() { if (view !== 'day' || cur !== todayId()) return; const b = document.querySelector('.slot.now'); b && b.scrollIntoView({ block: 'center' }); }
+
+/* ---------- share a file (iPhone share sheet, else download) ---------- */
+async function sendFile(name, text, type) {
+  const file = new File([text], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return 'ok'; }
+    catch (e) { return e.name === 'AbortError' ? 'cancel' : 'fail'; }
+  }
+  try {
+    const url = URL.createObjectURL(file), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000); return 'ok';
+  } catch (e) { return 'fail'; }
+}
+
+/* ---------- backup & restore ---------- */
+function lastText() {
+  $('bkLast').textContent = meta.lastBackup ? 'Last backup: ' + new Date(meta.lastBackup).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'No backup yet.';
+}
+async function backup() {
+  const body = JSON.stringify({ app: 'daily-health-log', version: 1, savedAt: new Date().toISOString(), days }, null, 1);
+  const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
+  if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); $('mMsg').textContent = 'Backup made. Keep the file in iCloud Drive.'; }
+  else if (r === 'cancel') $('mMsg').textContent = 'Backup cancelled. Nothing was saved.';
+  else $('mMsg').textContent = 'The backup could not be made on this phone.';
+  lastText(); banners();
+}
+$('bkNow').addEventListener('click', backup);
+$('bnNow').addEventListener('click', () => { openMenu(); backup(); });
+
+let pending = null;
+$('rsFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== 'daily-health-log' || typeof j.days !== 'object') throw 0;
+    const clean = {};
+    for (const [id, d] of Object.entries(j.days)) if (/^\d{4}-\d\d-\d\d$/.test(id) && d && typeof d === 'object') clean[id] = { slots: (d.slots && typeof d.slots === 'object') ? d.slots : {}, water: +d.water || 0, mood: +d.mood || null, wins: typeof d.wins === 'string' ? d.wins : '' };
+    pending = clean;
+    const n = Object.keys(clean).length, have = Object.keys(days).length;
+    $('rsText').textContent = 'This backup has ' + n + ' day' + (n === 1 ? '' : 's') + (j.savedAt ? ', saved ' + new Date(j.savedAt).toLocaleDateString() : '') + '. Restoring replaces the ' + have + ' day' + (have === 1 ? '' : 's') + ' now on this phone.';
+    $('rsAsk').hidden = false; $('mMsg').textContent = '';
+  } catch (err) { $('mMsg').textContent = 'That file is not a Health Log backup.'; }
+});
+$('rsNo').addEventListener('click', () => { pending = null; $('rsAsk').hidden = true; });
+$('rsYes').addEventListener('click', () => {
+  if (!pending) return;
+  try { localStorage.setItem(PREV, JSON.stringify(days)); } catch (e) {}
+  days = pending; pending = null; $('rsAsk').hidden = true;
+  try { localStorage.setItem(KEY, JSON.stringify(days)); $('mMsg').textContent = 'Log restored.'; } catch (e) { $('mMsg').textContent = 'Restored for now, but it could not be saved. Free up space on the phone.'; }
+  render();
+});
+
+/* ---------- export for the doctor ---------- */
+function csv(ids) {
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Date','Time','Symptoms','Pain (0-10)','Food / drink / supplement','Medicine','Asleep','Notes']];
+  const sums = [['Date','Hours asleep','Average pain','Highest pain','Water (cups)','Overall day (1-5)','Triggers or wins']];
+  ids.forEach(id => {
+    const d = days[id]; if (!d) return; const st = stats(d);
+    Object.keys(d.slots || {}).map(Number).sort((a, b) => a - b).forEach(i => { const s = d.slots[i]; if (filled(s)) rows.push([id, SL[i].t + ' ' + SL[i].ap, s.s, s.p, s.f, s.m, s.z ? 'Yes' : '', s.n]); });
+    if (st.n || d.water || d.mood || d.wins) sums.push([id, st.sleep || '', st.avg === null ? '' : fmt(st.avg), st.max ?? '', d.water || '', d.mood || '', d.wins]);
+  });
+  return '\ufeffHALF-HOUR LOG\n' + rows.map(r => r.map(q).join(',')).join('\n') + '\n\nDAILY SUMMARY\n' + sums.map(r => r.map(q).join(',')).join('\n') + '\n';
+}
+const allIds = () => Object.keys(days).filter(id => /^\d{4}-\d\d-\d\d$/.test(id)).sort();
+async function exportCsv(ids, name) {
+  const r = await sendFile(name, csv(ids), 'text/csv');
+  $('mMsg').textContent = r === 'ok' ? 'Export ready.' : r === 'cancel' ? 'Export cancelled.' : 'The export could not be made on this phone.';
+}
+$('exAll').addEventListener('click', () => exportCsv(allIds(), 'Health Log ' + todayId() + '.csv'));
+$('exMonth').addEventListener('click', () => { const m = view === 'day' ? cur.slice(0, 7) : mon, [y, mm] = m.split('-'); exportCsv(allIds().filter(id => id.startsWith(m)), 'Health Log ' + MON[+mm - 1] + ' ' + y + '.csv'); });
+
+function openMenu() { $('mMsg').textContent = ''; $('rsAsk').hidden = true; lastText(); $('mScrim').hidden = false; }
+$('menuBtn').addEventListener('click', openMenu);
+$('mClose').addEventListener('click', () => { $('mScrim').hidden = true; });
+$('mScrim').addEventListener('click', e => { if (e.target === $('mScrim')) $('mScrim').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('scrim').hidden) closeSheet(); $('mScrim').hidden = true; } });
+
+/* ---------- start ---------- */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && editing === null && $('mScrim').hidden) render(); });
+if (!canStore) setStatus('This phone is blocking storage. Entries will not be kept.');
+render(); scrollNow();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

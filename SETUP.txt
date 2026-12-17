@@ -1,0 +1,52 @@
+DAILY HEALTH LOG - SETUP
+
+The app is a small website. You put it online once (free), then it is
+installed on the iPhone like an app. Entries are saved only on that
+iPhone. Nothing is sent anywhere, and no account is needed to use it.
+
+------------------------------------------------------------
+PART 1 - PUT IT ONLINE (you do this once, about 10 minutes)
+------------------------------------------------------------
+Uses GitHub Pages, which is free. You need a free GitHub account.
+The person using the app does NOT need one.
+
+1. Unzip this folder on a computer.
+2. Go to github.com, sign in, click "+" (top right) > "New repository".
+3. Name it: health-log. Set it to Public. Click "Create repository".
+4. Click "uploading an existing file". Drag in ALL the files from
+   the folder: index.html, manifest.webmanifest, sw.js and the three
+   icon-*.png files. Click "Commit changes".
+5. Go to Settings > Pages. Under "Branch" pick "main" and "/ (root)".
+   Click Save.
+6. After a minute or two the page shows the address, like:
+   https://YOUR-NAME.github.io/health-log/
+   Send that link to the person.
+
+Only the app is public. Their health entries stay on their iPhone.
+
+------------------------------------------------------------
+PART 2 - INSTALL ON THEIR IPHONE
+------------------------------------------------------------
+1. Open the link in SAFARI (not Chrome or another app).
+2. Tap the Share button (square with an arrow), then
+   "Add to Home Screen", then "Add".
+3. From now on, ALWAYS open the log from the Health Log icon.
+   (Entries made inside Safari are kept separately and can be erased.)
+
+------------------------------------------------------------
+PART 3 - KEEPING THE LOG SAFE
+------------------------------------------------------------
+- Back up once a week. The app reminds you after 7 days.
+  Tap the arrow button (top right) > "Back up now" >
+  "Save to Files" > "iCloud Drive" > Save.
+- Restore on a new phone: install the app (Part 2), tap the arrow
+  button > "Choose backup file" > pick the newest backup.
+- Deleting the Health Log icon from the Home Screen erases the log
+  on the phone. Back up first.
+
+------------------------------------------------------------
+FOR THE DOCTOR
+------------------------------------------------------------
+Arrow button > "Export all days" or "Export this month".
+It makes a spreadsheet file (CSV) to email or text. It opens in
+Numbers, Excel or Google Sheets.
