@@ -1,5 +1,19 @@
 # Version notes
 
+## v4 (done): look and layout
+
+- [x] Icons and one color per category everywhere.
+- [x] One "To do" card for "Did it help?" and the backup reminder.
+- [x] "Worst today" instead of "Avg pain"; week strip dots colored by pain.
+- [x] Timeline grouped into Night, Morning, Afternoon, Evening.
+- [x] Favorites first above + Add entry, with an always-visible More… button.
+- [x] "Saved" messages at the top.
+- [x] Add entry: time on one line (Change opens the wheel), category tiles, only chosen categories shown.
+- [x] First-launch welcome (Home Screen, categories, reminders).
+- [x] Swipe an entry left to repeat or delete; swipe the page to change days.
+- [x] Tap a pattern in Insights to see the entries behind it, and add it to doctor questions.
+- [x] Look & feel: text size, bolder text, categories to show, show welcome again.
+
 ## v3 (done)
 
 - [x] Removed the **Cycle** button. Cycle entries saved earlier still open, export and print.
