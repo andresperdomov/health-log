@@ -13,486 +13,886 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F5F7F6,#0F1413);--card:light-dark(#FFFFFF,#18201E);--ink:light-dark(#1F2A37,#E6ECEA);--mut:light-dark(#56636F,#A0ADA9);--line:light-dark(#E0E6E3,#2A3532);--teal:light-dark(#0F766E,#46BDAF);--amber:#B45309;--sleep:light-dark(#4F46E5,#8E89F7);--sleepbg:light-dark(#EDEFFC,#24264A);--soft:light-dark(#EEF4F2,#1E2826);--warn:light-dark(#FFF4DE,#3A2B12)}
+:root{color-scheme:light dark;--bg:light-dark(#F5F7F6,#0F1413);--card:light-dark(#FFFFFF,#18201E);--ink:light-dark(#1F2A37,#E6ECEA);--mut:light-dark(#56636F,#A0ADA9);--line:light-dark(#E0E6E3,#2A3532);--line2:light-dark(#C9D2CF,#3A4744);--teal:light-dark(#0F766E,#46BDAF);--tealbg:light-dark(#E6F2F0,#16302C);--amber:#B45309;--warn:light-dark(#FFF4DE,#3A2B12);--soft:light-dark(#EEF2F1,#1E2826)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",system-ui,sans-serif;line-height:1.15;margin:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.lab{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mut);text-transform:uppercase}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;background:#0F766E;color:#fff;font-weight:800;font-size:16px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.danger{background:#B42318;color:#fff}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:700}
+.chip[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
+.in,textarea,select{width:100%;border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px}
+textarea{resize:vertical}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+
 <style>
-.top{background:#0F766E;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 16px}
+.top{background:#0F766E;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
 .top .wrap{display:flex;flex-direction:column;gap:12px}
-.bar{display:flex;align-items:center;gap:8px}
-.bar h1{font-size:20px;flex:1}
-.seg{display:flex;background:rgba(255,255,255,.16);border-radius:12px;padding:3px}
-.seg button{color:#fff;padding:8px 14px;border-radius:9px;font-weight:600;font-size:15px;min-height:38px}
-.seg button[aria-pressed=true]{background:#fff;color:#0F766E}
-.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);flex:none}
-.ico svg{width:22px;height:22px}
-.date{display:flex;align-items:center;gap:8px}
-.date .mid{flex:1;text-align:center}
-.date h2{font-size:24px}
-.date small{display:block;opacity:.92;font-size:13px;margin-top:3px}
-.status{font-size:13px;opacity:.92}
-.pill{color:#fff;font-weight:600;font-size:15px;padding:8px 14px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.16)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.thead h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.thead small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.tbtn{min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
+.week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:4px;align-items:center}
+.week .d{height:60px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.week .d span{font-size:11px;font-weight:700}
+.week .d b{font-size:18px;font-weight:800}
+.week .d i{width:5px;height:5px;border-radius:50%;background:transparent}
+.week .d.has i{background:#fff}
+.week .d.on{background:#fff;color:#0F766E}
+.week .d.on i{background:#B45309}
+.week .d.today:not(.on){box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.week .ar{height:44px;color:#fff;display:grid;place-items:center}
+.week .ar svg{width:20px;height:20px}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 </style>
-<header class="top">
+<header class="top" id="topToday">
 <div class="wrap">
-<div class="bar">
-<h1>Health Log</h1>
-<div class="seg" role="group" aria-label="View">
-<button id="vDay" aria-pressed="true">Day</button>
-<button id="vMonth" aria-pressed="false">Month</button>
-</div>
-<button class="ico" id="menuBtn" aria-label="Back up, restore or export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
-</div>
-<div class="date">
-<button class="ico" id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-<div class="mid"><h2 id="dTitle">Today</h2><small id="dSub"></small></div>
-<button class="ico" id="next" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-</div>
-<div class="bar" style="justify-content:space-between">
-<span class="status" id="status" role="status">Saved on this iPhone</span>
-<span style="display:flex;gap:8px;align-items:center">
-<label class="pill" style="padding:0 6px;display:flex;align-items:center"><span style="position:absolute;left:-9999px">Go to date</span><input type="date" id="pick" style="background:transparent;border:0;color:#fff;min-height:40px;font-size:16px;color-scheme:dark"></label>
-<button class="pill" id="todayBtn">Today</button>
-</span>
+<div class="thead">
+<div><small id="tDate"></small><h1 id="tTitle">Today</h1></div>
+<div style="display:flex;gap:8px">
+<button class="tbtn" id="tToday" hidden>Today</button>
+<label class="tbtn pick" style="display:grid;place-items:center">Go to date<input type="date" id="tPick" aria-label="Go to date"></label>
 </div>
 </div>
+<div class="week" id="week"></div>
+</div>
+</header>
+<header class="top" id="topOther" hidden>
+<div class="wrap"><div class="thead"><h1 id="oTitle">Calendar</h1><small id="oSub"></small></div><div id="oExtra"></div></div>
 </header>
 
 <style>
-.note{margin-top:14px;padding:14px;border-radius:16px;background:var(--warn);border:1px solid light-dark(#F2D9A6,#5A4420);display:flex;flex-direction:column;gap:10px}
+main{padding:12px 0 calc(170px + env(safe-area-inset-bottom))}
+.note{margin-bottom:12px;padding:14px;border-radius:16px;background:var(--warn);border:1px solid light-dark(#F2D9A6,#5A4420);display:flex;flex-direction:column;gap:8px}
 .note b{font-size:16px}
 .note p{margin:0;font-size:15px}
 .note .row{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.stats b{display:block;font-size:20px;font-weight:800}
+.stats span{font-size:12px;color:var(--mut);font-weight:600}
+.tl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ent{display:grid;grid-template-columns:62px 4px minmax(0,1fr) auto;gap:10px;align-items:stretch;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 10px;width:100%}
+.ent .tm{font-size:14px;font-weight:800;padding-top:1px}
+.ent .st{border-radius:3px}
+.ent .bd{display:flex;flex-direction:column;gap:2px}
+.ent .k{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
+.ent .tx{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.ent .bg{min-width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#1F2A37;align-self:center}
+.empty{text-align:center;color:var(--mut);padding:36px 16px;font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:22px 0 10px;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 30%);z-index:4}
+.quick{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick .chip{flex:none}
+.add{width:100%;height:56px;border-radius:16px;background:var(--amber);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--teal)}
 </style>
-<div class="wrap">
-<div class="note" id="installNote" hidden>
-<b>First, add this to your Home Screen</b>
-<p>Tap the Share button in Safari, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p>
-<div class="row"><button class="btn ghost" id="installHide">Got it</button></div>
+<main class="wrap" id="vToday">
+<div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
+<div class="note" id="nBackup" hidden><b id="nBackupT">Time for your weekly backup</b><p>Save a copy to iCloud Drive so the log is safe if this phone is lost.</p><div class="row"><button class="btn" data-a="backup">Back up now</button><button class="btn ghost" data-a="snooze">Tomorrow</button></div></div>
+<div class="stats" id="tStats"></div>
+<div class="tl" id="tList"></div>
+</main>
+
+<div class="dock" id="dock"><div class="wrap">
+<div class="quick">
+<button class="chip" data-a="new" data-c="sym">+ Symptom</button>
+<button class="chip" data-a="new" data-c="pain">+ Pain</button>
+<button class="chip" data-a="new" data-c="food">+ Food</button>
+<button class="chip" data-a="new" data-c="med">+ Medicine</button>
+<button class="chip" data-a="new" data-c="water">+ Water</button>
+<button class="chip" data-a="new" data-c="sleep">+ Sleep</button>
+<button class="chip" data-a="new" data-c="note">+ Note</button>
 </div>
-<div class="note" id="backupNote" hidden>
-<b id="bnTitle">Time for your weekly backup</b>
-<p>Save a copy of your log to iCloud Drive. If this phone is lost or the app is deleted, you can restore it from that file.</p>
-<div class="row"><button class="btn" id="bnNow">Back up now</button><button class="btn ghost" id="bnLater">Remind me tomorrow</button></div>
-</div>
-</div>
+<button class="add" data-a="new">+ Add entry</button>
+</div></div>
 
 <style>
-main{padding:14px 0 120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.sum{padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat b{display:block;font-size:26px;font-weight:700;line-height:1.1}
-.stat span{font-size:13px;color:var(--mut)}
-.sec{margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;color:var(--mut)}
-.sec em{font-style:normal;font-weight:500;font-size:13px}
-.slots{overflow:hidden}
-.slot{display:grid;grid-template-columns:62px 8px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:0 12px 0 0;min-height:52px;border-top:1px solid var(--line)}
-.slot:first-child{border-top:0}
-.slot.hr{border-top-color:light-dark(#C9D2CF,#3A4744)}
-.slot .t{padding-left:12px;font-size:14px;color:var(--mut)}
-.slot.hr .t{font-weight:700;color:var(--ink)}
-.slot .z{align-self:stretch;border-radius:4px;margin:4px 0}
-.slot .z.on{background:var(--sleep)}
-.slot .x{font-size:14px;line-height:1.35;padding:8px 0;overflow-wrap:anywhere}
-.slot .x i{color:var(--mut);font-style:normal}
-.slot .x .k{font-size:11px;font-weight:700;color:var(--mut);margin-right:4px;letter-spacing:.02em}
-.slot.now{background:var(--soft)}
-.slot.now .t::after{content:'now';display:block;font-size:11px;font-weight:700;color:var(--teal)}
-.pb{min-width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#1F2A37}
-.extra{padding:14px;display:flex;flex-direction:column;gap:14px;margin-top:20px}
-.extra h3{font-size:18px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lbl{font-weight:600;font-size:14px;min-width:96px}
-.step{display:flex;align-items:center;gap:6px}
-.step button,.chip{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
-.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.cups{display:flex;gap:4px;flex-wrap:wrap}
-.cups span{width:14px;height:20px;border-radius:3px 3px 6px 6px;border:2px solid var(--teal)}
-.cups span.f{background:var(--teal)}
-select,.in,textarea{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
-.btn{min-height:44px;padding:0 18px;border-radius:12px;background:var(--teal);color:#fff;font-weight:700}
-.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
-.btn.danger{background:#B42318}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mnav b{font-size:18px}
+.mnav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.mnav svg{width:20px;height:20px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
+.cell{aspect-ratio:1/1.12;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;padding:6px;text-align:left}
+.cell b{font-size:15px}
+.cell span{font-size:11px;font-weight:700}
+.cell.today{outline:2.5px solid var(--teal);outline-offset:-1px}
+.leg{display:flex;gap:3px;margin-top:12px;align-items:center;font-size:12px;color:var(--mut)}
+.leg i{flex:1;height:18px;border-radius:4px;font-style:normal;display:grid;place-items:center;color:#1F2A37;font-weight:800;font-size:11px}
 </style>
-<main class="wrap" id="dayView">
-<div class="card sum" id="sum"></div>
-<div id="slotsWrap"></div>
-<section class="card extra" aria-labelledby="xT">
-<h3 id="xT">End of day</h3>
-<div class="row"><span class="lbl">Water (cups)</span><span class="step"><button id="wMinus" aria-label="One less cup">−</button><b id="wN" style="min-width:24px;text-align:center">0</b><button id="wPlus" aria-label="One more cup">+</button></span><span class="cups" id="cups" aria-hidden="true"></span></div>
-<div class="row"><span class="lbl">Overall day</span><span class="row" id="mood" style="gap:6px"></span><span style="font-size:13px;color:var(--mut)">1 rough · 5 great</span></div>
-<label style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Triggers or wins</span><textarea id="wins" rows="2"></textarea></label>
-<div style="display:flex;flex-direction:column;gap:8px">
-<span class="lbl">Quick sleep fill</span>
-<div class="row" style="flex-wrap:nowrap"><select id="zFrom" aria-label="Asleep from"></select><span>to</span><select id="zTo" aria-label="Woke at"></select></div>
-<div class="row"><button class="btn" id="zFill">Mark as asleep</button><button class="btn ghost" id="zClr">Clear sleep</button></div>
-</div>
-</section>
+<main class="wrap" id="vCal" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
+<div class="mnav"><button data-a="mon" data-v="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cMon"></b><button data-a="mon" data-v="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="grid" id="cGrid"></div>
+<div class="leg"><span style="margin-right:6px">Pain</span><span id="cLeg" style="display:flex;gap:3px;flex:1"></span></div>
+<div class="stats" id="cStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"></div>
 </main>
 
 <style>
-.mon{padding:14px 0 120px}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wd{text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
-.cell{aspect-ratio:1/1.15;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;padding:6px;text-align:left}
-.cell b{font-size:14px}
-.cell span{font-size:11px;font-weight:600}
-.cell.today{outline:2.5px solid var(--teal);outline-offset:-1px}
-.legend{display:flex;gap:3px;margin-top:14px;align-items:center;font-size:12px;color:var(--mut)}
-.legend i{flex:1;height:18px;border-radius:4px;font-style:normal;display:grid;place-items:center;color:#1F2A37;font-weight:700;font-size:11px}
-.trend{padding:14px;margin-top:16px}
-.bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:10px}
-.bars div{flex:1;border-radius:3px 3px 0 0}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.rng button{min-height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
+.rng button[aria-pressed=true]{background:#fff;color:#0F766E}
+.box{padding:14px;margin-bottom:12px}
+.box h3{font-size:17px;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:80px}
+.bars div{flex:1;border-radius:2px 2px 0 0}
+.heat{display:grid;grid-template-columns:86px repeat(8,minmax(0,1fr));gap:3px;align-items:center;font-size:13px;font-weight:700}
+.heat i{height:22px;border-radius:4px}
+.pat{padding:12px;margin-bottom:8px}
+.pat .lv{font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px}
+.pat p{margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.35}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+.tbl td.n,.tbl th.n{text-align:right}
+.msg{font-size:14px;color:var(--mut);margin:0}
 </style>
-<section class="wrap mon" id="monthView" hidden>
-<div class="grid" id="mGrid"></div>
-<div class="legend"><span style="margin-right:6px">Avg pain</span><span id="leg" style="display:flex;gap:3px;flex:1"></span></div>
-<div class="card trend"><h3 style="font-size:18px">Average pain, day by day</h3><div class="bars" id="bars" role="img" aria-label="Bar chart of average pain for each day this month"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>1</span><span id="lastD">31</span></div></div>
-<div class="card sum" id="mSum" style="margin-top:16px"></div>
-</section>
+<main class="wrap" id="vIns" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))"></main>
 
 <style>
-.fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));min-height:56px;padding:0 22px;border-radius:18px;background:var(--amber);color:#fff;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-.scrim{position:fixed;inset:0;background:rgba(10,15,14,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-.sheet header{display:flex;align-items:center;gap:8px}
-.sheet header h2{flex:1;text-align:center;font-size:20px}
-.sheet .nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center}
-.sheet .nav svg{width:20px;height:20px}
-.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-.pain{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
-.pain button{height:44px;border-radius:10px;font-weight:700;color:#1F2A37;border:2px solid transparent}
-.pain button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
-.tog{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--sleepbg);font-weight:600;min-height:52px}
-.tog input{width:24px;height:24px;accent-color:var(--sleep)}
-.msg{font-size:14px;color:var(--mut);margin:0}
-.grp{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-.grp h3{font-size:16px}
+.row2{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid var(--line);padding:10px 12px;min-height:60px}
+.row2:first-child{border-top:0}
+.row2 .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.row2 .t{flex:1;display:flex;flex-direction:column}
+.row2 .t b{font-size:16px}
+.row2 .t span{font-size:13px;color:var(--mut)}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line2);position:relative;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:#0F766E}
+.sw[aria-checked=true]::after{left:23px}
 </style>
-<button class="fab" id="fab">Log now</button>
+<main class="wrap" id="vData" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
+<div class="stats" id="dStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"></div>
+<div class="lab" style="margin:4px 4px 6px">Backup</div>
+<div class="card" style="overflow:hidden;margin-bottom:14px">
+<button class="row2" data-a="backup"><span class="ic" style="background:#0F766E;color:#fff">↑</span><span class="t"><b>Back up now</b><span id="dLast">Save to iCloud Drive</span></span></button>
+<label class="row2" style="cursor:pointer"><span class="ic" style="background:var(--tealbg);color:var(--teal)">↓</span><span class="t"><b>Restore a backup</b><span>Replace this log with a saved file</span></span><input type="file" id="fRestore" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+</div>
+<div class="lab" style="margin:4px 4px 6px">Safety copies</div>
+<div class="card" style="padding:12px;margin-bottom:14px">
+<p class="msg" style="margin-bottom:8px">The app keeps a copy of your log from each of the last 7 days, here on the phone. Use one to undo a mistake. These do not protect against losing the phone, so keep making backups.</p>
+<div id="dSnaps"></div>
+</div>
+<div class="lab" style="margin:4px 4px 6px">Export &amp; import</div>
+<div class="card" style="overflow:hidden;margin-bottom:14px">
+<button class="row2" data-a="report"><span class="ic" style="background:#FCE5C2;color:#7C2D12">PDF</span><span class="t"><b>Doctor report</b><span>Summary, symptoms, medicines and patterns</span></span></button>
+<button class="row2" data-a="csv"><span class="ic" style="background:var(--tealbg);color:var(--teal)">CSV</span><span class="t"><b>Spreadsheet</b><span>Numbers, Excel or Google Sheets</span></span></button>
+<button class="row2" data-a="json"><span class="ic" style="background:#EDEFFC;color:#3730A3">JSON</span><span class="t"><b>Full analysis file</b><span>Every entry with every detail</span></span></button>
+<label class="row2" style="cursor:pointer"><span class="ic" style="background:var(--soft);color:var(--ink)">+</span><span class="t"><b>Import entries</b><span>Add entries from a backup file, keeping what is here</span></span><input type="file" id="fImport" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+</div>
+<div class="lab" style="margin:4px 4px 6px">Settings</div>
+<div class="card" style="overflow:hidden;margin-bottom:14px">
+<button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
+<button class="row2" data-a="lists"><span class="t"><b>My own symptoms</b><span id="dListsSub">Symptoms you added yourself</span></span><span aria-hidden="true">›</span></button>
+</div>
+<p class="msg" style="text-align:center">Everything stays on this iPhone. Nothing is uploaded.</p>
+</main>
 
-<div class="scrim" id="scrim" hidden>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
-<header>
-<button class="nav" id="shPrev" aria-label="Previous half hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-<h2 id="shT">12:00 AM</h2>
-<button class="nav" id="shNext" aria-label="Next half hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-</header>
-<label class="fl">Symptoms<textarea id="fS" rows="2" placeholder="e.g. headache, nausea"></textarea></label>
-<div class="fl"><span id="pLbl">Pain (0–10), tap again to clear</span><div class="pain" id="fP" role="group" aria-labelledby="pLbl"></div></div>
-<label class="fl">Food / drink / supplement<input class="in" id="fF" list="dlF" autocomplete="off"></label>
-<label class="fl">Medicine<input class="in" id="fM" list="dlM" autocomplete="off"></label>
-<label class="tog"><input type="checkbox" id="fZ"> Asleep this half hour</label>
-<label class="fl">Notes<textarea id="fN" rows="2"></textarea></label>
-<div class="row" style="justify-content:space-between"><button class="btn ghost" id="shClear">Clear</button><button class="btn" id="shDone" style="flex:1">Done</button></div>
-</div>
-</div>
-<datalist id="dlF"></datalist><datalist id="dlM"></datalist>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+<button data-a="tab" data-v="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Today</button>
+<button data-a="tab" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+<button data-a="tab" data-v="ins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+<button data-a="tab" data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>My data</button>
+</div></nav>
 
-<div class="scrim" id="mScrim" hidden>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT">
-<h2 id="mT" style="font-size:20px">Back up, restore &amp; export</h2>
-<div class="grp" style="border:0;padding:0">
-<h3>Back up to iCloud Drive</h3>
-<p class="msg">Saves your whole log as one file. In the share menu choose <b>Save to Files</b>, then <b>iCloud Drive</b>.</p>
-<button class="btn" id="bkNow">Back up now</button>
-<p class="msg" id="bkLast"></p>
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.ovh h2{font-size:18px;font-weight:800;flex:1;text-align:center}
+.ovh .tl2{min-width:72px;height:44px;font-size:16px;font-weight:600;color:var(--mut)}
+.ovh .tr2{min-width:72px;height:44px;font-size:16px;font-weight:800;color:var(--teal)}
+.ovb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ovb .wrap{padding-top:12px;padding-bottom:120px;display:flex;flex-direction:column;gap:12px}
+.ovf{padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.ovf .btn{width:100%;height:56px;font-size:17px}
+.when{padding:12px}
+.when .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wheel{position:relative;height:180px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+.wheel .band{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:10px;background:var(--tealbg);pointer-events:none}
+.wheel .col{position:relative;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel .col::-webkit-scrollbar{display:none}
+.wheel .col div{height:36px;line-height:36px;text-align:center;font-size:22px;font-weight:700;scroll-snap-align:center}
+.wheel .pad{scroll-snap-align:none!important}
+.qt{display:flex;gap:6px;margin-top:8px}
+.qt button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sec{padding:12px;display:flex;flex-direction:column;gap:10px}
+.sec h3{font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.sec h3 button{font-size:14px;color:var(--teal);font-weight:800;min-height:36px}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:var(--mut)}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.scale button{height:38px;border-radius:9px;font-weight:800;font-size:14px;color:#1F2A37;border:2px solid transparent}
+.scale button[aria-pressed=true]{border-color:var(--ink)}
+.five{display:grid;grid-template-columns:70px repeat(5,minmax(0,1fr));gap:4px;align-items:center;font-size:14px;font-weight:700}
+.five button{height:40px;border-radius:10px;background:var(--soft);font-weight:800}
+.five button[aria-pressed=true]{background:#0F766E;color:#fff}
+.symr{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.symr .hd{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800}
+.symr .hd button{font-size:13px;color:#B42318;font-weight:700;min-height:36px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:22px;font-weight:700}
+.step b{flex:1;text-align:center;font-size:20px}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg3 button{height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.seg3 button[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
+.srch{display:flex;align-items:center;gap:8px;min-height:46px;border-radius:12px;background:var(--soft);padding:0 12px}
+.srch input{border:0;background:transparent;flex:1;font-size:16px;outline:none;min-height:44px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:#1F2A37;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:50;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.dlg{position:fixed;inset:0;background:rgba(10,15,14,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:24px}
+.dlg .card{padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
+.dlg p{margin:0;font-size:16px}
+.rep{background:#fff;color:#1F2A37}
+.rep h1{font-size:24px;margin-bottom:4px}
+.rep h2{font-size:18px;margin:18px 0 6px}
+.rep .tbl th,.rep .tbl td{border-color:#D5DBE0}
+.rep .msg{color:#56636F}
+@media print{body>*:not(#rp){display:none!important}#rp{position:static!important;background:#fff}#rp .ovh,#rp .ovf{display:none!important}#rp .ovb{overflow:visible}}
+</style>
+
+<div class="ov" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
+<div class="ovh"><button class="tl2" data-a="edCancel">Cancel</button><h2 id="edT">New entry</h2><button class="tr2" data-a="edSave">Save</button></div>
+<div class="ovb"><div class="wrap">
+<div class="card when">
+<div class="top2"><span class="lab">When</span>
+<span style="display:flex;gap:6px;align-items:center">
+<label class="chip pick" style="display:grid;place-items:center" id="edDateL">Today<input type="date" id="edDate" aria-label="Date of entry"></label>
+<label class="chip pick" style="display:grid;place-items:center">Type time<input type="time" id="edTime" aria-label="Exact time"></label>
+</span></div>
+<div class="wheel" aria-hidden="true"><div class="band"></div><div class="col" id="wH"></div><div class="col" id="wM"></div><div class="col" id="wA"></div></div>
+<div class="qt"><button data-a="tNow">Now</button><button data-a="tAdd" data-v="-15">−15 min</button><button data-a="tAdd" data-v="-30">−30 min</button><button data-a="tAdd" data-v="-60">−1 hr</button></div>
 </div>
-<div class="grp">
-<h3>Restore from a backup</h3>
-<p class="msg">Use this on a new phone, or if the log was erased. Pick the backup file from Files.</p>
-<label class="btn ghost" style="display:grid;place-items:center">Choose backup file<input type="file" id="rsFile" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
-<div id="rsAsk" hidden style="display:flex;flex-direction:column;gap:8px">
-<p class="msg" id="rsText" style="color:var(--ink)"></p>
-<div class="row"><button class="btn danger" id="rsYes">Replace my log</button><button class="btn ghost" id="rsNo">Cancel</button></div>
+<div><div class="lab" style="margin-bottom:6px">What are you logging? <span style="text-transform:none;font-weight:600;letter-spacing:0">Pick any</span></div><div class="chips" id="edCats"></div></div>
+<div id="edSecs" style="display:flex;flex-direction:column;gap:12px"></div>
+<button class="btn danger" data-a="edDelete" id="edDel" hidden>Delete this entry</button>
+</div></div>
+<div class="ovf"><button class="btn" data-a="edSave" id="edSaveBig">Save entry</button></div>
 </div>
+
+<div class="ov" id="sp" hidden role="dialog" aria-modal="true" aria-labelledby="spT" style="z-index:30">
+<div class="ovh"><button class="tl2" data-a="spClose">Back</button><h2 id="spT">Symptoms</h2><span style="min-width:72px;font-size:13px;font-weight:700;color:var(--teal);text-align:right">Pick all</span></div>
+<div class="ovb"><div class="wrap">
+<label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="spQ" placeholder="Search or type a new symptom" autocomplete="off" aria-label="Search symptoms"></label>
+<div id="spList" style="display:flex;flex-direction:column;gap:12px"></div>
+</div></div>
+<div class="ovf"><p class="msg" id="spSel" style="margin-bottom:8px"></p><button class="btn" data-a="spAdd" id="spBtn">Add symptoms</button></div>
 </div>
-<div class="grp">
-<h3>Export for the doctor</h3>
-<p class="msg">A spreadsheet file (CSV) that opens in Numbers, Excel or Google Sheets. Send it by email or Messages from the share menu.</p>
-<button class="btn ghost" id="exAll">Export all days</button>
-<button class="btn ghost" id="exMonth">Export this month</button>
+
+<div class="ov" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpT" style="z-index:30">
+<div class="ovh"><button class="tl2" data-a="rpClose">Close</button><h2 id="rpT">Doctor report</h2><span style="min-width:72px"></span></div>
+<div class="ovb"><div class="wrap"><div class="chips" id="rpRng" style="margin-bottom:4px"></div><div class="card rep" id="rpBody" style="padding:16px"></div></div></div>
+<div class="ovf" style="display:flex;gap:8px"><button class="btn" data-a="rpPrint" style="flex:1">Print or save PDF</button><button class="btn ghost" data-a="rpShare" style="flex:1">Share file</button></div>
 </div>
-<p class="msg" id="mMsg" role="status" style="color:var(--ink);font-weight:600"></p>
-<button class="btn" id="mClose">Close</button>
+
+<div class="ov" id="ls" hidden role="dialog" aria-modal="true" aria-labelledby="lsT" style="z-index:30">
+<div class="ovh"><button class="tl2" data-a="lsClose">Done</button><h2 id="lsT">My own symptoms</h2><span style="min-width:72px"></span></div>
+<div class="ovb"><div class="wrap" id="lsBody"></div></div>
 </div>
-</div>
+
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 {
-const $ = s => document.getElementById(s);
-const KEY = 'healthlog.v1', META = 'healthlog.meta', PREV = 'healthlog.beforeRestore';
-const TINT = ['#D9F0E0','#E2F2D6','#ECF2CC','#F6EFC2','#FBE6B8','#FCDAAE','#F9CBA3','#F5B99A','#F0A592','#EA8F8B','#E27A86'];
-const SL = Array.from({length:48}, (_, i) => { const h = Math.floor(i/2), h12 = h % 12 || 12; return { i, t: h12 + ':' + (i % 2 ? '30' : '00'), ap: h < 12 ? 'AM' : 'PM' }; });
-const SECS = [['Night',0,12,'12 AM – 6 AM'],['Morning',12,24,'6 AM – noon'],['Afternoon',24,36,'Noon – 6 PM'],['Evening',36,48,'6 PM – midnight']];
+const $ = id => document.getElementById(id);
+const DAY = 864e5, IH = 36;
+const K2 = 'healthlog.v2', K1 = 'healthlog.v1', KM = 'healthlog.meta';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const DAY = 864e5;
+const TINT = ['#D9F0E0','#E2F2D6','#ECF2CC','#F6EFC2','#FBE6B8','#FCDAAE','#F9CBA3','#F5B99A','#F0A592','#EA8F8B','#E27A86'];
+const CATS = [['sym','Symptoms'],['pain','Pain'],['food','Food & drink'],['supp','Supplement'],['med','Medicine'],['sleep','Sleep'],['mood','Mood'],['water','Water'],['bath','Bathroom'],['act','Activity'],['cycle','Cycle'],['note','Note']];
+const CNAME = Object.fromEntries(CATS);
+const CCOL = { sym:'#C2410C', pain:'#DC2626', food:'#0F766E', supp:'#0D9488', med:'#7C3AED', sleep:'#4F46E5', mood:'#475569', water:'#0284C7', bath:'#92400E', act:'#15803D', cycle:'#BE185D', note:'#64748B' };
+const GROUPS = [
+  ['Head & nerves', ['Headache','Migraine','Dizziness','Brain fog','Tingling','Numbness','Blurred vision']],
+  ['Stomach & digestion', ['Nausea','Vomiting','Cramps','Bloating','Heartburn','Diarrhea','Constipation','Loss of appetite']],
+  ['Body & muscles', ['Back pain','Neck pain','Joint pain','Muscle ache','Stiffness','Swelling','Weakness','Fatigue']],
+  ['Heart, breath & temperature', ['Palpitations','Short of breath','Chest tightness','Cough','Fever','Chills','Sweating']],
+  ['Skin', ['Rash','Itching','Hives','Flushing']],
+  ['Mood & sleep', ['Anxiety','Low mood','Irritability','Insomnia','Restlessness']]
+];
+const AREAS = ['Head','Forehead','Temples','Back of head','Eyes','Jaw','Neck','Shoulders','Chest','Upper back','Lower back','Stomach','Lower belly','Arms','Hands','Hips','Legs','Knees','Feet','Whole body','Other'];
+const FTAGS = ['Caffeine','Dairy','Gluten','Sugar','Alcohol','Spicy','Fried or fatty','Processed','Big meal','Skipped meal'];
+const ACTS = ['Walk','Yoga','Stretching','Swimming','Gym','Cycling','Housework','Gardening'];
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
-const ymd = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const todayId = () => ymd(new Date());
-const nowSlot = () => { const d = new Date(); return d.getHours()*2 + (d.getMinutes() >= 30 ? 1 : 0); };
-const filled = s => s && (s.s || s.f || s.m || s.n || s.z || typeof s.p === 'number');
-const isApp = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const addDays = (id, n) => { const d = parse(id); d.setDate(d.getDate() + n); return ymd(d); };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const fmtTime = m => { const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const num = v => typeof v === 'number' && !isNaN(v);
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const r1 = v => v === null ? '–' : String(Math.round(v * 10) / 10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hrs = m => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
+const isApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-/* ---------- storage on this phone ---------- */
-let days = {}, meta = {}, canStore = true;
-try { days = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; meta = JSON.parse(localStorage.getItem(META) || '{}') || {}; }
-catch (e) { canStore = false; }
-let saveT;
-function setStatus(t) { $('status').textContent = t; }
-function persist() {
-  clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    for (const id in days) { const d = days[id]; for (const k in d.slots) if (!filled(d.slots[k])) delete d.slots[k]; }
-    try { localStorage.setItem(KEY, JSON.stringify(days)); setStatus('Saved on this iPhone'); }
-    catch (e) { setStatus('Could not save. Back up now and free up space.'); }
-  }, 300);
+/* ================= storage ================= */
+let store = { version: 2, entries: {}, lists: { symptoms: [] } }, meta = { remind: true }, canStore = true;
+
+function migrateV1(days) {
+  const out = {};
+  for (const [date, d] of Object.entries(days || {})) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || !d) continue;
+    const slots = d.slots || {};
+    for (const k of Object.keys(slots)) {
+      const s = slots[k], i = +k; if (!s) continue;
+      const e = { id: 'v1-' + date + '-' + i, date, min: i * 30, cats: [], d: {} };
+      if (s.s) { e.cats.push('sym'); e.d.sym = [{ name: String(s.s), sev: num(s.p) ? s.p : null, area: '' }]; }
+      if (num(s.p)) { e.cats.push('pain'); e.d.pain = { v: s.p, area: '' }; }
+      if (s.f) { e.cats.push('food'); e.d.food = { text: String(s.f), tags: [] }; }
+      if (s.m) { e.cats.push('med'); e.d.med = { name: String(s.m), dose: '', withFood: false }; }
+      if (s.n) { e.cats.push('note'); e.d.note = { text: String(s.n) }; }
+      if (e.cats.length) out[e.id] = e;
+    }
+    let i = 0;
+    while (i < 48) {
+      if (slots[i]?.z) { let j = i; while (j < 48 && slots[j]?.z) j++; out['v1-' + date + '-sleep' + i] = { id: 'v1-' + date + '-sleep' + i, date, min: j * 30 >= 1440 ? 1439 : j * 30, cats: ['sleep'], d: { sleep: { start: i * 30, end: j * 30 % 1440, quality: null, wake: 0 } } }; i = j; } else i++;
+    }
+    if (d.water) out['v1-' + date + '-water'] = { id: 'v1-' + date + '-water', date, min: 1260, cats: ['water'], d: { water: { cups: +d.water } } };
+    if (d.mood || d.wins) {
+      const e = { id: 'v1-' + date + '-mood', date, min: 1265, cats: [], d: {} };
+      if (d.mood) { e.cats.push('mood'); e.d.mood = { mood: +d.mood }; }
+      if (d.wins) { e.cats.push('note'); e.d.note = { text: String(d.wins) }; }
+      out[e.id] = e;
+    }
+  }
+  return out;
 }
-function saveMeta() { try { localStorage.setItem(META, JSON.stringify(meta)); } catch (e) {} }
-const day = id => days[id] || (days[id] = { slots: {} });
-function touch() { setStatus('Saving…'); persist(); }
+function clean(entries) {
+  const out = {};
+  for (const e of Object.values(entries || {})) {
+    if (!e || typeof e !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(e.date) || !num(+e.min)) continue;
+    const id = String(e.id || uid());
+    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, created: e.created, updated: e.updated };
+  }
+  return out;
+}
+function load() {
+  try {
+    const s = localStorage.getItem(K2);
+    if (s) store = JSON.parse(s);
+    else { const o = localStorage.getItem(K1); if (o) { store.entries = migrateV1(JSON.parse(o)); persist(); } }
+    meta = Object.assign({ remind: true }, JSON.parse(localStorage.getItem(KM) || '{}'));
+  } catch (e) { canStore = false; }
+  store.entries = store.entries || {}; store.lists = store.lists || {}; store.lists.symptoms = store.lists.symptoms || [];
+}
+function persist() {
+  try { localStorage.setItem(K2, JSON.stringify(store)); snapSoon(); return true; }
+  catch (e) { toast('Could not save. The phone may be full. Back up now.'); return false; }
+}
+function saveMeta() { try { localStorage.setItem(KM, JSON.stringify(meta)); } catch (e) {} }
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
-function stats(d) {
-  const sl = Object.values(d?.slots || {});
-  const ps = sl.map(s => s.p).filter(p => typeof p === 'number');
-  return { avg: ps.length ? ps.reduce((a,b) => a+b, 0) / ps.length : null, max: ps.length ? Math.max(...ps) : null, sleep: sl.filter(s => s.z).length / 2, n: sl.filter(filled).length };
-}
-const fmt = v => v === null ? '–' : (Math.round(v * 10) / 10).toString();
-const hasData = () => Object.values(days).some(d => Object.values(d.slots || {}).some(filled) || d.water || d.mood || d.wins);
-
-let cur = todayId(), view = 'day', mon = cur.slice(0,7), editing = null;
-
-/* ---------- banners ---------- */
-function banners() {
-  $('installNote').hidden = isApp() || meta.installSeen === true;
-  const last = meta.lastBackup || 0, snooze = meta.snoozeUntil || 0, now = Date.now();
-  const due = hasData() && now > snooze && now - last > 7 * DAY;
-  $('backupNote').hidden = !due;
-  if (due) $('bnTitle').textContent = last ? 'It has been ' + Math.floor((now - last) / DAY) + ' days since your last backup' : 'Time for your first backup';
-}
-$('installHide').addEventListener('click', () => { meta.installSeen = true; saveMeta(); banners(); });
-$('bnLater').addEventListener('click', () => { meta.snoozeUntil = Date.now() + DAY; saveMeta(); banners(); });
-
-/* ---------- day view ---------- */
-function renderDay() {
-  const d = parse(cur), y = d.getFullYear();
-  const doy = Math.round((d - new Date(y, 0, 1)) / DAY) + 1, len = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365;
-  $('dTitle').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate();
-  $('dSub').textContent = y + ' · Day ' + doy + ' of ' + len;
-  $('pick').value = cur;
-  const dd = days[cur] || { slots: {} }, st = stats(dd);
-  $('sum').innerHTML = [['Hours asleep', st.sleep ? fmt(st.sleep) : '–'], ['Average pain', fmt(st.avg)], ['Highest pain', st.max === null ? '–' : st.max]]
-    .map(([l, v]) => '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
-  const isToday = cur === todayId(), ns = nowSlot();
-  $('slotsWrap').innerHTML = SECS.map(([name, a, b, range]) =>
-    '<div class="sec"><span>' + name + '</span><em>' + range + '</em></div><div class="card slots">' +
-    SL.slice(a, b).map(s => {
-      const v = dd.slots[s.i] || {}, bits = [];
-      if (v.s) bits.push('<span class="k">SYMPTOM</span>' + esc(v.s));
-      if (v.f) bits.push('<span class="k">FOOD</span>' + esc(v.f));
-      if (v.m) bits.push('<span class="k">MED</span>' + esc(v.m));
-      if (v.n) bits.push('<span class="k">NOTE</span>' + esc(v.n));
-      const txt = bits.length ? bits.join(' &nbsp;') : (v.z ? '<i>Asleep</i>' : '<i>Tap to log</i>');
-      const pb = typeof v.p === 'number' ? '<span class="pb" style="background:' + TINT[v.p] + '" aria-label="Pain ' + v.p + '">' + v.p + '</span>' : '<span></span>';
-      return '<button class="slot' + (s.i % 2 ? '' : ' hr') + (isToday && s.i === ns ? ' now' : '') + '" data-i="' + s.i + '" aria-label="' + s.t + ' ' + s.ap + '"><span class="t">' + s.t + '</span><span class="z' + (v.z ? ' on' : '') + '"></span><span class="x">' + txt + '</span>' + pb + '</button>';
-    }).join('') + '</div>').join('');
-  const w = dd.water || 0;
-  $('wN').textContent = w;
-  $('cups').innerHTML = Array.from({length: Math.max(8, w)}, (_, i) => '<span' + (i < w ? ' class="f"' : '') + '></span>').join('');
-  $('mood').innerHTML = [1,2,3,4,5].map(n => '<button class="chip" data-m="' + n + '" aria-pressed="' + (dd.mood === n) + '">' + n + '</button>').join('');
-  if (document.activeElement !== $('wins')) $('wins').value = dd.wins || '';
-  $('fab').textContent = isToday ? 'Log now' : 'Log';
+/* safety copies in IndexedDB */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('healthlog', 1); r.onupgradeneeded = () => r.result.createObjectStore('snaps'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function snapOp(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('snaps', mode), st = tx.objectStore('snaps'); const out = fn(st); tx.oncomplete = () => res(out && 'result' in out ? out.result : undefined); tx.onerror = () => rej(tx.error); }); }
+let snapT;
+function snapSoon() { clearTimeout(snapT); snapT = setTimeout(snapshot, 1500); }
+async function snapshot() {
+  try {
+    const key = todayId();
+    await snapOp('readwrite', st => st.put({ savedAt: Date.now(), count: Object.keys(store.entries).length, data: JSON.parse(JSON.stringify(store)) }, key));
+    const keys = (await snapOp('readonly', st => st.getAllKeys())).sort();
+    const old = keys.slice(0, Math.max(0, keys.length - 7));
+    if (old.length) await snapOp('readwrite', st => { old.forEach(k => st.delete(k)); });
+  } catch (e) {}
 }
 
-/* ---------- month view ---------- */
-$('leg').innerHTML = TINT.map((c, n) => '<i style="background:' + c + '">' + n + '</i>').join('');
-function renderMonth() {
-  const [y, m] = mon.split('-').map(Number), first = new Date(y, m-1, 1), n = new Date(y, m, 0).getDate();
-  $('dTitle').textContent = MON[m-1];
-  $('dSub').textContent = y;
-  let h = ['S','M','T','W','T','F','S'].map(w => '<div class="wd">' + w + '</div>').join('');
-  for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
-  let bars = '', pains = [], sleeps = [], logged = 0;
-  for (let d = 1; d <= n; d++) {
-    const id = y + '-' + pad(m) + '-' + pad(d), st = stats(days[id]);
-    const bg = st.avg === null ? '' : 'background:' + TINT[Math.round(st.avg)] + ';color:#1F2A37;';
-    if (st.avg !== null) pains.push(st.avg);
-    if (st.sleep) sleeps.push(st.sleep);
-    if (st.n) logged++;
-    h += '<button class="cell' + (id === todayId() ? ' today' : '') + '" style="' + bg + '" data-d="' + id + '" aria-label="' + MON[m-1] + ' ' + d + (st.avg === null ? ', nothing logged' : ', average pain ' + fmt(st.avg)) + '"><b>' + d + '</b><span>' + (st.avg === null ? '' : 'P ' + fmt(st.avg)) + (st.sleep ? '<br>' + fmt(st.sleep) + 'h' : '') + '</span></button>';
-    bars += '<div style="height:' + (st.avg === null ? 0 : Math.max(2, st.avg * 10)) + '%;background:' + (st.avg === null ? 'transparent' : TINT[Math.round(st.avg)]) + '"></div>';
+/* ================= helpers ================= */
+const all = () => Object.values(store.entries);
+const has = (e, c) => e.cats.includes(c);
+const tsOf = e => parse(e.date).getTime() + e.min * 60000;
+const byDate = date => all().filter(e => e.date === date).sort((a, b) => a.min - b.min);
+const sleepMin = s => (s && num(s.start) && num(s.end)) ? (s.end - s.start + 1440) % 1440 : 0;
+function dayStats(date) {
+  const es = byDate(date), pains = [], sevs = [], moods = [], stress = []; let sleep = 0, water = 0;
+  es.forEach(e => {
+    const d = e.d || {};
+    if (has(e, 'pain') && num(d.pain?.v)) pains.push(d.pain.v);
+    if (has(e, 'sym')) (d.sym || []).forEach(s => { if (num(s.sev)) sevs.push(s.sev); });
+    if (has(e, 'sleep')) sleep += sleepMin(d.sleep);
+    if (has(e, 'water')) water += +d.water?.cups || 0;
+    if (has(e, 'mood')) { if (num(d.mood?.mood)) moods.push(d.mood.mood); if (num(d.mood?.stress)) stress.push(d.mood.stress); }
+  });
+  return { n: es.length, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress) };
+}
+function summary(e) {
+  const d = e.d || {}, parts = [];
+  for (const [c] of CATS) {
+    if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '')).join(' · ');
+    if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
+    if (c === 'food') t = [v.text, (v.tags || []).join(', ')].filter(Boolean).join(' · ');
+    if (c === 'supp') t = [v.name, v.dose].filter(Boolean).join(' ');
+    if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '');
+    if (c === 'sleep') t = (num(v.start) ? fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (' + hrs(sleepMin(v)) + ')' : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '') + (v.wake ? ' · woke ' + v.wake + 'x' : '');
+    if (c === 'mood') t = [num(v.mood) && 'Mood ' + v.mood + '/5', num(v.energy) && 'Energy ' + v.energy + '/5', num(v.stress) && 'Stress ' + v.stress + '/5'].filter(Boolean).join(' · ');
+    if (c === 'water') t = v.cups + ' cup' + (v.cups == 1 ? '' : 's');
+    if (c === 'bath') t = [v.kind, v.type, v.note].filter(Boolean).join(' · ');
+    if (c === 'act') t = [v.text, v.minutes && v.minutes + ' min', v.intensity, v.after && '“' + v.after + '”'].filter(Boolean).join(' · ');
+    if (c === 'cycle') t = [v.flow, v.note].filter(Boolean).join(' · ');
+    if (c === 'note') t = v.text;
+    parts.push({ c, t });
   }
-  $('mGrid').innerHTML = h; $('bars').innerHTML = bars; $('lastD').textContent = n;
-  const avg = a => a.length ? a.reduce((x, z) => x + z, 0) / a.length : null;
-  $('mSum').innerHTML = [['Days logged', logged], ['Avg pain', fmt(avg(pains))], ['Avg sleep (h)', fmt(avg(sleeps))]]
-    .map(([l, v]) => '<div class="stat"><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  return parts;
+}
+function badge(e) { const d = e.d || {}, v = []; if (has(e, 'pain') && num(d.pain?.v)) v.push(d.pain.v); if (has(e, 'sym')) (d.sym || []).forEach(s => num(s.sev) && v.push(s.sev)); return v.length ? Math.max(...v) : null; }
+
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600); }
+function ask(text, yes, danger) {
+  return new Promise(res => {
+    $('dlgT').textContent = text; $('dlgYes').textContent = yes || 'OK'; $('dlgYes').className = 'btn' + (danger ? ' danger' : '');
+    $('dlg').hidden = false; $('dlgYes').focus();
+    const done = v => { $('dlg').hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = null; res(v); };
+    $('dlgYes').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+  });
 }
 
+/* ================= state & tabs ================= */
+let tab = 'today', cur = todayId(), mon = cur.slice(0, 7), range = 30, rpRange = 30;
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.v === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('vToday').hidden = $('dock').hidden = $('topToday').hidden = t !== 'today';
+  $('topOther').hidden = t === 'today'; $('vCal').hidden = t !== 'cal'; $('vIns').hidden = t !== 'ins'; $('vData').hidden = t !== 'data';
+  render(); scrollTo(0, 0);
+}
 function render() {
-  $('dayView').hidden = view !== 'day'; $('monthView').hidden = view !== 'month'; $('fab').hidden = view !== 'day';
-  $('vDay').setAttribute('aria-pressed', view === 'day'); $('vMonth').setAttribute('aria-pressed', view === 'month');
-  $('prev').setAttribute('aria-label', view === 'day' ? 'Previous day' : 'Previous month');
-  $('next').setAttribute('aria-label', view === 'day' ? 'Next day' : 'Next month');
-  view === 'day' ? renderDay() : renderMonth();
+  if (tab === 'today') renderToday();
+  if (tab === 'cal') renderCal();
+  if (tab === 'ins') renderIns();
+  if (tab === 'data') renderData();
+}
+
+/* ================= today ================= */
+function banners() {
+  $('nInstall').hidden = isApp() || meta.installSeen === true;
+  const last = meta.lastBackup || 0, now = Date.now();
+  const due = meta.remind !== false && all().length > 0 && now > (meta.snoozeUntil || 0) && now - last > 7 * DAY;
+  $('nBackup').hidden = !due;
+  if (due) $('nBackupT').textContent = last ? Math.floor((now - last) / DAY) + ' days since your last backup' : 'Time for your first backup';
+}
+function renderToday() {
+  const d = parse(cur), t = todayId();
+  $('tDate').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
+  $('tTitle').textContent = cur === t ? 'Today' : cur === addDays(t, -1) ? 'Yesterday' : WD[d.getDay()];
+  $('tToday').hidden = cur === t; $('tPick').value = cur;
+  const mon0 = addDays(cur, -((d.getDay() + 6) % 7));
+  const dates = new Set(all().map(e => e.date));
+  let w = '<button class="ar" data-a="wk" data-v="-7" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  for (let i = 0; i < 7; i++) { const id = addDays(mon0, i), dd = parse(id); w += '<button class="d' + (id === cur ? ' on' : '') + (id === t ? ' today' : '') + (dates.has(id) ? ' has' : '') + '" data-a="day" data-v="' + id + '" aria-label="' + WD[dd.getDay()] + ' ' + MON[dd.getMonth()] + ' ' + dd.getDate() + '"><span>' + 'MTWTFSS'[i] + '</span><b>' + dd.getDate() + '</b><i></i></button>'; }
+  w += '<button class="ar" data-a="wk" data-v="7" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+  $('week').innerHTML = w;
+  const s = dayStats(cur);
+  $('tStats').innerHTML = [[r1(s.pain), 'Avg pain'], [s.sleep ? hrs(s.sleep) : '–', 'Sleep'], [s.water || '–', 'Water'], [s.mood === null ? '–' : r1(s.mood) + '/5', 'Mood']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  const es = byDate(cur);
+  $('tList').innerHTML = es.length ? es.map(e => {
+    const p = summary(e), b = badge(e), c = e.cats[0] || 'note';
+    const kind = p.map(x => x.c === 'sym' && (e.d.sym || []).length > 1 ? (e.d.sym.length + ' symptoms') : CNAME[x.c]).join(' · ').toUpperCase();
+    return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="tm">' + fmtTime(e.min) + '</span><span class="st" style="background:' + CCOL[c] + '"></span><span class="bd"><span class="k">' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span></span>' + (b === null ? '<span></span>' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
+  }).join('') : '<div class="empty">Nothing logged ' + (cur === t ? 'yet today' : 'on this day') + '.<br>Tap <b>+ Add entry</b> to start.</div>';
   banners();
 }
 
-/* ---------- half-hour editor ---------- */
-function suggestions() {
-  const F = new Set(), M = new Set();
-  Object.values(days).forEach(d => Object.values(d.slots || {}).forEach(s => { if (s.f) F.add(s.f); if (s.m) M.add(s.m); }));
-  $('dlF').innerHTML = [...F].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('');
-  $('dlM').innerHTML = [...M].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('');
+/* ================= calendar ================= */
+function renderCal() {
+  const [y, m] = mon.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
+  $('oTitle').textContent = 'Calendar'; $('oSub').textContent = ''; $('oExtra').innerHTML = '';
+  $('cMon').textContent = MON[m - 1] + ' ' + y;
+  let h = 'SMTWTFS'.split('').map(w => '<div class="wd" aria-hidden="true">' + w + '</div>').join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+  const sc = [], sl = []; let logged = 0;
+  for (let d = 1; d <= n; d++) {
+    const id = y + '-' + pad(m) + '-' + pad(d), s = dayStats(id);
+    if (s.n) logged++; if (s.score !== null) sc.push(s.score); if (s.sleep) sl.push(s.sleep / 60);
+    h += '<button class="cell' + (id === todayId() ? ' today' : '') + '" data-a="day" data-v="' + id + '" style="' + (s.score === null ? '' : 'background:' + TINT[Math.round(s.score)] + ';color:#1F2A37') + '" aria-label="' + MON[m - 1] + ' ' + d + (s.n ? ', ' + s.n + ' entries' + (s.score === null ? '' : ', pain ' + r1(s.score)) : ', nothing logged') + '"><b>' + d + '</b><span>' + (s.score === null ? (s.n ? '•' : '') : r1(s.score)) + (s.sleep ? '<br>' + hrs(s.sleep) : '') + '</span></button>';
+  }
+  $('cGrid').innerHTML = h;
+  $('cLeg').innerHTML = TINT.map((c, i) => '<i style="background:' + c + '">' + i + '</i>').join('');
+  $('cStats').innerHTML = [[logged, 'Days logged'], [r1(avg(sc)), 'Avg pain'], [sl.length ? r1(avg(sl)) + 'h' : '–', 'Avg sleep']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
 }
-function openSheet(i) { editing = i; suggestions(); fillSheet(); $('scrim').hidden = false; }
-function fillSheet() {
-  const s = SL[editing], v = day(cur).slots[editing] || {};
-  $('shT').textContent = s.t + ' ' + s.ap;
-  for (const [id, k] of [['fS','s'],['fF','f'],['fM','m'],['fN','n']]) $(id).value = v[k] || '';
-  $('fZ').checked = !!v.z;
-  $('fP').innerHTML = TINT.map((c, n) => '<button data-p="' + n + '" style="background:' + c + '" aria-pressed="' + (v.p === n) + '">' + n + '</button>').join('');
-}
-const slotObj = () => { const d = day(cur); return d.slots[editing] || (d.slots[editing] = {}); };
-function closeSheet() { $('scrim').hidden = true; const i = editing; editing = null; renderDay(); banners(); const b = document.querySelector('.slot[data-i="' + i + '"]'); b && b.focus({ preventScroll: true }); }
-for (const [id, k] of [['fS','s'],['fF','f'],['fM','m'],['fN','n']])
-  $(id).addEventListener('input', e => { slotObj()[k] = e.target.value; touch(); });
-$('fZ').addEventListener('change', e => { slotObj().z = e.target.checked; touch(); });
-$('fP').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const o = slotObj(), p = +b.dataset.p; if (o.p === p) delete o.p; else o.p = p; touch(); fillSheet(); });
-$('shPrev').addEventListener('click', () => { if (editing > 0) { editing--; fillSheet(); } });
-$('shNext').addEventListener('click', () => { if (editing < 47) { editing++; fillSheet(); } });
-$('shDone').addEventListener('click', closeSheet);
-$('shClear').addEventListener('click', () => { delete day(cur).slots[editing]; touch(); fillSheet(); });
-$('scrim').addEventListener('click', e => { if (e.target === $('scrim')) closeSheet(); });
 
-/* ---------- day controls ---------- */
-$('slotsWrap').addEventListener('click', e => { const b = e.target.closest('.slot'); if (b) openSheet(+b.dataset.i); });
-$('fab').addEventListener('click', () => openSheet(cur === todayId() ? nowSlot() : 16));
-function shift(n) {
-  if (view === 'day') { const d = parse(cur); d.setDate(d.getDate() + n); cur = ymd(d); }
-  else { const [y, m] = mon.split('-').map(Number), d = new Date(y, m - 1 + n, 1); mon = d.getFullYear() + '-' + pad(d.getMonth() + 1); }
-  render(); scrollTo(0, 0);
+/* ================= insights ================= */
+function analyze(days) {
+  const end = todayId(), start = addDays(end, -(days - 1));
+  const es = all().filter(e => e.date >= start && e.date <= end).sort((a, b) => tsOf(a) - tsOf(b));
+  const dayIds = []; for (let i = 0; i < days; i++) dayIds.push(addDays(start, i));
+  const stats = dayIds.map(id => ({ id, ...dayStats(id) }));
+  const logged = stats.filter(s => s.n).length;
+  const symCount = {};
+  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [] }).n++; if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
+  const meds = {};
+  es.forEach(e => { if (has(e, 'med') && e.d.med?.name) { const k = e.d.med.name.trim(); meds[k] = (meds[k] || 0) + 1; } if (has(e, 'supp') && e.d.supp?.name) { const k = e.d.supp.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; } });
+  const pats = [];
+  if (logged >= 14) {
+    const W = 6 * 3600e3, exp = {};
+    const addX = (k, label, t) => { (exp[k] = exp[k] || { label, t: [] }).t.push(t); };
+    es.forEach(e => {
+      const t = tsOf(e), d = e.d || {};
+      if (has(e, 'food')) { (d.food?.tags || []).forEach(g => addX('tag:' + g, g.toLowerCase(), t)); const f = (d.food?.text || '').trim().toLowerCase(); if (f) addX('food:' + f, f, t); }
+      if (has(e, 'med') && d.med?.name) addX('med:' + d.med.name.trim().toLowerCase(), d.med.name.trim() + (d.med.withFood ? '' : ''), t);
+      if (has(e, 'supp') && d.supp?.name) addX('supp:' + d.supp.name.trim().toLowerCase(), d.supp.name.trim(), t);
+      if (has(e, 'act')) addX('act:' + (d.act?.intensity || 'any'), (d.act?.intensity ? d.act.intensity.toLowerCase() + ' ' : '') + 'activity', t);
+    });
+    const anchors = es.map(tsOf);
+    for (const [name, S] of Object.entries(symCount)) {
+      if (S.n < 3) continue;
+      const follows = t => S.times.some(x => x > t && x <= t + W);
+      for (const X of Object.values(exp)) {
+        if (X.t.length < 5) continue;
+        const set = new Set(X.t), hit = X.t.filter(follows).length, others = anchors.filter(t => !set.has(t));
+        if (others.length < 10 || hit < 3) continue;
+        const rx = hit / X.t.length, r0 = others.filter(follows).length / others.length;
+        if (rx >= 0.5 && rx - r0 >= 0.25) pats.push({ strong: X.t.length >= 8 && rx - r0 >= 0.35, score: rx - r0, text: name + ' within 6 hours after ' + X.label, count: hit + ' of ' + X.t.length + ' times (' + Math.round(rx * 100) + '%) · ' + Math.round(r0 * 100) + '% after other entries' });
+      }
+    }
+    const dayPair = (label, test, unit) => {
+      const a = [], b = [];
+      stats.forEach((s, i) => { const v = test(s, i); if (v === null || s.score === null) return; (v ? a : b).push(s.score); });
+      if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= 1) pats.push({ strong: a.length >= 6 && Math.abs(d) >= 1.5, score: Math.abs(d) / 5, text: label + ', pain averages ' + r1(avg(a)) + ' vs ' + r1(avg(b)) + ' otherwise', count: a.length + ' vs ' + b.length + ' days' }); }
+    };
+    dayPair('On days after less than 6 hours of sleep', s => s.sleep ? s.sleep < 360 : null);
+    dayPair('On high-stress days (4 or 5 out of 5)', s => s.stress === null ? null : s.stress >= 4);
+    dayPair('On days with fewer than 4 cups of water', s => s.n ? s.water < 4 : null);
+  }
+  pats.sort((a, b) => b.score - a.score);
+  return { start, end, es, stats, logged, symCount, meds, pats: pats.slice(0, 8) };
 }
-$('prev').addEventListener('click', () => shift(-1));
-$('next').addEventListener('click', () => shift(1));
-$('todayBtn').addEventListener('click', () => { cur = todayId(); mon = cur.slice(0, 7); view = 'day'; render(); scrollNow(); });
-$('pick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; mon = cur.slice(0, 7); view = 'day'; render(); } });
-$('vDay').addEventListener('click', () => { view = 'day'; render(); });
-$('vMonth').addEventListener('click', () => { view = 'month'; mon = cur.slice(0, 7); render(); });
-$('mGrid').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { cur = b.dataset.d; view = 'day'; render(); scrollTo(0, 0); } });
-$('wPlus').addEventListener('click', () => { const d = day(cur); d.water = (d.water || 0) + 1; touch(); renderDay(); });
-$('wMinus').addEventListener('click', () => { const d = day(cur); d.water = Math.max(0, (d.water || 0) - 1); touch(); renderDay(); });
-$('mood').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const d = day(cur), m = +b.dataset.m; d.mood = d.mood === m ? null : m; touch(); renderDay(); });
-$('wins').addEventListener('input', e => { day(cur).wins = e.target.value; touch(); });
-const opts = SL.map(s => '<option value="' + s.i + '">' + s.t + ' ' + s.ap + '</option>').join('') + '<option value="48">Midnight (end of day)</option>';
-$('zFrom').innerHTML = opts; $('zTo').innerHTML = opts; $('zFrom').value = '0'; $('zTo').value = '14';
-function fillSleep(on) {
-  const a = +$('zFrom').value, b = +$('zTo').value, d = day(cur), idx = [];
-  if (!on) SL.forEach(s => idx.push(s.i));
-  else if (a <= b) for (let i = a; i < b; i++) idx.push(i);
-  else { for (let i = a; i < 48; i++) idx.push(i); for (let i = 0; i < b; i++) idx.push(i); }
-  idx.forEach(i => { const o = d.slots[i] || (d.slots[i] = {}); if (on) o.z = true; else delete o.z; });
-  touch(); renderDay();
+function renderIns() {
+  $('oTitle').textContent = 'Insights'; $('oSub').textContent = '';
+  $('oExtra').innerHTML = '<div class="rng" style="margin-top:10px">' + [[7, '7 days'], [30, '30 days'], [90, '3 months'], [365, 'Year']].map(([v, l]) => '<button data-a="rng" data-v="' + v + '" aria-pressed="' + (range === v) + '">' + l + '</button>').join('') + '</div>';
+  const A = analyze(range);
+  if (!A.es.length) { $('vIns').innerHTML = '<div class="empty">No entries in this period yet.</div>'; return; }
+  const sc = A.stats.map(s => s.score).filter(v => v !== null), half = Math.floor(A.stats.length / 2);
+  const a1 = avg(A.stats.slice(0, half).map(s => s.score).filter(v => v !== null)), a2 = avg(A.stats.slice(half).map(s => s.score).filter(v => v !== null));
+  const trend = a1 === null || a2 === null ? 'Pain over time' : a2 < a1 - 0.4 ? 'Pain is easing' : a2 > a1 + 0.4 ? 'Pain is rising' : 'Pain is steady';
+  let h = '<div class="card box"><h3 style="display:flex;justify-content:space-between">' + trend + '<span style="font-size:14px;color:var(--mut);font-weight:600">' + (a1 !== null && a2 !== null ? 'avg ' + r1(a1) + ' → ' + r1(a2) : 'avg ' + r1(avg(sc))) + '</span></h3><div class="bars" role="img" aria-label="Daily pain bars">' +
+    A.stats.map(s => '<div style="height:' + (s.score === null ? 0 : Math.max(3, s.score * 10)) + '%;background:' + (s.score === null ? 'transparent' : TINT[Math.round(s.score)]) + '"></div>').join('') +
+    '</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>' + parse(A.start).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span><span>Today</span></div></div>';
+  const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
+  if (top.length) {
+    const shade = ['var(--soft)', '#D5EBE7', '#9FD0C8', '#4FA69A', '#0F766E'];
+    h += '<div class="card box"><h3>When symptoms happen</h3><div class="heat">' + top.slice(0, 5).map(([n, S]) => {
+      const b = new Array(8).fill(0); S.times.forEach(t => { const d = new Date(t); b[Math.floor(d.getHours() / 3)]++; }); const mx = Math.max(...b);
+      return '<span>' + esc(n) + '</span>' + b.map(v => '<i style="background:' + shade[v ? Math.ceil(v / mx * 4) : 0] + '" title="' + v + '"></i>').join('');
+    }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div>';
+    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td></tr>').join('') + '</tbody></table></div>';
+  }
+  h += '<div class="lab" style="margin:6px 4px 8px">Patterns worth a look</div>';
+  if (A.logged < 14) h += '<div class="card box"><p class="msg">Patterns appear after at least 14 days with entries in this period. So far: ' + A.logged + '.' + (range < 30 ? ' Try a longer period.' : '') + '</p></div>';
+  else if (!A.pats.length) h += '<div class="card box"><p class="msg">No clear patterns yet. Keep logging foods, medicines, sleep and stress so the app has more to compare.</p></div>';
+  else h += A.pats.map(p => '<div class="card pat"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="lv" style="background:' + (p.strong ? '#FCDAAE;color:#7C2D12' : 'var(--tealbg);color:var(--teal)') + '">' + (p.strong ? 'STRONGER' : 'POSSIBLE') + '</span><span style="font-size:12px;color:var(--mut);text-align:right">' + esc(p.count) + '</span></div><p>' + esc(p.text) + '</p></div>').join('');
+  h += '<p class="msg" style="margin:8px 4px 12px">These are patterns in your own entries, not diagnoses. Share them with your doctor.</p><button class="btn ghost" style="width:100%" data-a="report">Make a doctor report</button>';
+  $('vIns').innerHTML = h;
 }
-$('zFill').addEventListener('click', () => fillSleep(true));
-$('zClr').addEventListener('click', () => fillSleep(false));
-function scrollNow() { if (view !== 'day' || cur !== todayId()) return; const b = document.querySelector('.slot.now'); b && b.scrollIntoView({ block: 'center' }); }
 
-/* ---------- share a file (iPhone share sheet, else download) ---------- */
+/* ================= my data ================= */
+async function renderData() {
+  $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
+  const es = all(), days = new Set(es.map(e => e.date)).size, last = meta.lastBackup;
+  $('dStats').innerHTML = [[es.length, 'entries'], [days, 'days logged'], [last ? Math.floor((Date.now() - last) / DAY) + ' d' : 'never', 'since backup']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  $('dLast').textContent = last ? 'Last: ' + new Date(last).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Save to iCloud Drive · no backup yet';
+  $('swRemind').setAttribute('aria-checked', meta.remind !== false); $('swVis').setAttribute('aria-checked', meta.remind !== false);
+  $('dListsSub').textContent = store.lists.symptoms.length ? store.lists.symptoms.length + ' added' : 'None added yet';
+  try {
+    const keys = (await snapOp('readonly', st => st.getAllKeys())).sort().reverse();
+    if (!keys.length) { $('dSnaps').innerHTML = '<p class="msg">No copies yet. One is made each day you use the app.</p>'; return; }
+    const vals = await Promise.all(keys.map(k => snapOp('readonly', st => st.get(k))));
+    $('dSnaps').innerHTML = keys.map((k, i) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><span><b>' + parse(k).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</b><br><span class="msg">' + (vals[i]?.count ?? 0) + ' entries</span></span><button class="chip" data-a="snapRestore" data-v="' + k + '">Restore</button></div>').join('');
+  } catch (e) { $('dSnaps').innerHTML = '<p class="msg">Safety copies are not available on this phone.</p>'; }
+}
 async function sendFile(name, text, type) {
   const file = new File([text], name, { type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return 'ok'; }
-    catch (e) { return e.name === 'AbortError' ? 'cancel' : 'fail'; }
+    try { await navigator.share({ files: [file] }); return 'ok'; } catch (e) { return e.name === 'AbortError' ? 'cancel' : 'fail'; }
   }
-  try {
-    const url = URL.createObjectURL(file), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000); return 'ok';
-  } catch (e) { return 'fail'; }
-}
-
-/* ---------- backup & restore ---------- */
-function lastText() {
-  $('bkLast').textContent = meta.lastBackup ? 'Last backup: ' + new Date(meta.lastBackup).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'No backup yet.';
+  try { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return 'ok'; } catch (e) { return 'fail'; }
 }
 async function backup() {
-  const body = JSON.stringify({ app: 'daily-health-log', version: 1, savedAt: new Date().toISOString(), days }, null, 1);
+  const body = JSON.stringify({ app: 'daily-health-log', version: 2, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists });
   const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
-  if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); $('mMsg').textContent = 'Backup made. Keep the file in iCloud Drive.'; }
-  else if (r === 'cancel') $('mMsg').textContent = 'Backup cancelled. Nothing was saved.';
-  else $('mMsg').textContent = 'The backup could not be made on this phone.';
-  lastText(); banners();
-}
-$('bkNow').addEventListener('click', backup);
-$('bnNow').addEventListener('click', () => { openMenu(); backup(); });
-
-let pending = null;
-$('rsFile').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try {
-    const j = JSON.parse(await f.text());
-    if (!j || j.app !== 'daily-health-log' || typeof j.days !== 'object') throw 0;
-    const clean = {};
-    for (const [id, d] of Object.entries(j.days)) if (/^\d{4}-\d\d-\d\d$/.test(id) && d && typeof d === 'object') clean[id] = { slots: (d.slots && typeof d.slots === 'object') ? d.slots : {}, water: +d.water || 0, mood: +d.mood || null, wins: typeof d.wins === 'string' ? d.wins : '' };
-    pending = clean;
-    const n = Object.keys(clean).length, have = Object.keys(days).length;
-    $('rsText').textContent = 'This backup has ' + n + ' day' + (n === 1 ? '' : 's') + (j.savedAt ? ', saved ' + new Date(j.savedAt).toLocaleDateString() : '') + '. Restoring replaces the ' + have + ' day' + (have === 1 ? '' : 's') + ' now on this phone.';
-    $('rsAsk').hidden = false; $('mMsg').textContent = '';
-  } catch (err) { $('mMsg').textContent = 'That file is not a Health Log backup.'; }
-});
-$('rsNo').addEventListener('click', () => { pending = null; $('rsAsk').hidden = true; });
-$('rsYes').addEventListener('click', () => {
-  if (!pending) return;
-  try { localStorage.setItem(PREV, JSON.stringify(days)); } catch (e) {}
-  days = pending; pending = null; $('rsAsk').hidden = true;
-  try { localStorage.setItem(KEY, JSON.stringify(days)); $('mMsg').textContent = 'Log restored.'; } catch (e) { $('mMsg').textContent = 'Restored for now, but it could not be saved. Free up space on the phone.'; }
+  if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); toast('Backup made'); }
+  else toast(r === 'cancel' ? 'Backup cancelled' : 'Backup could not be made');
   render();
+}
+function readBackup(j) {
+  if (!j || j.app !== 'daily-health-log') throw 0;
+  if (j.version === 1 || j.days) return { entries: migrateV1(j.days), lists: { symptoms: [] } };
+  return { entries: clean(j.entries), lists: { symptoms: Array.isArray(j.lists?.symptoms) ? j.lists.symptoms.filter(s => typeof s === 'string') : [] } };
+}
+async function fileJSON(input) { const f = input.files[0]; input.value = ''; if (!f) return null; try { return JSON.parse(await f.text()); } catch (e) { toast('That file could not be read'); return null; } }
+$('fRestore').addEventListener('change', async e => {
+  const j = await fileJSON(e.target); if (!j) return;
+  let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
+  const n = Object.keys(b.entries).length;
+  if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; persist(); toast('Log restored'); render();
 });
-
-/* ---------- export for the doctor ---------- */
-function csv(ids) {
+$('fImport').addEventListener('change', async e => {
+  const j = await fileJSON(e.target); if (!j) return;
+  let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
+  let added = 0; for (const [id, v] of Object.entries(b.entries)) if (!store.entries[id]) { store.entries[id] = v; added++; }
+  b.lists.symptoms.forEach(s => { if (!store.lists.symptoms.includes(s)) store.lists.symptoms.push(s); });
+  persist(); toast(added + ' entries added'); render();
+});
+function csv() {
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['Date','Time','Symptoms','Pain (0-10)','Food / drink / supplement','Medicine','Asleep','Notes']];
-  const sums = [['Date','Hours asleep','Average pain','Highest pain','Water (cups)','Overall day (1-5)','Triggers or wins']];
-  ids.forEach(id => {
-    const d = days[id]; if (!d) return; const st = stats(d);
-    Object.keys(d.slots || {}).map(Number).sort((a, b) => a - b).forEach(i => { const s = d.slots[i]; if (filled(s)) rows.push([id, SL[i].t + ' ' + SL[i].ap, s.s, s.p, s.f, s.m, s.z ? 'Yes' : '', s.n]); });
-    if (st.n || d.water || d.mood || d.wins) sums.push([id, st.sleep || '', st.avg === null ? '' : fmt(st.avg), st.max ?? '', d.water || '', d.mood || '', d.wins]);
+  const rows = [['Date', 'Time', 'Category', 'Item', 'Value', 'Details', 'Entry ID']];
+  all().sort((a, b) => tsOf(a) - tsOf(b)).forEach(e => {
+    const d = e.d || {}, T = fmtTime(e.min), P = (c, i, v, x) => rows.push([e.date, T, c, i, v, x, e.id]);
+    if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, s.area));
+    if (has(e, 'pain')) P('Pain', 'Overall pain', d.pain?.v, d.pain?.area);
+    if (has(e, 'food')) P('Food & drink', d.food?.text, '', (d.food?.tags || []).join('; '));
+    if (has(e, 'supp')) P('Supplement', d.supp?.name, d.supp?.dose, '');
+    if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, d.med?.withFood ? 'with food' : '');
+    if (has(e, 'sleep')) P('Sleep', 'Hours', r1(sleepMin(d.sleep) / 60), (num(d.sleep?.start) ? fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : '') + (d.sleep?.wake ? '; woke ' + d.sleep.wake + 'x' : ''));
+    if (has(e, 'mood')) ['mood', 'energy', 'stress'].forEach(k => num(d.mood?.[k]) && P('Mood', k[0].toUpperCase() + k.slice(1), d.mood[k], 'out of 5'));
+    if (has(e, 'water')) P('Water', 'Cups', d.water?.cups, '');
+    if (has(e, 'bath')) P('Bathroom', d.bath?.kind, d.bath?.type, d.bath?.note);
+    if (has(e, 'act')) P('Activity', d.act?.text, d.act?.minutes, [d.act?.intensity, d.act?.after].filter(Boolean).join('; '));
+    if (has(e, 'cycle')) P('Cycle', 'Flow', d.cycle?.flow, d.cycle?.note);
+    if (has(e, 'note')) P('Note', '', '', d.note?.text);
   });
-  return '\ufeffHALF-HOUR LOG\n' + rows.map(r => r.map(q).join(',')).join('\n') + '\n\nDAILY SUMMARY\n' + sums.map(r => r.map(q).join(',')).join('\n') + '\n';
+  return '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n') + '\n';
 }
-const allIds = () => Object.keys(days).filter(id => /^\d{4}-\d\d-\d\d$/.test(id)).sort();
-async function exportCsv(ids, name) {
-  const r = await sendFile(name, csv(ids), 'text/csv');
-  $('mMsg').textContent = r === 'ok' ? 'Export ready.' : r === 'cancel' ? 'Export cancelled.' : 'The export could not be made on this phone.';
+function analysisJSON() {
+  const events = all().sort((a, b) => tsOf(a) - tsOf(b)).map(e => ({ id: e.id, date: e.date, time: pad(Math.floor(e.min / 60)) + ':' + pad(e.min % 60), timestamp: new Date(tsOf(e)).toISOString(), categories: e.cats, data: e.d }));
+  return JSON.stringify({ app: 'daily-health-log', format: 'analysis', version: 2, exportedAt: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), events }, null, 1);
 }
-$('exAll').addEventListener('click', () => exportCsv(allIds(), 'Health Log ' + todayId() + '.csv'));
-$('exMonth').addEventListener('click', () => { const m = view === 'day' ? cur.slice(0, 7) : mon, [y, mm] = m.split('-'); exportCsv(allIds().filter(id => id.startsWith(m)), 'Health Log ' + MON[+mm - 1] + ' ' + y + '.csv'); });
 
-function openMenu() { $('mMsg').textContent = ''; $('rsAsk').hidden = true; lastText(); $('mScrim').hidden = false; }
-$('menuBtn').addEventListener('click', openMenu);
-$('mClose').addEventListener('click', () => { $('mScrim').hidden = true; });
-$('mScrim').addEventListener('click', e => { if (e.target === $('mScrim')) $('mScrim').hidden = true; });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('scrim').hidden) closeSheet(); $('mScrim').hidden = true; } });
+/* ================= report ================= */
+function renderReport() {
+  $('rpRng').innerHTML = [[30, '30 days'], [90, '3 months'], [365, 'Year']].map(([v, l]) => '<button class="chip" data-a="rpRng" data-v="' + v + '" aria-pressed="' + (rpRange === v) + '">' + l + '</button>').join(' ');
+  const A = analyze(rpRange), f = id => parse(id).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  const sc = A.stats.map(s => s.score).filter(v => v !== null), sl = A.stats.filter(s => s.sleep).map(s => s.sleep / 60);
+  const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
+  let h = '<h1>Health log report</h1><p class="msg" style="color:#56636F">' + f(A.start) + ' to ' + f(A.end) + ' · made ' + f(todayId()) + '</p>';
+  h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
+  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  const md = Object.entries(A.meds).sort((a, b) => b[1] - a[1]);
+  h += '<h2>Medicines and supplements</h2>' + (md.length ? '<table class="tbl"><thead><tr><th>Name</th><th class="n">Times taken</th></tr></thead><tbody>' + md.map(([n, c]) => '<tr><td>' + esc(n) + '</td><td class="n">' + c + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  h += '<h2>Patterns noticed</h2>' + (A.pats.length ? '<ul style="margin:0;padding-left:18px">' + A.pats.map(p => '<li style="margin-bottom:6px">' + esc(p.text) + ' <span style="color:#56636F">(' + esc(p.count) + ')</span></li>').join('') + '</ul><p class="msg" style="color:#56636F;margin-top:6px">Patterns come from the patient’s own entries and are not a diagnosis.</p>' : '<p class="msg">Not enough data for patterns yet.</p>');
+  h += '<h2>Day by day</h2><table class="tbl"><thead><tr><th>Date</th><th class="n">Pain</th><th class="n">Sleep</th><th>Symptoms</th></tr></thead><tbody>' + A.stats.filter(s => s.n).reverse().map(s => {
+    const ss = {}; byDate(s.id).forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(x => ss[x.name] = Math.max(ss[x.name] ?? -1, num(x.sev) ? x.sev : -1)));
+    return '<tr><td>' + parse(s.id).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</td><td class="n">' + r1(s.score) + '</td><td class="n">' + (s.sleep ? hrs(s.sleep) : '–') + '</td><td>' + esc(Object.entries(ss).map(([n, v]) => n + (v >= 0 ? ' ' + v : '')).join(', ')) + '</td></tr>';
+  }).join('') + '</tbody></table>';
+  $('rpBody').innerHTML = h;
+}
 
-/* ---------- start ---------- */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && editing === null && $('mScrim').hidden) render(); });
-if (!canStore) setStatus('This phone is blocking storage. Entries will not be kept.');
-render(); scrollNow();
+/* ================= editor ================= */
+let draft = null, dirty = false;
+const HRS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+function buildWheel() {
+  const col = (id, arr) => { $(id).innerHTML = '<div class="pad"></div><div class="pad"></div>' + arr.map(v => '<div>' + v + '</div>').join('') + '<div class="pad"></div><div class="pad"></div>'; };
+  col('wH', HRS); col('wM', Array.from({ length: 60 }, (_, i) => pad(i))); col('wA', ['AM', 'PM']);
+  let t;
+  ['wH', 'wM', 'wA'].forEach(id => $(id).addEventListener('scroll', () => { if (wheelLock) return; clearTimeout(t); t = setTimeout(readWheel, 90); }, { passive: true }));
+}
+let wheelLock = false;
+function setWheel() {
+  if (!draft) return; wheelLock = true;
+  const h = Math.floor(draft.min / 60);
+  $('wH').scrollTop = (h % 12) * IH; $('wM').scrollTop = (draft.min % 60) * IH; $('wA').scrollTop = (h >= 12 ? 1 : 0) * IH;
+  setTimeout(() => wheelLock = false, 150); syncWhen();
+}
+function readWheel() {
+  if (!draft) return;
+  const c = (id, max) => Math.max(0, Math.min(max, Math.round($(id).scrollTop / IH)));
+  const m = (c('wH', 11) + c('wA', 1) * 12) * 60 + c('wM', 59);
+  if (m !== draft.min) { draft.min = m; dirty = true; syncWhen(); }
+}
+function syncWhen() {
+  $('edTime').value = pad(Math.floor(draft.min / 60)) + ':' + pad(draft.min % 60);
+  $('edDate').value = draft.date;
+  const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  $('edSaveBig').textContent = 'Save entry · ' + fmtTime(draft.min);
+}
+function openEditor(e, cat) {
+  if (e) draft = JSON.parse(JSON.stringify(e));
+  else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
+  dirty = false; $('edT').textContent = e ? 'Edit entry' : 'New entry'; $('edDel').hidden = !e;
+  if (cat === 'sym' && !e) defaults('sym');
+  $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
+  renderCats(); renderSecs(); requestAnimationFrame(setWheel);
+  if (cat === 'sym' && !e) openPicker();
+}
+function defaults(c) {
+  const d = draft.d;
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wake: 0 }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+}
+function renderCats() {
+  $('edCats').innerHTML = CATS.map(([c, l]) => '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + draft.cats.includes(c) + '">' + (draft.cats.includes(c) ? '✓ ' : '') + esc(l) + '</button>').join('');
+}
+const opt = (list, v, ph) => '<option value="">' + ph + '</option>' + list.map(a => '<option' + (a === v ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
+const scale = (f, v) => '<div class="scale">' + TINT.map((c, i) => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (v === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>';
+const five = (label, f, v) => '<span>' + label + '</span>' + [1, 2, 3, 4, 5].map(i => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" aria-pressed="' + (v === i) + '" aria-label="' + label + ' ' + i + '">' + i + '</button>').join('');
+const seg = (f, v, list) => '<div class="seg3" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">' + list.map(x => '<button data-a="sets" data-f="' + f + '" data-v="' + esc(x) + '" aria-pressed="' + (v === x) + '">' + esc(x) + '</button>').join('') + '</div>';
+const txt = (f, v, label, list, ph) => '<label class="fl">' + label + '<input class="in" data-f="' + f + '" value="' + esc(v || '') + '"' + (list ? ' list="' + list + '"' : '') + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' autocomplete="off"></label>';
+const timeIn = (f, v, label) => '<label class="fl">' + label + '<input class="in" type="time" data-f="' + f + '" data-time="1" value="' + (num(v) ? pad(Math.floor(v / 60)) + ':' + pad(v % 60) : '') + '"></label>';
+function suggestions() {
+  const S = { food: new Set(), supp: new Set(), med: new Set(), act: new Set(ACTS) };
+  all().forEach(e => { const d = e.d || {}; if (d.food?.text) S.food.add(d.food.text); if (d.supp?.name) S.supp.add(d.supp.name); if (d.med?.name) S.med.add(d.med.name); if (d.act?.text) S.act.add(d.act.text); });
+  return S;
+}
+function renderSecs() {
+  const d = draft.d, S = suggestions(); let h = '';
+  const dl = (id, set) => '<datalist id="' + id + '">' + [...set].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('') + '</datalist>';
+  for (const [c, l] of CATS) {
+    if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
+    h += '<section class="card sec" aria-label="' + esc(l) + '"><h3>' + esc(l) + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Where<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label></div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Where (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
+    if (c === 'food') h += txt('food.text', v.text, 'What did you eat or drink?', 'dlFood', 'e.g. oatmeal, coffee') + dl('dlFood', S.food) + '<span class="fl" style="font-size:13px">Tags (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+    if (c === 'supp') h += txt('supp.name', v.name, 'Supplement', 'dlSupp', 'e.g. Vitamin D') + dl('dlSupp', S.supp) + txt('supp.dose', v.dose, 'Amount', null, 'e.g. 2000 IU');
+    if (c === 'med') h += txt('med.name', v.name, 'Medicine', 'dlMed', 'e.g. Ibuprofen') + dl('dlMed', S.med) + txt('med.dose', v.dose, 'Dose', null, 'e.g. 200 mg') + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="med.withFood" data-bool="1" ' + (v.withFood ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Taken with food</label>';
+    if (c === 'sleep') h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Fell asleep') + timeIn('sleep.end', v.end, 'Woke up') + '</div><p class="msg">' + (num(v.start) && num(v.end) ? 'Slept ' + hrs(sleepMin(v)) : '') + '</p><div class="five">' + five('Quality', 'sleep.quality', v.quality) + '</div><span class="fl" style="font-size:13px">Times woke up</span><div class="step"><button data-a="step" data-f="sleep.wake" data-v="-1" aria-label="Fewer">−</button><b>' + (v.wake || 0) + '</b><button data-a="step" data-f="sleep.wake" data-v="1" aria-label="More">+</button></div>';
+    if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + '</div><p class="msg">1 = very low, 5 = very high</p>';
+    if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
+    if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
+    if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + '<div class="chips">' + ACTS.map(a => '<button class="chip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + esc(a) + '</button>').join('') + '</div><span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="Less time">−</button><b>' + v.minutes + ' min</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="More time">+</button></div><span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
+    if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
+    if (c === 'note') h += '<label class="fl">Note<textarea rows="3" data-f="note.text">' + esc(v.text) + '</textarea></label>';
+    h += '</section>';
+  }
+  $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
+}
+function setPath(path, val) {
+  const k = path.split('.'); let o = draft.d;
+  for (let i = 0; i < k.length - 1; i++) { const n = /^\d+$/.test(k[i + 1]); o = o[k[i]] ?? (o[k[i]] = n ? [] : {}); }
+  o[k[k.length - 1]] = val; dirty = true;
+}
+const getPath = path => path.split('.').reduce((o, k) => o?.[k], draft.d);
+function hasData(c) {
+  const v = draft.d[c] || {};
+  return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(v.text?.trim() || v.tags?.length), supp: () => !!v.name?.trim(), med: () => !!v.name?.trim(), sleep: () => num(v.start) && num(v.end), mood: () => num(v.mood) || num(v.energy) || num(v.stress), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
+}
+function saveEntry() {
+  readWheel();
+  const cats = draft.cats.filter(hasData);
+  if (!cats.length) { toast('Add something before saving'); return; }
+  const d = {}; cats.forEach(c => d[c] = draft.d[c]);
+  const id = draft.id || uid(), old = store.entries[id];
+  store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
+  if (!persist()) return;
+  const skipped = draft.cats.length - cats.length;
+  $('ed').hidden = true; cur = draft.date; draft = null;
+  toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
+  if (tab !== 'today') setTab('today'); else render();
+}
+async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
+
+$('ed').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f || !draft) return;
+  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sleep')) { const s = draft.d.sleep, p = e.target.closest('.sec')?.querySelector('.msg'); if (p) p.textContent = num(s.start) && num(s.end) ? 'Slept ' + hrs(sleepMin(s)) : ''; } return; }
+  if (e.target.dataset.bool) { setPath(f, e.target.checked); return; }
+  setPath(f, e.target.value);
+  if (f === 'act.text') e.target.closest('.sec').querySelectorAll('[data-f="act.text"].chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.target.value));
+});
+$('edTime').addEventListener('change', e => { const [h, m] = (e.target.value || '').split(':').map(Number); if (num(h)) { draft.min = h * 60 + m; dirty = true; setWheel(); } });
+$('edDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; dirty = true; syncWhen(); } });
+
+/* ================= symptom picker ================= */
+let spSel = new Set();
+function openPicker() { spSel = new Set(); $('spQ').value = ''; renderPicker(); $('sp').hidden = false; }
+function renderPicker() {
+  const q = $('spQ').value.trim(), ql = q.toLowerCase(), already = new Set((draft.d.sym || []).map(s => s.name.toLowerCase()));
+  const mine = store.lists.symptoms, groups = [...GROUPS, ['My symptoms', mine]];
+  let h = '', exact = false;
+  groups.forEach(([g, list]) => {
+    const items = list.filter(n => !ql || n.toLowerCase().includes(ql)); if (!items.length && g !== 'My symptoms') return;
+    items.forEach(n => { if (n.toLowerCase() === ql) exact = true; });
+    let chips = items.map(n => { const on = spSel.has(n), had = already.has(n.toLowerCase()); return '<button class="chip" data-a="spT" data-v="' + esc(n) + '" aria-pressed="' + on + '"' + (had ? ' disabled style="opacity:.45"' : '') + '>' + (on ? '✓ ' : '') + esc(n) + (had ? ' (added)' : '') + '</button>'; }).join('');
+    if (g === 'My symptoms') { if (q && !exact) chips += '<button class="chip" data-a="spNew" style="border-style:dashed">+ Add “' + esc(q) + '”</button>'; else if (!q) chips += '<span class="msg">Type in the search box to add your own.</span>'; if (!chips) return; }
+    h += '<div><div class="lab" style="margin-bottom:6px">' + esc(g) + '</div><div class="chips">' + chips + '</div></div>';
+  });
+  $('spList').innerHTML = h;
+  $('spSel').textContent = spSel.size ? spSel.size + ' selected: ' + [...spSel].join(', ') : 'Select all that apply';
+  $('spBtn').textContent = spSel.size ? 'Add ' + spSel.size + ' symptom' + (spSel.size > 1 ? 's' : '') : 'Add symptoms';
+}
+$('spQ').addEventListener('input', renderPicker);
+
+/* ================= my lists ================= */
+function renderLists() {
+  const L = store.lists.symptoms;
+  $('lsBody').innerHTML = (L.length ? '<div class="card" style="overflow:hidden">' + L.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="lsDel" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">You have not added any symptoms of your own yet. Add them from the symptom search when logging.</p>') + '<p class="msg">Removing a symptom from this list does not change entries already saved.</p>';
+}
+
+/* ================= clicks ================= */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  switch (a) {
+    case 'tab': setTab(v); break;
+    case 'day': cur = v; mon = v.slice(0, 7); if (tab !== 'today') setTab('today'); else render(); break;
+    case 'wk': cur = addDays(cur, +v); render(); break;
+    case 'mon': { const [y, m] = mon.split('-').map(Number), d = new Date(y, m - 1 + +v, 1); mon = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); break; }
+    case 'rng': range = +v; render(); break;
+    case 'new': openEditor(null, b.dataset.c); break;
+    case 'edit': openEditor(store.entries[v]); break;
+    case 'edCancel': closeEditor(); break;
+    case 'edSave': saveEntry(); break;
+    case 'edDelete': if (await ask('Delete this entry? This cannot be undone, but a safety copy from today is kept.', 'Delete', true)) { delete store.entries[draft.id]; persist(); $('ed').hidden = true; draft = null; toast('Entry deleted'); render(); } break;
+    case 'tNow': draft.min = nowMin(); draft.date = todayId(); dirty = true; setWheel(); break;
+    case 'tAdd': { let m = draft.min + +v; if (m < 0) { m += 1440; draft.date = addDays(draft.date, -1); } draft.min = m; dirty = true; setWheel(); break; }
+    case 'cat': { const i = draft.cats.indexOf(v); if (i >= 0) draft.cats.splice(i, 1); else { draft.cats.push(v); dirty = true; } renderCats(); renderSecs(); if (v === 'sym' && i < 0 && !(draft.d.sym || []).length) openPicker(); break; }
+    case 'set': { const n = +v; setPath(b.dataset.f, getPath(b.dataset.f) === n ? null : n); renderSecs(); break; }
+    case 'sets': setPath(b.dataset.f, getPath(b.dataset.f) === v ? '' : v); renderSecs(); break;
+    case 'tag': { const arr = getPath(b.dataset.f) || []; const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); setPath(b.dataset.f, arr); renderSecs(); break; }
+    case 'step': { const f = b.dataset.f, lo = f === 'act.minutes' ? 5 : 0; setPath(f, Math.max(lo, (+getPath(f) || 0) + +v)); renderSecs(); break; }
+    case 'pick': openPicker(); break;
+    case 'symDel': draft.d.sym.splice(+v, 1); dirty = true; renderSecs(); break;
+    case 'spT': spSel.has(v) ? spSel.delete(v) : spSel.add(v); renderPicker(); break;
+    case 'spNew': { const q = $('spQ').value.trim(); if (q && !store.lists.symptoms.some(s => s.toLowerCase() === q.toLowerCase())) { store.lists.symptoms.push(q); persist(); } spSel.add(store.lists.symptoms.find(s => s.toLowerCase() === q.toLowerCase()) || q); $('spQ').value = ''; renderPicker(); break; }
+    case 'spClose': $('sp').hidden = true; break;
+    case 'spAdd': if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '' })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
+    case 'installOk': meta.installSeen = true; saveMeta(); banners(); break;
+    case 'snooze': meta.snoozeUntil = Date.now() + DAY; saveMeta(); banners(); break;
+    case 'backup': backup(); break;
+    case 'remind': meta.remind = meta.remind === false; saveMeta(); render(); break;
+    case 'csv': { const r = await sendFile('Health Log ' + todayId() + '.csv', csv(), 'text/csv'); toast(r === 'ok' ? 'Spreadsheet ready' : r === 'cancel' ? 'Cancelled' : 'Could not export'); break; }
+    case 'json': { const r = await sendFile('Health Log analysis ' + todayId() + '.json', analysisJSON(), 'application/json'); toast(r === 'ok' ? 'Analysis file ready' : r === 'cancel' ? 'Cancelled' : 'Could not export'); break; }
+    case 'report': renderReport(); $('rp').hidden = false; break;
+    case 'rpRng': rpRange = +v; renderReport(); break;
+    case 'rpClose': $('rp').hidden = true; break;
+    case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
+    case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
+    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; store.lists = store.lists || { symptoms: [] }; persist(); toast('Copy restored'); render(); } break; }
+    case 'lists': renderLists(); $('ls').hidden = false; break;
+    case 'lsClose': $('ls').hidden = true; render(); break;
+    case 'lsDel': store.lists.symptoms.splice(+v, 1); persist(); renderLists(); break;
+  }
+});
+$('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
+$('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
+$('tToday').addEventListener('click', () => { cur = todayId(); render(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) $('ls').hidden = true; else if (!$('ed').hidden) closeEditor(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('ed').hidden) render(); });
+
+/* ================= start ================= */
+load(); buildWheel();
+if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
+setTab('today'); snapSoon();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

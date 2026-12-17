@@ -37,16 +37,18 @@ PART 2 - INSTALL ON THEIR IPHONE
 PART 3 - KEEPING THE LOG SAFE
 ------------------------------------------------------------
 - Back up once a week. The app reminds you after 7 days.
-  Tap the arrow button (top right) > "Back up now" >
+  Tap "My data" (bottom right) > "Back up now" >
   "Save to Files" > "iCloud Drive" > Save.
-- Restore on a new phone: install the app (Part 2), tap the arrow
-  button > "Choose backup file" > pick the newest backup.
+- Restore on a new phone: install the app (Part 2), tap
+  "My data" > "Restore a backup" > pick the newest backup.
+- Undo a mistake: "My data" > "Safety copies" keeps a copy from each
+  of the last 7 days, on the phone.
 - Deleting the Health Log icon from the Home Screen erases the log
   on the phone. Back up first.
 
 ------------------------------------------------------------
 FOR THE DOCTOR
 ------------------------------------------------------------
-Arrow button > "Export all days" or "Export this month".
-It makes a spreadsheet file (CSV) to email or text. It opens in
-Numbers, Excel or Google Sheets.
+"My data" > "Doctor report" (print or save as PDF),
+"Spreadsheet" (CSV for Numbers, Excel or Google Sheets), or
+"Full analysis file" (JSON with every detail).
