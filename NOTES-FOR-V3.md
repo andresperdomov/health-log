@@ -1,5 +1,11 @@
 # Version notes
 
+## v7 (done)
+
+- [x] Faster with big logs: day grouping, daily totals, search text and Insights are cached until data changes; pattern search uses a binary search. A year of ~6,500 entries: Insights 610 ms → 141 ms.
+- [x] Doctor report "At a glance" charts: pain by day, sleep each night with average line, medicines on schedule, most frequent symptoms. Colors print.
+- [x] Backup prompt on the To-do card after big changes (medicine schedule, restore, import, safety copy, new favorite) or 25+ new entries, besides the weekly reminder.
+
 ## v6 (done)
 
 - [x] Save foods, supplements and medicines for next time; they show as one-tap buttons, filtered as you type. Managed in My data › My saved lists.

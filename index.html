@@ -314,6 +314,8 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .rep h2{font-size:18px;margin:18px 0 6px}
 .rep .tbl th,.rep .tbl td{border-color:#D5DBE0}
 .rep .msg{color:#56636F}
+.rep *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep .chart{break-inside:avoid;margin:10px 0 14px}
 @media print{body>*:not(#rp){display:none!important}#rp{position:static!important;background:#fff}#rp .ovh,#rp .ovf{display:none!important}#rp .ovb{overflow:visible}}
 </style>
 
@@ -514,7 +516,9 @@ async function snapshot() {
 const all = () => Object.values(store.entries);
 const has = (e, c) => e.cats.includes(c);
 const tsOf = e => parse(e.date).getTime() + e.min * 60000;
-const byDate = date => all().filter(e => e.date === date).sort((a, b) => a.min - b.min);
+// Entries grouped by day, rebuilt only when the data changes.
+let byDIdx = {}, byDVer = -1;
+const byDate = date => { if (byDVer !== dataVer) { byDIdx = {}; for (const e of all()) (byDIdx[e.date] = byDIdx[e.date] || []).push(e); for (const k in byDIdx) byDIdx[k].sort((a, b) => a.min - b.min); byDVer = dataVer; } return byDIdx[date] || []; };
 const span = (a, b) => (b - a + 1440) % 1440;
 // ---- Sleep. Each entry is a night's sleep or a nap. ----
 const sleepKind = s => s?.kind || (num(s?.start) && s.start >= 360 && s.start < 1080 ? 'nap' : 'night');
@@ -600,7 +604,9 @@ function sleepInfoHTML(pe) {
 }
 const nightLabel = n => parse(n).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 const wakeList = s => (s?.wakes || []).filter(w => num(w.woke)).map(w => fmtTime(w.woke) + (num(w.back) ? '–' + fmtTime(w.back) : '')).join(', ');
-function dayStats(date) {
+let dsC = {}, dsVer = -1;
+function dayStats(date) { if (dsVer !== dataVer) { dsC = {}; dsVer = dataVer; } return dsC[date] || (dsC[date] = dayStatsRaw(date)); }
+function dayStatsRaw(date) {
   const es = byDate(date), pains = [], sevs = [], moods = [], stress = [], rested = [], press = [], anx = []; let water = 0; const ST = sleepTotals(), sleep = ST.night[date] || 0, nap = ST.nap[date] || 0;
   es.forEach(e => {
     const d = e.d || {};
@@ -722,7 +728,8 @@ function renderToday() {
 /* ================= medicine schedule ================= */
 const doseKey = (date, m, t) => date + '|' + m.id + '|' + t;
 const medActive = (m, date) => (!m.added || m.added <= date) && (!m.stopped || m.stopped > date);
-function takenMap() { const out = {}; for (const e of all()) { const k = e.d?.med?.sched; if (k && has(e, 'med')) out[k] = e; } return out; }
+let tkC = null, tkVer = -1;
+function takenMap() { if (tkVer === dataVer) return tkC; tkVer = dataVer; const out = tkC = {}; for (const e of all()) { const k = e.d?.med?.sched; if (k && has(e, 'med')) out[k] = e; } return out; }
 function renderMedsToday() {
   const list = store.meds.filter(m => medActive(m, cur)), t = todayId();
   if (!list.length) { $('tMeds').innerHTML = ''; return; }
@@ -791,11 +798,22 @@ function pendingFollow() {
   return all().filter(e => has(e, 'med') && e.d.med?.name && !e.d.med.relief?.effect && !e.d.med.noFollow && now - tsOf(e) >= 30 * 60000 && now - tsOf(e) <= DAY).sort((a, b) => tsOf(b) - tsOf(a))[0];
 }
 let todoHide = false, followOpen = false;
+function markBig(why) { meta.bigChange = { at: Date.now(), why }; meta.snoozeUntil = 0; saveMeta(); }
+// Why a backup is due now, or null.
+function backupReason() {
+  if (meta.remind === false || !all().length || Date.now() < (meta.snoozeUntil || 0)) return null;
+  const last = meta.lastBackup || 0;
+  if (meta.bigChange && meta.bigChange.at > last) return meta.bigChange.why;
+  const fresh = all().filter(e => (e.created || 0) > last).length;
+  if (last && fresh >= 25) return fresh + ' new entries since the last backup';
+  if (Date.now() - last > 7 * DAY) return last ? Math.floor((Date.now() - last) / DAY) + ' days since the last backup' : 'No backup yet';
+  return null;
+}
 function renderTodo() {
   const t = todayId(), e = cur === t ? pendingFollow() : null;
   if (e) { if (followId !== e.id) { followId = e.id; fPain = null; followOpen = false; } } else followId = null;
   const last = meta.lastBackup || 0, now = Date.now();
-  const due = meta.remind !== false && all().length > 0 && now > (meta.snoozeUntil || 0) && now - last > 7 * DAY;
+  const why = backupReason(), due = !!why;
   const n = (e ? 1 : 0) + (due ? 1 : 0);
   if (!n || todoHide) { $('tTodo').innerHTML = ''; return; }
   let h = '<div class="card todo"><div class="todoh"><span>' + n + ' THING' + (n > 1 ? 'S' : '') + ' TO DO</span><button data-a="todoHide">Hide</button></div>';
@@ -804,16 +822,18 @@ function renderTodo() {
     h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(m.name) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
     if (followOpen) h += '<div style="padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px"><p class="msg">How is the pain now? (optional)</p><div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div><div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div><button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Don’t ask about this one</button></div>';
   }
-  if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + (last ? Math.floor((now - last) / DAY) + ' days since the last backup' : 'No backup yet') + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
+  if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + esc(why) + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
   $('tTodo').innerHTML = h + '</div>';
 }
 
 /* ================= calendar ================= */
+let stC = {}, stVer = -1;
 function renderSearch() {
   const q = $('q').value.trim().toLowerCase();
   $('calBody').hidden = !!q;
   if (!q) { $('qRes').innerHTML = ''; return; }
-  const hits = all().filter(e => (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase().includes(q)).sort((a, b) => tsOf(b) - tsOf(a));
+  if (stVer !== dataVer) { stC = {}; stVer = dataVer; }
+  const hits = all().filter(e => (stC[e.id] || (stC[e.id] = (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase())).includes(q)).sort((a, b) => tsOf(b) - tsOf(a));
   $('qRes').innerHTML = '<p class="msg" style="margin:0 4px 4px">' + (hits.length ? hits.length + ' entr' + (hits.length === 1 ? 'y' : 'ies') + ' found' + (hits.length > 150 ? ', showing the newest 150' : '') : 'Nothing found') + '</p>' + hits.slice(0, 150).map(e => entRow(e, true, false)).join('');
 }
 let qT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(renderSearch, 150); });
@@ -836,7 +856,12 @@ function renderCal() {
 }
 
 /* ================= insights ================= */
+let anC = {}, anKey = '';
 function analyze(days) {
+  const key = dataVer + '|' + todayId() + '|' + Math.floor(Date.now() / 600000); if (key !== anKey) { anC = {}; anKey = key; }
+  return anC[days] || (anC[days] = analyzeRaw(days));
+}
+function analyzeRaw(days) {
   const end = todayId(), start = addDays(end, -(days - 1));
   const es = all().filter(e => e.date >= start && e.date <= end).sort((a, b) => tsOf(a) - tsOf(b));
   const dayIds = []; for (let i = 0; i < days; i++) dayIds.push(addDays(start, i));
@@ -861,12 +886,16 @@ function analyze(days) {
     const anchors = es.map(tsOf);
     for (const [name, S] of Object.entries(symCount)) {
       if (S.n < 3) continue;
-      const follows = t => S.times.some(x => x > t && x <= t + W);
+      const ts = S.times.slice().sort((a, b) => a - b);
+      const follows = t => { let lo = 0, hi = ts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ts[m] <= t) lo = m + 1; else hi = m; } return lo < ts.length && ts[lo] <= t + W; };
+      const fa = anchors.map(follows), totalF = fa.reduce((n, x) => n + (x ? 1 : 0), 0);
       for (const X of Object.values(exp)) {
         if (X.t.length < 5) continue;
-        const set = new Set(X.t), hit = X.t.filter(follows).length, others = anchors.filter(t => !set.has(t));
-        if (others.length < 10 || hit < 3) continue;
-        const rx = hit / X.t.length, r0 = others.filter(follows).length / others.length;
+        const set = new Set(X.t), hit = X.t.filter(follows).length;
+        let inN = 0, inF = 0; anchors.forEach((t, i) => { if (set.has(t)) { inN++; if (fa[i]) inF++; } });
+        const oN = anchors.length - inN;
+        if (oN < 10 || hit < 3) continue;
+        const rx = hit / X.t.length, r0 = (totalF - inF) / oN;
         if (rx >= 0.5 && rx - r0 >= 0.25) pats.push({ kind: 'lag', strong: X.t.length >= 8 && rx - r0 >= 0.35, score: rx - r0, rx, r0, sym: name, xl: X.label, text: name + ' within 6 hours after ' + X.label, count: hit + ' of ' + X.t.length + ' times (' + Math.round(rx * 100) + '%) · ' + Math.round(r0 * 100) + '% after other entries', rows: X.t.slice().sort((p, q) => q - p).map(t => { const f = S.items.filter(x => x.t > t && x.t <= t + W).sort((p, q) => p.t - q.t)[0]; return { t, f }; }) });
       }
     }
@@ -964,7 +993,7 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; persist(); toast('Log restored'); render();
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; persist(); markBig('You restored a backup'); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
@@ -976,7 +1005,7 @@ $('fImport').addEventListener('change', async e => {
   b.questions.forEach(q => { if (!store.questions.some(x => x.id === q.id)) store.questions.push(q); });
   b.meds.forEach(m => { if (!store.meds.some(x => x.id === m.id)) store.meds.push(m); });
   Object.entries(b.doses).forEach(([k, v]) => { if (!(k in store.doses)) store.doses[k] = v; });
-  persist(); toast(added + ' entries added'); render();
+  persist(); if (added) markBig(added + ' entries imported'); toast(added + ' entries added'); render();
 });
 function csv() {
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1007,12 +1036,38 @@ function analysisJSON() {
 }
 
 /* ================= report ================= */
+// Pain color: green (0) → yellow (5) → red (10). Strong enough to print.
+function painCol(v) { const A = [76, 175, 122], B = [242, 193, 78], C = [224, 86, 79], t = Math.max(0, Math.min(10, v)), [p, q, f] = t <= 5 ? [A, B, t / 5] : [B, C, (t - 5) / 5]; return 'rgb(' + p.map((x, i) => Math.round(x + (q[i] - x) * f)).join(',') + ')'; }
+// A day-by-day bar chart. vals: one number or null per day. Optional dashed line at `line`.
+function dayChart(title, A, vals, max, col, unit, line) {
+  const n = vals.length, lbl = id => parse(id).toLocaleDateString([], { month: 'short', day: 'numeric' }), got = vals.filter(v => v !== null && v > 0);
+  const aria = title + ': ' + got.length + ' days with data' + (got.length ? ', from ' + r1(Math.min(...got)) + ' to ' + r1(Math.max(...got)) + ' ' + unit : '');
+  let h = '<div class="chart" role="img" aria-label="' + esc(aria) + '"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">' + title + '</b>' + (line ? '<span style="font-size:12px;color:#56636F">dashed line: average ' + r1(line) + ' ' + unit + '</span>' : '') + '</div>';
+  h += '<div style="display:flex;gap:6px;margin-top:6px"><div style="display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:#56636F;height:110px;text-align:right;min-width:18px"><span>' + max + '</span><span>' + (max / 2) + '</span><span>0</span></div>';
+  h += '<div style="flex:1;position:relative;height:110px;border-left:1px solid #C9D2CF;border-bottom:1px solid #C9D2CF;display:flex;align-items:flex-end;gap:' + (n > 60 ? 0 : 1) + 'px;padding:0 1px">' + vals.map(v => '<i style="flex:1;min-width:1px;height:' + (v === null || v <= 0 ? 0 : Math.max(2, Math.min(100, v / max * 100))) + '%;background:' + (v === null ? 'transparent' : col(v)) + ';border-radius:' + (n > 60 ? 0 : 2) + 'px 2px 0 0"></i>').join('')
+    + (line ? '<span style="position:absolute;left:0;right:0;bottom:' + Math.min(100, line / max * 100) + '%;border-top:1.5px dashed #1F2A37"></span>' : '') + '</div></div>';
+  return h + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#56636F;margin:3px 0 0 24px"><span>' + lbl(A.start) + '</span><span>' + lbl(addDays(A.start, Math.floor(n / 2))) + '</span><span>' + lbl(A.end) + '</span></div></div>';
+}
+// Horizontal bars: [[label, value, text]]
+function hBars(title, rows, max, col) {
+  return '<div class="chart" role="img" aria-label="' + esc(title + ': ' + rows.map(r => r[0] + ' ' + r[2]).join(', ')) + '"><b style="font-size:15px">' + title + '</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' + rows.map(([l, v, t]) => '<div style="display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px"><span style="overflow-wrap:anywhere">' + esc(l) + '</span><span style="height:14px;border-radius:7px;background:#EEF2F1;overflow:hidden"><i style="display:block;height:14px;width:' + Math.max(2, Math.min(100, v / max * 100)) + '%;background:' + col + '"></i></span><span style="text-align:right;font-weight:700">' + esc(t) + '</span></div>').join('') + '</div></div>';
+}
+function reportCharts(A) {
+  const pain = A.stats.map(s => s.score), sleepH = A.stats.map(s => s.sleep ? s.sleep / 60 : null), sl = sleepH.filter(v => v), top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  let h = '<h2>At a glance</h2>';
+  if (pain.some(v => v !== null)) h += dayChart('Pain by day (0–10)', A, pain, 10, painCol, '');
+  if (sl.length) h += dayChart('Sleep each night (hours)', A, sleepH, Math.max(12, Math.ceil(Math.max(...sl))), () => '#4F46E5', 'h', avg(sl));
+  if (A.adh.length) h += hBars('Medicines taken on schedule', A.adh.map(r => [r.name, r.took / r.due * 100, Math.round(r.took / r.due * 100) + '%']), 100, '#0F766E');
+  if (top.length) h += hBars('Most frequent symptoms', top.map(([n, S]) => [n, S.n, S.n + 'x']), top[0][1].n, '#C2410C');
+  return h === '<h2>At a glance</h2>' ? '' : h;
+}
 function renderReport() {
   $('rpRng').innerHTML = [[30, '30 days'], [90, '3 months'], [365, 'Year']].map(([v, l]) => '<button class="chip" data-a="rpRng" data-v="' + v + '" aria-pressed="' + (rpRange === v) + '">' + l + '</button>').join(' ');
   const A = analyze(rpRange), f = id => parse(id).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
   const sc = A.stats.map(s => s.score).filter(v => v !== null), sl = A.stats.filter(s => s.sleep).map(s => s.sleep / 60);
   const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
   let h = '<h1>Health log report</h1><p class="msg" style="color:#56636F">' + f(A.start) + ' to ' + f(A.end) + ' · made ' + f(todayId()) + '</p>';
+  h += reportCharts(A);
   h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
   const oq = store.questions.filter(x => !x.done);
   if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
@@ -1186,7 +1241,7 @@ async function saveFav() {
   const name = await askText('Name this favorite. It becomes a button on Today.', 'e.g. Morning routine', { value: sug, yes: 'Save' });
   if (!name) return;
   const d = {}; cats.forEach(c => d[c] = draft.d[c]);
-  store.favs.push({ id: uid(), name: name.slice(0, 40), cats, d: cleanCopy(null, d) }); persist(); toast('Saved as a favorite');
+  store.favs.push({ id: uid(), name: name.slice(0, 40), cats, d: cleanCopy(null, d) }); persist(); markBig('You added a favorite'); toast('Saved as a favorite');
 }
 function logAgain() {
   draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx;
@@ -1397,8 +1452,8 @@ document.addEventListener('click', async ev => {
     case 'rpRng': rpRange = +v; renderReport(); break;
     case 'rpClose': $('rp').hidden = true; break;
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
-    case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
-    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; store.lists = store.lists || { symptoms: [] }; persist(); toast('Copy restored'); render(); } break; }
+    case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
+    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; store.lists = store.lists || { symptoms: [] }; persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
     case 'sheet': medForm = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
@@ -1431,9 +1486,9 @@ document.addEventListener('click', async ev => {
     case 'mfAddTime': readMedForm(); medForm.times.push(Math.min(1439, (medForm.times[medForm.times.length - 1] ?? 480) + 720) % 1440); renderSheet(); break;
     case 'mfDelTime': readMedForm(); medForm.times.splice(+v, 1); renderSheet(); break;
     case 'mfCancel': medForm = null; renderSheet(); break;
-    case 'mfSave': { readMedForm(); const f = medForm; if (!f.name) { toast('Add the medicine name'); break; } const times = [...new Set(f.times.filter(num))].sort((a, b) => a - b); if (!times.length) { toast('Add at least one time'); break; } if (f.id) { const m = store.meds.find(x => x.id === f.id), t0 = todayId(); if (m.added < t0 && m.times.join() !== times.join()) { const tk = takenMap(), usedToday = m.times.some(tm => tk[doseKey(t0, m, tm)] || store.doses[doseKey(t0, m, tm)]), from = usedToday ? addDays(t0, 1) : t0; m.stopped = from; store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: from, stopped: null }); if (usedToday) toast('New times start tomorrow, so today’s doses stay as logged'); } else Object.assign(m, { name: f.name, dose: f.dose, times, withFood: f.withFood }); } else store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: todayId(), stopped: null }); medForm = null; persist(); renderSheet(); toast('Schedule saved'); break; }
-    case 'mfStop': { const m = store.meds.find(x => x.id === v); if (!m) break; m.stopped = todayId(); persist(); renderSheet(); toast(m.name + ' stopped from today', () => { m.stopped = null; persist(); renderSheet(); }); break; }
-    case 'mfRestart': { const m = store.meds.find(x => x.id === v); if (m) { m.stopped = null; if (m.added > todayId()) m.added = todayId(); persist(); renderSheet(); } break; }
+    case 'mfSave': { readMedForm(); const f = medForm; if (!f.name) { toast('Add the medicine name'); break; } const times = [...new Set(f.times.filter(num))].sort((a, b) => a - b); if (!times.length) { toast('Add at least one time'); break; } if (f.id) { const m = store.meds.find(x => x.id === f.id), t0 = todayId(); if (m.added < t0 && m.times.join() !== times.join()) { const tk = takenMap(), usedToday = m.times.some(tm => tk[doseKey(t0, m, tm)] || store.doses[doseKey(t0, m, tm)]), from = usedToday ? addDays(t0, 1) : t0; m.stopped = from; store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: from, stopped: null }); if (usedToday) toast('New times start tomorrow, so today’s doses stay as logged'); } else Object.assign(m, { name: f.name, dose: f.dose, times, withFood: f.withFood }); } else store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: todayId(), stopped: null }); medForm = null; persist(); markBig('You changed your medicine schedule'); renderSheet(); toast('Schedule saved'); break; }
+    case 'mfStop': { const m = store.meds.find(x => x.id === v); if (!m) break; m.stopped = todayId(); persist(); markBig('You changed your medicine schedule'); renderSheet(); toast(m.name + ' stopped from today', () => { m.stopped = null; persist(); renderSheet(); }); break; }
+    case 'mfRestart': { const m = store.meds.find(x => x.id === v); if (m) { m.stopped = null; if (m.added > todayId()) m.added = todayId(); persist(); markBig('You changed your medicine schedule'); renderSheet(); } break; }
     case 'vitPaste': { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { $('vitBox').hidden = false; $('vitTxt').focus(); break; } const got = parseVitals(txt), n = Object.keys(got).length; if (!n) { toast('No readings found on the clipboard. Run the shortcut first.'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'vitParse': { const got = parseVitals($('vitTxt').value), n = Object.keys(got).length; if (!n) { toast('No readings found in that text'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'undo': { const f = undoFn; undoFn = null; $('toast').hidden = true; if (f) { f(); toast('Undone'); } break; }
@@ -1445,7 +1500,7 @@ document.addEventListener('click', async ev => {
     case 'pin': if (!meta.pin) { await newPin(); } else { const c = await askText('Enter your current PIN.', 'Current PIN', { pin: true }); if (c === null) break; if (!await checkPin(c)) { toast('Wrong PIN'); break; } const old = meta.pin; if (!await newPin()) { meta.pin = old; saveMeta(); } } break;
     case 'pinOff': { const c = await askText('Enter your current PIN to turn the lock off.', 'Current PIN', { pin: true, yes: 'Turn off' }); if (c === null) break; if (await checkPin(c)) { delete meta.pin; saveMeta(); toast('PIN lock is off'); render(); } else toast('Wrong PIN'); break; }
     case 'unlock': unlock(); break;
-    case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
+    case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); break;
     case 'listDel': { const k = b.dataset.c, L = store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c];
