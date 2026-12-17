@@ -78,3 +78,9 @@
 - The check-in card refreshes its guess if it has been sitting untouched for 15+ minutes.
 - Entry times are now exact on daylight-saving days (tsOf builds the local time instead of adding minutes to midnight).
 - Saving a symptom drops empty migraine fields, and "Nothing helped" reads as "nothing helped".
+
+## v13 — usual week made clearer
+- My usual week opens with "How this works" and a "What the app will fill in" day view (pick Mon–Sun) built by dayPlan(): each part of the day, which item covers it, and "Now".
+- Wording is "usual week" everywhere (no "routine"); the entry says e.g. "Filled in from your usual week: Lunch 12–1 PM".
+- Overlaps read "Wins over Work during these times"; the week chart moved into "See the whole week".
+- "Car" reads "In the car"; repeated words (Driving · Driving) are shown once.

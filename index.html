@@ -1158,10 +1158,11 @@ const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isAura = n => /aura|visual|vision|zigzag|ocular/i.test(n || '');
 const ctxOpts = k => { const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
 const ctxHas = c => !!(c && (c.where || c.pos || c.doing || (c.around || []).length));
-const ctxText = c => ctxHas(c) ? [c.where && 'At ' + c.where, c.pos, c.doing, ...(c.around || [])].filter(Boolean).join(' · ') : '';
+const whereText = w => ({ Car: 'In the car', Outside: 'Outside' })[w] || 'At ' + w;
+const ctxText = c => ctxHas(c) ? [...new Set([c.where && whereText(c.where), c.pos, c.doing, ...(c.around || [])].filter(Boolean))].join(' · ') : '';
 const ctxCopy = c => ({ where: c?.where || '', pos: c?.pos || '', doing: c?.doing || '', around: [...(c?.around || [])] });
 const DOINGP = { Computer: 'at the computer', Phone: 'on the phone', Reading: 'reading', Meeting: 'in meetings', Driving: 'driving', Eating: 'eating', TV: 'watching TV', Exercise: 'exercising', Chores: 'doing chores' };
-const ctxPhrase = (k, v) => k === 'where' ? 'at ' + v : k === 'pos' ? 'while ' + v.toLowerCase() : 'while ' + (DOINGP[v] || 'doing “' + v + '”');
+const ctxPhrase = (k, v) => k === 'where' ? whereText(v).replace(/^\w/, ch => ch.toLowerCase()) : k === 'pos' ? 'while ' + v.toLowerCase() : 'while ' + (DOINGP[v] || 'doing “' + v + '”');
 const isSleepBlock = b => /sleep|bed|nap/i.test(b.name || '');
 const daysText = d => { const s = [...d].sort().join(''); return s === '0123456' ? 'Every day' : s === '12345' ? 'Mon–Fri' : s === '06' ? 'Sat & Sun' : [1, 2, 3, 4, 5, 6, 0].filter(i => d.includes(i)).map(i => DAY3[i]).join(', ') || 'No days'; };
 const rangesOf = b => b.ranges || [];
@@ -1182,7 +1183,10 @@ function routineAt(date, m) {
   return best;
 }
 // What the routine says about this moment: a block's setting, or "the rest of the time".
-function routineCtx(date, m) { const b = routineAt(date, m); if (b) return { ctx: b.ctx, name: b.name, sleep: isSleepBlock(b) }; const r = store.routineRest; return ctxHas(r) ? { ctx: r, name: 'the rest of the time', sleep: false } : null; }
+function rangeHit(b, date, m) { const wd = parse(date).getDay(); let best = null; for (const r of rangesOf(b)) if (inRange(b, r, wd, m) && (!best || span(r.start, r.end) < span(best.start, best.end))) best = r; return best; }
+const shortT = m => fmtTime(m).replace(':00', '');
+const rangeT = (a, z) => { const A = shortT(a), Z = shortT(z % 1440), pa = A.slice(-2), pz = Z.slice(-2); return (pa === pz && z - a < 720 ? A.slice(0, -3) : A) + '–' + Z; };
+function routineCtx(date, m) { const b = routineAt(date, m); if (b) { const r = rangeHit(b, date, m); return { ctx: b.ctx, name: b.name + (r ? ' ' + rangeT(r.start, r.start <= r.end ? r.end : r.end + 1440) : ''), sleep: isSleepBlock(b), id: b.id }; } const r = store.routineRest; return ctxHas(r) ? { ctx: r, name: 'any other time', sleep: false, id: 'rest' } : null; }
 function lastCtx(skipId) {
   let best = null, bt = -1; const now = Date.now() + 60000;
   for (const e of all()) { if (e.id === skipId || !ctxHas(e.ctx)) continue; const t = tsOf(e); if (t <= now && t > bt) { bt = t; best = e.ctx; } }
@@ -1212,9 +1216,9 @@ function ctxChips(k, cur, multi, path) {
 }
 function ctxSecHTML() {
   const x = draft.ctx, r = routineCtx(draft.date, draft.min), last = lastCtx(draft.id);
-  const why = x.auto === 'routine' ? 'Pre-filled from your routine (' + esc(x.why) + '). Change anything that’s different.' : x.auto === 'place' ? 'Pre-filled: you’re near ' + esc(x.why) + '. Change anything that’s different.' : x.auto === 'last' ? 'Copied from your last entry. Change anything that’s different.' : x.auto === 'check' ? 'From your check-in. Change anything that’s different.' : '';
+  const why = x.auto === 'routine' ? 'Filled in from your usual week: ' + esc(x.why) + '. Change anything that’s different today.' : x.auto === 'place' ? 'Pre-filled: you’re near ' + esc(x.why) + '. Change anything that’s different.' : x.auto === 'last' ? 'Copied from your last entry. Change anything that’s different.' : x.auto === 'check' ? 'From your check-in. Change anything that’s different.' : '';
   return '<section class="card sec" aria-label="The setting"><h3><span style="display:flex;align-items:center;gap:8px"><span class="cic" style="background:#0F766E;width:26px;height:26px">' + ico('pin') + '</span>The setting</span>' + (last ? '<button data-a="ctxLast">Same as last time</button>' : '') + '</h3>'
-    + (why ? '<p class="msg" style="background:var(--tealbg);color:var(--teal);border-radius:10px;padding:6px 10px;font-weight:600;margin:0">' + why + '</p>' : !ctxHas(x) ? '<p class="msg" style="margin:0">Where were you and what were you doing? Optional, but it helps find triggers.' + (r && x.auto !== 'routine' ? ' <button data-a="ctxRoutine" style="color:var(--teal);font-weight:800">Use my routine</button>' : '') + '</p>' : '')
+    + (why ? '<p class="msg" style="background:var(--tealbg);color:var(--teal);border-radius:10px;padding:6px 10px;font-weight:600;margin:0">' + why + '</p>' : !ctxHas(x) ? '<p class="msg" style="margin:0">Where were you and what were you doing? Optional, but it helps find triggers.' + (r && x.auto !== 'routine' ? ' <button data-a="ctxRoutine" style="color:var(--teal);font-weight:800">Fill in from my usual week</button>' : '') + '</p>' : '')
     + ['where', 'pos', 'doing', 'around'].map(k => '<span class="fl" style="font-size:13px">' + CTXL[k] + '</span>' + ctxChips(k, x[k], k === 'around')).join('')
     + '<div style="display:flex;gap:16px"><button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My usual week ›</button><button data-a="sheet" data-v="places" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My places ›</button></div></section>';
 }
@@ -1281,9 +1285,9 @@ function ctxAnalysis(A, sym) {
   if (checks.length >= 15) { base = checks; src = checks.length + ' check-ins'; }
   else if (useR) {
     A.stats.forEach(s => { for (let h = 0; h < 24; h++) { const r = routineCtx(s.id, h * 60 + 30); if (r && !r.sleep) base.push(r.ctx); } });
-    base = base.concat(checks); src = 'your routine' + (checks.length ? ' and ' + checks.length + ' check-in' + (checks.length > 1 ? 's' : '') : '');
+    base = base.concat(checks); src = 'your usual week' + (checks.length ? ' and ' + checks.length + ' check-in' + (checks.length > 1 ? 's' : '') : '');
   }
-  const obs = src.startsWith('your routine') ? ev.filter(e => { const r = routineCtx(e.date, e.min); return !(r && r.sleep); }) : ev;
+  const obs = src.startsWith('your usual week') ? ev.filter(e => { const r = routineCtx(e.date, e.min); return !(r && r.sleep); }) : ev;
   const dims = {}, flags = [];
   CTXK.forEach(k => {
     const o = obs.filter(e => e.ctx[k]), b = base.filter(c => c && c[k]), cnt = {}, bc = {};
@@ -1306,11 +1310,11 @@ function ctxCardHTML(A) {
   const R = ctxAnalysis(A, ctxSym), top = R.flags[0];
   let h = '<div class="card box" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">Where it happens</h3>'
     + (syms.length > 1 ? '<div class="chips">' + syms.slice(0, 6).map(([s, n]) => '<button class="chip" data-a="ctxSym" data-v="' + esc(s) + '" aria-pressed="' + (s === ctxSym) + '">' + esc(symLabel(s)) + ' · ' + n + '</button>').join('') + '</div>' : '');
-  if (top) h += '<div style="background:#1F2A37;color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;opacity:.8">STANDS OUT</span><b style="font-size:17px;line-height:1.3">' + esc((top.ratio >= 10 ? 'Far' : r1(top.ratio) + '×') + ' more often ' + ctxPhrase(top.k, top.v) + ' than ' + (R.src.startsWith('your routine') ? 'your routine predicts' : 'your check-ins predict')) + '</b><span style="font-size:13px;opacity:.85">' + Math.round(top.ex * 100) + '% of the time you’re ' + esc(ctxPhrase(top.k, top.v)) + ', but ' + top.n + ' of ' + top.n0 + ' (' + Math.round(top.sh * 100) + '%) started there. Based on ' + top.n0 + ' entries, compared with ' + esc(R.src) + '. Treat it as a lead, not proof.</span></div>';
+  if (top) h += '<div style="background:#1F2A37;color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;opacity:.8">STANDS OUT</span><b style="font-size:17px;line-height:1.3">' + esc((top.ratio >= 10 ? 'Far' : r1(top.ratio) + '×') + ' more often ' + ctxPhrase(top.k, top.v) + ' than ' + (R.src.startsWith('your usual week') ? 'your usual week predicts' : 'your check-ins predict')) + '</b><span style="font-size:13px;opacity:.85">' + Math.round(top.ex * 100) + '% of the time you’re ' + esc(ctxPhrase(top.k, top.v)) + ', but ' + top.n + ' of ' + top.n0 + ' (' + Math.round(top.sh * 100) + '%) started there. Based on ' + top.n0 + ' entries, compared with ' + esc(R.src) + '. Treat it as a lead, not proof.</span></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:600"><span>' + R.n + ' ' + esc(symLabel(ctxSym).toLowerCase()) + ' entr' + (R.n === 1 ? 'y' : 'ies') + ' with a setting</span>' + (R.src ? '<span><i style="display:inline-block;width:2px;height:11px;background:var(--ink);vertical-align:-1px"></i> expected</span>' : '') + '</div>';
   CTXK.forEach(k => { const D = R.dims[k]; if (!D.rows.length) return; h += '<div style="display:flex;flex-direction:column;gap:6px"><span class="lab">' + CTXL[k] + '</span>' + D.rows.map(r => '<div style="display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:8px;align-items:center"><span style="font-size:14px;font-weight:600;overflow-wrap:anywhere">' + esc(r.v) + '</span><span style="height:14px;border-radius:4px;background:var(--soft);position:relative" aria-label="' + Math.round(r.sh * 100) + '%' + (r.ex !== null ? ', expected ' + Math.round(r.ex * 100) + '%' : '') + '"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, r.sh * 100) + '%;border-radius:4px;background:#C2410C"></i>' + (r.ex !== null ? '<i style="position:absolute;left:' + Math.min(99, r.ex * 100) + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i>' : '') + '</span><span style="text-align:right;font-size:13px;font-weight:800;color:' + (r.ratio >= 1.5 ? '#C2410C' : 'var(--mut)') + '">' + r.n + (r.ratio >= 1.5 ? ' · ' + (r.ratio >= 10 ? '10+' : r1(r.ratio)) + '×' : '') + '</span></div>').join('') + '</div>'; });
   if (!R.src) h += '<p class="msg" style="margin:0">To see what’s <b>expected</b>, add your usual week or turn on quick check-ins. <button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:800">Set up ›</button></p>';
-  else h += '<p class="msg" style="margin:0">Expected comes from ' + esc(R.src) + (R.src.startsWith('your routine') ? ' (waking hours)' : '') + '. <button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:800">Edit ›</button></p>';
+  else h += '<p class="msg" style="margin:0">Expected comes from ' + esc(R.src) + (R.src.startsWith('your usual week') ? ' (waking hours)' : '') + '. <button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:800">Edit ›</button></p>';
   h += '<button class="row2" data-a="rpCtx" role="switch" aria-checked="' + (meta.rpCtx !== false) + '" style="padding:4px 0;border:0"><span class="t"><b>In the doctor report</b><span>Adds where symptoms happen</span></span><span class="sw" aria-checked="' + (meta.rpCtx !== false) + '" aria-hidden="true"></span></button>';
   return h + '</div>';
 }
@@ -1372,20 +1376,48 @@ function weekChart() {
   return h + '<p class="msg" style="margin:0">Tap a bar to change it. Gray means “the rest of the time”.</p></div>';
 }
 function overlapsOf(b) { return store.routine.filter(o => o !== b && [0, 1, 2, 3, 4, 5, 6].some(wd => { for (let m = 0; m < 1440; m += 15) if (inBlock(b, wd, m) && inBlock(o, wd, m)) return true; return false; })); }
+// The app's guess for each part of one day: block segments, "any other time", or nothing.
+function dayPlan(date) {
+  const cuts = new Set([0, 1440]);
+  store.routine.forEach(b => rangesOf(b).forEach(r => { if (num(r.start)) cuts.add(r.start); if (num(r.end)) cuts.add(r.end); }));
+  const C = [...cuts].filter(x => x >= 0 && x <= 1440).sort((p, q) => p - q), out = [];
+  for (let i = 0; i < C.length - 1; i++) {
+    const a = C[i], z = C[i + 1]; if (a === z) continue;
+    const b = routineAt(date, a), rest = store.routineRest, key = b ? b.id : ctxHas(rest) ? 'rest' : 'none';
+    const L = out[out.length - 1];
+    if (L && L.key === key) L.end = z; else out.push({ key, start: a, end: z, b, ctx: b ? b.ctx : ctxHas(rest) ? rest : null });
+  }
+  return out;
+}
+let wkDay = null;
 function weekHTML() {
-  const R = store.routine, rest = store.routineRest || {};
-  let h = '<p class="msg" style="color:var(--ink);font-size:16px">Your regular times, like work and sleep. They pre-fill “The setting” when you log, and Insights uses them to know what’s normal for you.</p>';
-  if (rtForm) return h + rtFormHTML();
-  if (R.length) h += weekChart() + '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => (rangesOf(a)[0]?.start ?? 0) - (rangesOf(b)[0]?.start ?? 0)).map(b => { const ov = overlapsOf(b); return '<div class="row2"><span class="cic" style="background:' + RCOL[R.indexOf(b) % RCOL.length] + ';width:14px;height:14px;flex:none"></span><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + rangesText(b) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + (ov.length ? '<br>Overlaps ' + esc(ov.map(o => o.name).join(', ')) + ': the shorter one is used' : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove ' + esc(b.name) + '">✕</button></div>'; }).join('') + '</div>';
-  else h += '<p class="msg">Nothing yet. Start with one of these, then adjust:</p>';
-  const tpl = Object.entries(RT_TPL).filter(([, t]) => !R.some(b => b.name.toLowerCase() === t.name.toLowerCase()));
-  if (tpl.length) h += '<div class="chips">' + tpl.map(([k, t]) => '<button class="chip" data-a="rfTpl" data-v="' + k + '">+ ' + esc(t.name) + ' · ' + daysText(t.days) + ' ' + (t.ranges.length > 1 ? t.ranges.length + ' times a day' : fmtTime(t.ranges[0].start).replace(':00', '') + '–' + fmtTime(t.ranges[0].end).replace(':00', '')) + '</button>').join('') + '</div>';
-  h += '<button class="btn ghost" data-a="rfNew">+ Add to my week</button>';
-  h += '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><b>The rest of the time I’m usually</b>' + CTXK.map(k => '<label class="fl" style="font-size:13px">' + CTXL[k] + '<select data-rest="' + k + '">' + opt(ctxOpts(k), rest[k] || '', 'Not set') + '</select></label>').join('') + '<p class="msg" style="margin:0">Leave these empty if it varies. Hours that aren’t covered are left out of “expected”.</p></div>';
+  const R = store.routine, rest = store.routineRest || {}, t = todayId(), twd = parse(t).getDay();
+  if (rtForm) return '<p class="msg" style="color:var(--ink);font-size:16px">Something you do at the same time most weeks. Pick the days and times, then where you usually are and what you’re usually doing.</p>' + rtFormHTML();
+  let h = '<details class="card box"' + (R.length ? '' : ' open') + '><summary style="font-weight:800;font-size:16px;cursor:pointer;min-height:32px">How this works</summary><ol class="steps" style="margin:8px 0 0">'
+    + '<li>Add the things you do at the same times most weeks: work, commute, lunch, sleep.</li>'
+    + '<li>When you log a symptom, the app checks the time and fills in <b>where you were</b> and <b>what you were doing</b>. You can always change it for that entry.</li>'
+    + '<li>Insights compares where symptoms happen with where you usually spend your time, to spot real triggers.</li></ol>'
+    + '<p class="msg" style="margin:8px 0 0">If two things overlap, the shorter one wins. So a 1-hour Lunch inside an 8-hour Work day counts as Lunch.</p></details>';
+  if (wkDay === null) wkDay = twd;
+  const date = addDays(t, (wkDay - twd + 7) % 7), plan = dayPlan(date), nowM = nowMin();
+  h += '<div class="card box" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:16px">What the app will fill in</b>'
+    + '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<button class="chip" data-a="wkDay" data-v="' + i + '" aria-pressed="' + (i === wkDay) + '" style="padding:0">' + DAY3[i] + '</button>').join('') + '</div>';
+  if (!R.length && !ctxHas(rest)) h += '<p class="msg" style="margin:0">Nothing yet, so entries start with “The setting” empty. Add something below and it will show up here.</p>';
+  else h += '<div style="display:flex;flex-direction:column">' + plan.map(p => { const isNow = wkDay === twd && nowM >= p.start && nowM < p.end, col = p.b ? RCOL[R.indexOf(p.b) % RCOL.length] : p.key === 'rest' ? '#8A979F' : 'transparent';
+      return '<' + (p.b ? 'button data-a="rfEdit" data-v="' + esc(p.b.id) + '"' : 'div') + ' style="display:grid;grid-template-columns:6px 104px minmax(0,1fr);gap:10px;align-items:stretch;text-align:left;padding:6px 0;border-top:1px solid var(--line);width:100%;' + (isNow ? 'background:var(--tealbg);border-radius:8px' : '') + '"><span style="border-radius:3px;background:' + col + ';' + (p.key === 'none' ? 'border:1.5px dashed var(--line2)' : '') + '"></span><span style="font-size:13px;font-weight:700;color:var(--mut);padding-top:1px">' + rangeT(p.start, p.end) + '</span><span style="display:flex;flex-direction:column"><b style="font-size:15px">' + (isNow ? '<span style="color:var(--teal)">Now · </span>' : '') + esc(p.b ? p.b.name : p.key === 'rest' ? 'Any other time' : 'Nothing set') + '</b><span style="font-size:13px;color:var(--mut)">' + (p.ctx && ctxHas(p.ctx) ? esc(ctxText(p.ctx)) : p.key === 'none' ? 'Left empty when you log' : 'No setting chosen') + '</span></span></' + (p.b ? 'button' : 'div') + '>'; }).join('') + '</div>'
+    + '<p class="msg" style="margin:0">Tap a row to change it.</p>';
+  h += '</div>';
+  h += '<div class="lab" style="margin:8px 4px 0">My regular times</div>';
+  if (R.length) h += '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => (rangesOf(a)[0]?.start ?? 0) - (rangesOf(b)[0]?.start ?? 0)).map(b => { const inside = overlapsOf(b).filter(o => Math.min(...rangesOf(o).map(r => span(r.start, r.end))) > Math.min(...rangesOf(b).map(r => span(r.start, r.end)))); return '<div class="row2"><span class="cic" style="background:' + RCOL[R.indexOf(b) % RCOL.length] + ';width:14px;height:14px;flex:none"></span><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + rangesText(b) + (ctxHas(b.ctx) ? '<br>' + esc(ctxText(b.ctx)) : '') + (inside.length ? '<br>Wins over ' + esc(inside.map(o => o.name).join(', ')) + ' during these times' : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove ' + esc(b.name) + '">✕</button></div>'; }).join('') + '</div>';
+  const tpl = Object.entries(RT_TPL).filter(([, t2]) => !R.some(b => b.name.toLowerCase() === t2.name.toLowerCase()));
+  if (tpl.length) h += '<p class="msg" style="margin:0 4px">' + (R.length ? 'Quick add:' : 'Start with one of these, then adjust the times:') + '</p><div class="chips">' + tpl.map(([k, t2]) => '<button class="chip" data-a="rfTpl" data-v="' + k + '">+ ' + esc(t2.name) + ' · ' + daysText(t2.days) + ' ' + (t2.ranges.length > 1 ? t2.ranges.length + ' times a day' : shortT(t2.ranges[0].start) + '–' + shortT(t2.ranges[0].end)) + '</button>').join('') + '</div>';
+  h += '<button class="btn ghost" data-a="rfNew">+ Add something else</button>';
+  h += '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><b>Any other time, I’m usually</b><p class="msg" style="margin:0">Used for the hours not covered above (the gray rows). Leave empty if it varies.</p>' + CTXK.map(k => '<label class="fl" style="font-size:13px">' + CTXL[k] + '<select data-rest="' + k + '">' + opt(ctxOpts(k), rest[k] || '', 'Not set') + '</select></label>').join('') + '</div>';
+  if (R.length) h += '<details class="card box"><summary style="font-weight:800;cursor:pointer;min-height:32px">See the whole week</summary>' + weekChart().replace('<div class="card box" style="display:flex;flex-direction:column;gap:6px" role="group" aria-label="Week chart">', '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px" role="group" aria-label="Week chart">') + '</details>';
   const nc = store.checks.length;
   h += '<div class="lab" style="margin:8px 4px 0">Quick check-ins</div><div class="card" style="overflow:hidden"><button class="row2" data-a="ciToggle" role="switch" aria-checked="' + !!meta.checkins + '"><span class="t"><b>Ask me on Today</b><span>Up to 3 times a day, 8 AM–9 PM, one tap to answer</span></span><span class="sw" aria-checked="' + !!meta.checkins + '" aria-hidden="true"></span></button>'
     + (nc ? '<div class="row2"><span class="t"><b>' + nc + ' check-in' + (nc > 1 ? 's' : '') + ' saved</b><span>Used for “expected” in Insights</span></span><button class="chip" data-a="ciClear">Clear</button></div>' : '') + '</div>'
-    + '<p class="msg">Check-ins on good moments show what a normal day really looks like. With 15 or more, Insights uses them instead of this week plan.</p>';
+    + '<p class="msg">Optional. A plan is a guess; check-ins record where you really are on good days. With 15 or more, Insights uses them instead of the plan.</p>';
   return h;
 }
 const RT_TPL = { work: { name: 'Work', days: [1, 2, 3, 4, 5], ranges: [{ start: 480, end: 1020 }], ctx: { where: 'Work', pos: 'Sitting', doing: 'Computer' } }, lunch: { name: 'Lunch', days: [1, 2, 3, 4, 5], ranges: [{ start: 720, end: 780 }], ctx: { where: '', pos: 'Sitting', doing: 'Eating' } }, drive: { name: 'Commute', days: [1, 2, 3, 4, 5], ranges: [{ start: 450, end: 480 }, { start: 710, end: 720 }, { start: 780, end: 790 }, { start: 1020, end: 1050 }], ctx: { where: 'Car', pos: 'Driving', doing: 'Driving' } }, sleep: { name: 'Sleep', days: [0, 1, 2, 3, 4, 5, 6], ranges: [{ start: 1350, end: 390 }], ctx: { where: 'Home', pos: 'Lying down', doing: '' } } };
@@ -1694,7 +1726,7 @@ function renderSheet() {
   if (shMode === 'week') h = weekHTML();
   $('lsBody').innerHTML = h;
 }
-$('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
+$('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); renderSheet(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
 $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-a=qAdd]').click(); } });
 
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
@@ -1778,7 +1810,7 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': medForm = null; rtForm = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'sheet': medForm = null; rtForm = null; wkDay = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -1858,6 +1890,7 @@ document.addEventListener('click', async ev => {
     case 'rfDel': { const i = store.routine.findIndex(y => y.id === v); if (i < 0) break; const [x] = store.routine.splice(i, 1); persist(); renderSheet(); toast((x.name || 'Item') + ' removed', () => { store.routine.splice(i, 0, x); persist(); renderSheet(); }); break; }
     case 'rfDay': { readRtForm(); const d = +v, i = rtForm.days.indexOf(d); i >= 0 ? rtForm.days.splice(i, 1) : rtForm.days.push(d); renderSheet(); break; }
     case 'rfCancel': rtForm = null; renderSheet(); break;
+    case 'wkDay': wkDay = +v; renderSheet(); break;
     case 'rfSave': { readRtForm(); const f = rtForm; if (!f.days.length) { toast('Pick at least one day'); break; } const ranges = f.ranges.filter(r => num(r.start) && num(r.end) && r.start !== r.end).sort((a, b) => a.start - b.start); if (!ranges.length) { toast('Start and end can’t be the same time'); break; } const blk = { id: f.id || uid(), name: f.name || 'My time', days: [...new Set(f.days)].sort(), ranges, ctx: { where: f.ctx.where, pos: f.ctx.pos, doing: f.ctx.doing } }; const i = store.routine.findIndex(y => y.id === blk.id); if (i >= 0) store.routine[i] = blk; else store.routine.push(blk); rtForm = null; persist(); renderSheet(); toast('Saved to my week'); break; }
     case 'ciToggle': meta.checkins = !meta.checkins; meta.ciSnooze = 0; saveMeta(); renderSheet(); break;
     case 'ciClear': { if (!await ask('Remove all ' + store.checks.length + ' check-ins? Entries are not affected.', 'Remove', true)) break; const old = store.checks; store.checks = []; persist(); renderSheet(); toast('Check-ins removed', () => { store.checks = old; persist(); renderSheet(); }); break; }
