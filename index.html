@@ -76,7 +76,8 @@ textarea{resize:vertical}
 </header>
 
 <style>
-main{padding:12px 0 calc(170px + env(safe-area-inset-bottom))}
+main.wrap{padding-top:12px}
+#vToday{padding-bottom:calc(var(--dockH,220px) + 24px)}
 .note{margin-bottom:12px;padding:14px;border-radius:16px;background:var(--warn);border:1px solid light-dark(#F2D9A6,#5A4420);display:flex;flex-direction:column;gap:8px}
 .note b{font-size:16px}
 .note p{margin:0;font-size:15px}
@@ -218,7 +219,7 @@ main{padding:12px 0 calc(170px + env(safe-area-inset-bottom))}
 .ovh h2{font-size:18px;font-weight:800;flex:1;text-align:center}
 .ovh .tl2{min-width:72px;height:44px;font-size:16px;font-weight:600;color:var(--mut)}
 .ovh .tr2{min-width:72px;height:44px;font-size:16px;font-weight:800;color:var(--teal)}
-.ovb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ovb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .ovb .wrap{padding-top:12px;padding-bottom:120px;display:flex;flex-direction:column;gap:12px}
 .ovf{padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .ovf .btn{width:100%;height:56px;font-size:17px}
@@ -423,7 +424,17 @@ const all = () => Object.values(store.entries);
 const has = (e, c) => e.cats.includes(c);
 const tsOf = e => parse(e.date).getTime() + e.min * 60000;
 const byDate = date => all().filter(e => e.date === date).sort((a, b) => a.min - b.min);
-const sleepMin = s => (s && num(s.start) && num(s.end)) ? (s.end - s.start + 1440) % 1440 : 0;
+const span = (a, b) => (b - a + 1440) % 1440;
+const inBed = s => (s && num(s.start) && num(s.end)) ? span(s.start, s.end) : 0;
+const awakeMin = s => (s?.wakes || []).reduce((t, w) => t + (num(w.woke) && num(w.back) ? span(w.woke, w.back) : 0), 0);
+const sleepMin = s => Math.max(0, inBed(s) - awakeMin(s));
+const wakeCount = s => (s?.wakes || []).length || +s?.wake || 0;
+function sleepLine(s) {
+  if (!s || !num(s.start) || !num(s.end)) return '';
+  const aw = awakeMin(s);
+  return 'In bed ' + hrs(inBed(s)) + (aw ? ' · awake ' + (aw >= 60 ? hrs(aw) : aw + ' min') : '') + ' · slept ' + hrs(sleepMin(s));
+}
+const wakeList = s => (s?.wakes || []).filter(w => num(w.woke)).map(w => fmtTime(w.woke) + (num(w.back) ? '–' + fmtTime(w.back) : '')).join(', ');
 function dayStats(date) {
   const es = byDate(date), pains = [], sevs = [], moods = [], stress = []; let sleep = 0, water = 0;
   es.forEach(e => {
@@ -445,7 +456,7 @@ function summary(e) {
     if (c === 'food') t = [v.text, (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = [v.name, v.dose].filter(Boolean).join(' ');
     if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '');
-    if (c === 'sleep') t = (num(v.start) ? fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (' + hrs(sleepMin(v)) + ')' : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '') + (v.wake ? ' · woke ' + v.wake + 'x' : '');
+    if (c === 'sleep') t = (num(v.start) ? fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (slept ' + hrs(sleepMin(v)) + ')' : '') + (wakeCount(v) ? ' · woke ' + wakeCount(v) + 'x' + (wakeList(v) ? ' (' + wakeList(v) + ')' : '') : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
     if (c === 'mood') t = [num(v.mood) && 'Mood ' + v.mood + '/5', num(v.energy) && 'Energy ' + v.energy + '/5', num(v.stress) && 'Stress ' + v.stress + '/5'].filter(Boolean).join(' · ');
     if (c === 'water') t = v.cups + ' cup' + (v.cups == 1 ? '' : 's');
     if (c === 'bath') t = [v.kind, v.type, v.note].filter(Boolean).join(' · ');
@@ -666,7 +677,7 @@ function csv() {
     if (has(e, 'food')) P('Food & drink', d.food?.text, '', (d.food?.tags || []).join('; '));
     if (has(e, 'supp')) P('Supplement', d.supp?.name, d.supp?.dose, '');
     if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, d.med?.withFood ? 'with food' : '');
-    if (has(e, 'sleep')) P('Sleep', 'Hours', r1(sleepMin(d.sleep) / 60), (num(d.sleep?.start) ? fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : '') + (d.sleep?.wake ? '; woke ' + d.sleep.wake + 'x' : ''));
+    if (has(e, 'sleep')) P('Sleep', 'Hours asleep', r1(sleepMin(d.sleep) / 60), (num(d.sleep?.start) ? 'In bed ' + fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (awakeMin(d.sleep) ? '; awake ' + awakeMin(d.sleep) + ' min' : '') + (wakeCount(d.sleep) ? '; woke ' + wakeCount(d.sleep) + 'x' + (wakeList(d.sleep) ? ' (' + wakeList(d.sleep) + ')' : '') : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : ''));
     if (has(e, 'mood')) ['mood', 'energy', 'stress'].forEach(k => num(d.mood?.[k]) && P('Mood', k[0].toUpperCase() + k.slice(1), d.mood[k], 'out of 5'));
     if (has(e, 'water')) P('Water', 'Cups', d.water?.cups, '');
     if (has(e, 'bath')) P('Bathroom', d.bath?.kind, d.bath?.type, d.bath?.note);
@@ -739,7 +750,7 @@ function openEditor(e, cat) {
 }
 function defaults(c) {
   const d = draft.d;
-  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wake: 0 }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wakes: [] }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 function renderCats() {
   $('edCats').innerHTML = CATS.map(([c, l]) => '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + draft.cats.includes(c) + '">' + (draft.cats.includes(c) ? '✓ ' : '') + esc(l) + '</button>').join('');
@@ -766,7 +777,13 @@ function renderSecs() {
     if (c === 'food') h += txt('food.text', v.text, 'What did you eat or drink?', 'dlFood', 'e.g. oatmeal, coffee') + dl('dlFood', S.food) + '<span class="fl" style="font-size:13px">Tags (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
     if (c === 'supp') h += txt('supp.name', v.name, 'Supplement', 'dlSupp', 'e.g. Vitamin D') + dl('dlSupp', S.supp) + txt('supp.dose', v.dose, 'Amount', null, 'e.g. 2000 IU');
     if (c === 'med') h += txt('med.name', v.name, 'Medicine', 'dlMed', 'e.g. Ibuprofen') + dl('dlMed', S.med) + txt('med.dose', v.dose, 'Dose', null, 'e.g. 200 mg') + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="med.withFood" data-bool="1" ' + (v.withFood ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Taken with food</label>';
-    if (c === 'sleep') h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Fell asleep') + timeIn('sleep.end', v.end, 'Woke up') + '</div><p class="msg">' + (num(v.start) && num(v.end) ? 'Slept ' + hrs(sleepMin(v)) : '') + '</p><div class="five">' + five('Quality', 'sleep.quality', v.quality) + '</div><span class="fl" style="font-size:13px">Times woke up</span><div class="step"><button data-a="step" data-f="sleep.wake" data-v="-1" aria-label="Fewer">−</button><b>' + (v.wake || 0) + '</b><button data-a="step" data-f="sleep.wake" data-v="1" aria-label="More">+</button></div>';
+    if (c === 'sleep') { const W = v.wakes || [];
+      h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Went to sleep') + timeIn('sleep.end', v.end, 'Woke up for the day') + '</div>'
+        + '<span class="fl" style="font-size:13px;margin-top:4px">Woke up during the night?</span>'
+        + (W.length ? W.map((w, i) => '<div class="symr"><div class="hd" style="font-size:15px">Wake-up ' + (i + 1) + '<button data-a="wakeDel" data-v="' + i + '">Remove</button></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.wakes.' + i + '.woke', w.woke, 'Woke at') + timeIn('sleep.wakes.' + i + '.back', w.back, 'Back to sleep') + '</div></div>').join('') : (v.wake ? '<p class="msg">Woke ' + v.wake + ' time' + (v.wake > 1 ? 's' : '') + ' (times not recorded)</p>' : ''))
+        + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>'
+        + '<div id="sleepMsg" style="background:var(--tealbg);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px">' + (sleepLine(v) || 'Set when you went to sleep and woke up') + '</div>'
+        + '<div class="five">' + five('Quality', 'sleep.quality', v.quality) + '</div>'; }
     if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + '</div><p class="msg">1 = very low, 5 = very high</p>';
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
@@ -804,7 +821,7 @@ async function closeEditor() { if (dirty && !await ask('Discard this entry? Noth
 
 $('ed').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f || !draft) return;
-  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sleep')) { const s = draft.d.sleep, p = e.target.closest('.sec')?.querySelector('.msg'); if (p) p.textContent = num(s.start) && num(s.end) ? 'Slept ' + hrs(sleepMin(s)) : ''; } return; }
+  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sleep') && $('sleepMsg')) $('sleepMsg').textContent = sleepLine(draft.d.sleep) || 'Set when you went to sleep and woke up'; return; }
   if (e.target.dataset.bool) { setPath(f, e.target.checked); return; }
   setPath(f, e.target.value);
   if (f === 'act.text') e.target.closest('.sec').querySelectorAll('[data-f="act.text"].chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.target.value));
@@ -861,6 +878,8 @@ document.addEventListener('click', async ev => {
     case 'tag': { const arr = getPath(b.dataset.f) || []; const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); setPath(b.dataset.f, arr); renderSecs(); break; }
     case 'step': { const f = b.dataset.f, lo = f === 'act.minutes' ? 5 : 0; setPath(f, Math.max(lo, (+getPath(f) || 0) + +v)); renderSecs(); break; }
     case 'pick': openPicker(); break;
+    case 'wakeAdd': { const s = draft.d.sleep; s.wakes = s.wakes || []; if (!s.wakes.length) delete s.wake; s.wakes.push({ woke: null, back: null }); dirty = true; renderSecs(); break; }
+    case 'wakeDel': draft.d.sleep.wakes.splice(+v, 1); dirty = true; renderSecs(); break;
     case 'symDel': draft.d.sym.splice(+v, 1); dirty = true; renderSecs(); break;
     case 'spT': spSel.has(v) ? spSel.delete(v) : spSel.add(v); renderPicker(); break;
     case 'spNew': { const q = $('spQ').value.trim(); if (q && !store.lists.symptoms.some(s => s.toLowerCase() === q.toLowerCase())) { store.lists.symptoms.push(q); persist(); } spSel.add(store.lists.symptoms.find(s => s.toLowerCase() === q.toLowerCase()) || q); $('spQ').value = ''; renderPicker(); break; }
@@ -891,6 +910,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 
 /* ================= start ================= */
 load(); buildWheel();
+{ const fit = () => { const h = innerHeight - $('dock').getBoundingClientRect().top; document.documentElement.style.setProperty('--dockH', Math.max(200, Math.round(h)) + 'px'); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('dock')); setTimeout(fit, 50); }
 if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
 setTab('today'); snapSoon();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
