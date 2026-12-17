@@ -251,7 +251,8 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <div class="lab" style="margin:4px 4px 6px">Settings</div>
 <div class="card" style="overflow:hidden;margin-bottom:14px">
 <button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
-<button class="row2" data-a="sheet" data-v="ctx"><span class="t"><b>My places &amp; routine</b><span id="ctxSub">Fills in where you were, and powers “Where it happens”</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="week"><span class="t"><b>My usual week</b><span id="weekSub">Work, sleep and other regular times, plus check-ins</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="places"><span class="t"><b>My places</b><span id="plcSub">Home, Work and others, with optional location</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="look"><span class="t"><b>Look &amp; feel</b><span>Text size, bolder text, categories to show</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="health"><span class="t"><b>Apple Health &amp; Apple Watch</b><span>Bring in heart rate, blood oxygen and more</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="rem"><span class="t"><b>Set up reminders</b><span>Get a nudge at set times each day</span></span><span aria-hidden="true">›</span></button>
@@ -1003,7 +1004,7 @@ async function renderData() {
   $('swWx').setAttribute('aria-checked', !!meta.weather); $('swWxVis').setAttribute('aria-checked', !!meta.weather);
   $('pinT').textContent = meta.pin ? 'Change PIN' : 'Lock with a PIN'; $('pinSub').textContent = meta.pin ? 'PIN lock is on' : 'Ask for a PIN when the app opens'; $('pinOffRow').hidden = !meta.pin;
   const oq = store.questions.filter(x => !x.done).length; $('qSub').textContent = oq ? oq + ' open question' + (oq > 1 ? 's' : '') + ' · printed in the doctor report' : 'Printed in the doctor report';
-  $('ctxSub').textContent = store.routine.length || store.places.some(p => num(p.lat)) || meta.checkins ? [store.places.filter(p => num(p.lat)).length + ' place' + (store.places.filter(p => num(p.lat)).length === 1 ? '' : 's') + ' saved', store.routine.length + ' in my week', meta.checkins ? 'check-ins on' : ''].filter(Boolean).join(' · ') : 'Fills in where you were, and powers “Where it happens”';
+  { const np = store.places.filter(p => num(p.lat)).length, nr = store.routine.length; $('weekSub').textContent = nr || meta.checkins ? [nr ? nr + ' regular time' + (nr > 1 ? 's' : '') : 'Nothing in my week yet', meta.checkins ? 'check-ins on' : ''].filter(Boolean).join(' · ') : 'Work, sleep and other regular times, plus check-ins'; $('plcSub').textContent = store.places.length + ' place' + (store.places.length === 1 ? '' : 's') + (np ? ' · ' + np + ' with location' : '') + (meta.placeAuto ? ' · matching on' : ''); }
   $('favSub').textContent = store.favs.length ? store.favs.length + ' saved' : 'Saved entries you log often';
   const nl = store.lists.symptoms.length + store.lists.foods.length + store.lists.supps.length + store.lists.meds.length; $('dListsSub').textContent = nl ? nl + ' saved · symptoms, foods, supplements, medicines' : 'Symptoms, foods, supplements, medicines';
   try {
@@ -1209,7 +1210,7 @@ function ctxSecHTML() {
   return '<section class="card sec" aria-label="The setting"><h3><span style="display:flex;align-items:center;gap:8px"><span class="cic" style="background:#0F766E;width:26px;height:26px">' + ico('pin') + '</span>The setting</span>' + (last ? '<button data-a="ctxLast">Same as last time</button>' : '') + '</h3>'
     + (why ? '<p class="msg" style="background:var(--tealbg);color:var(--teal);border-radius:10px;padding:6px 10px;font-weight:600;margin:0">' + why + '</p>' : !ctxHas(x) ? '<p class="msg" style="margin:0">Where were you and what were you doing? Optional, but it helps find triggers.' + (r && x.auto !== 'routine' ? ' <button data-a="ctxRoutine" style="color:var(--teal);font-weight:800">Use my routine</button>' : '') + '</p>' : '')
     + ['where', 'pos', 'doing', 'around'].map(k => '<span class="fl" style="font-size:13px">' + CTXL[k] + '</span>' + ctxChips(k, x[k], k === 'around')).join('')
-    + '<button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px;align-self:flex-start">My places &amp; routine ›</button></section>';
+    + '<div style="display:flex;gap:16px"><button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My usual week ›</button><button data-a="sheet" data-v="places" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My places ›</button></div></section>';
 }
 // Visual migraine details and "what helped", inside one symptom.
 function auraHTML(s, i) {
@@ -1286,7 +1287,7 @@ function ctxAnalysis(A, sym) {
     if (o.length >= 5) rows.forEach(r => { if (r.n >= 3 && r.ratio !== null && r.ratio >= 1.5 && r.sh - r.ex >= 0.15) flags.push({ k, ...r, n0: o.length }); });
   });
   flags.sort((p, q) => q.ratio - p.ratio);
-  return { n: ev.length, dims, flags, src, baseN: base.length };
+  return { n: ev.length, dims, flags, src: base.length >= 10 ? src : '', baseN: base.length };
 }
 const ctxSyms = A => { const c = {}; A.es.forEach(e => { if (!ctxHas(e.ctx)) return; if (has(e, 'sym')) (e.d.sym || []).forEach(s => c[s.name] = (c[s.name] || 0) + 1); if (has(e, 'pain') && num(e.d.pain?.v) && e.d.pain.v > 0) c['*pain'] = (c['*pain'] || 0) + 1; }); return Object.entries(c).sort((p, q) => q[1] - p[1]); };
 const symLabel = s => s === '*pain' ? 'Pain' : s;
@@ -1302,8 +1303,8 @@ function ctxCardHTML(A) {
   if (top) h += '<div style="background:#1F2A37;color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;opacity:.8">STANDS OUT</span><b style="font-size:17px;line-height:1.3">' + esc((top.ratio >= 10 ? 'Far' : r1(top.ratio) + '×') + ' more often ' + ctxPhrase(top.k, top.v) + ' than ' + (R.src.startsWith('your routine') ? 'your routine predicts' : 'your check-ins predict')) + '</b><span style="font-size:13px;opacity:.85">' + Math.round(top.ex * 100) + '% of the time you’re ' + esc(ctxPhrase(top.k, top.v)) + ', but ' + top.n + ' of ' + top.n0 + ' (' + Math.round(top.sh * 100) + '%) started there. Based on ' + top.n0 + ' entries, compared with ' + esc(R.src) + '. Treat it as a lead, not proof.</span></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:600"><span>' + R.n + ' ' + esc(symLabel(ctxSym).toLowerCase()) + ' entr' + (R.n === 1 ? 'y' : 'ies') + ' with a setting</span>' + (R.src ? '<span><i style="display:inline-block;width:2px;height:11px;background:var(--ink);vertical-align:-1px"></i> expected</span>' : '') + '</div>';
   CTXK.forEach(k => { const D = R.dims[k]; if (!D.rows.length) return; h += '<div style="display:flex;flex-direction:column;gap:6px"><span class="lab">' + CTXL[k] + '</span>' + D.rows.map(r => '<div style="display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:8px;align-items:center"><span style="font-size:14px;font-weight:600;overflow-wrap:anywhere">' + esc(r.v) + '</span><span style="height:14px;border-radius:4px;background:var(--soft);position:relative" aria-label="' + Math.round(r.sh * 100) + '%' + (r.ex !== null ? ', expected ' + Math.round(r.ex * 100) + '%' : '') + '"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, r.sh * 100) + '%;border-radius:4px;background:#C2410C"></i>' + (r.ex !== null ? '<i style="position:absolute;left:' + Math.min(99, r.ex * 100) + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i>' : '') + '</span><span style="text-align:right;font-size:13px;font-weight:800;color:' + (r.ratio >= 1.5 ? '#C2410C' : 'var(--mut)') + '">' + r.n + (r.ratio >= 1.5 ? ' · ' + (r.ratio >= 10 ? '10+' : r1(r.ratio)) + '×' : '') + '</span></div>').join('') + '</div>'; });
-  if (!R.src) h += '<p class="msg" style="margin:0">To see what’s <b>expected</b>, add your usual week or turn on quick check-ins. <button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:800">Set up ›</button></p>';
-  else h += '<p class="msg" style="margin:0">Expected comes from ' + esc(R.src) + (R.src.startsWith('your routine') ? ' (waking hours)' : '') + '. <button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:800">Edit ›</button></p>';
+  if (!R.src) h += '<p class="msg" style="margin:0">To see what’s <b>expected</b>, add your usual week or turn on quick check-ins. <button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:800">Set up ›</button></p>';
+  else h += '<p class="msg" style="margin:0">Expected comes from ' + esc(R.src) + (R.src.startsWith('your routine') ? ' (waking hours)' : '') + '. <button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:800">Edit ›</button></p>';
   h += '<button class="row2" data-a="rpCtx" role="switch" aria-checked="' + (meta.rpCtx !== false) + '" style="padding:4px 0;border:0"><span class="t"><b>In the doctor report</b><span>Adds where symptoms happen</span></span><span class="sw" aria-checked="' + (meta.rpCtx !== false) + '" aria-hidden="true"></span></button>';
   return h + '</div>';
 }
@@ -1338,24 +1339,45 @@ function rtFormHTML() {
     + '<div style="display:flex;gap:8px"><button class="btn ghost" data-a="rfCancel" style="flex:none;width:auto">Cancel</button><button class="btn" data-a="rfSave" style="flex:1">Save</button></div></div>';
 }
 function readRtForm() { if (!rtForm || !$('rfName')) return; rtForm.name = $('rfName').value.trim(); const tm = id => { const [h, m] = ($(id).value || '').split(':').map(Number); return num(h) ? h * 60 + m : null; }; const s = tm('rfStart'), e = tm('rfEnd'); if (s !== null) rtForm.start = s; if (e !== null) rtForm.end = e; CTXK.forEach(k => rtForm.ctx[k] = $('rf_' + k).value); }
-function ctxSheetHTML() {
-  const P = store.places, R = store.routine, rest = store.routineRest || {};
-  let h = '<p class="msg" style="color:var(--ink);font-size:16px">This fills in “The setting” for you, and tells Insights what a normal day looks like.</p>';
-  h += '<div class="lab" style="margin:4px 4px 0">My places</div><div class="card" style="overflow:hidden">' + P.map(p => '<div class="row2">' + '<span class="cic" style="background:' + (num(p.lat) ? '#0F766E' : '#8A979F') + '">' + ico('pin') + '</span><span class="t"><b>' + esc(p.name) + '</b><span>' + (num(p.lat) ? 'Location saved' : 'No location saved') + '</span></span><button class="chip" data-a="plcHere" data-v="' + esc(p.id) + '">' + (num(p.lat) ? 'Update' : 'I’m here now') + '</button><button class="chip" data-a="plcDel" data-v="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + '">✕</button></div>').join('')
-    + '<button class="row2" data-a="plcAdd" style="color:var(--teal);font-weight:800">+ Add a place</button>'
-    + '<button class="row2" data-a="plcAuto" role="switch" aria-checked="' + !!meta.placeAuto + '"><span class="t"><b>Match my location when I log</b><span>Only when you log a symptom, and only to compare with saved places. Nothing is uploaded.</span></span><span class="sw" aria-checked="' + !!meta.placeAuto + '" aria-hidden="true"></span></button></div>';
-  h += '<div class="lab" style="margin:8px 4px 0">My usual week</div>';
-  if (rtForm) h += rtFormHTML();
-  else {
-    h += R.length ? '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => a.start - b.start).map(b => '<div class="row2"><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + fmtTime(b.start) + ' – ' + fmtTime(b.end) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove">✕</button></div>').join('') + '</div>' : '<p class="msg">Nothing yet. Start with one of these, then adjust:</p>';
-    if (!R.length) h += '<div class="chips"><button class="chip" data-a="rfTpl" data-v="work">Work · Mon–Fri 8–5</button><button class="chip" data-a="rfTpl" data-v="sleep">Sleep · every night</button><button class="chip" data-a="rfTpl" data-v="drive">Commute</button></div>';
-    h += '<button class="btn ghost" data-a="rfNew">+ Add to my week</button>';
-  }
+function placesHTML() {
+  const P = store.places;
+  return '<p class="msg" style="color:var(--ink);font-size:16px">Places show up as buttons under “Where” when you log. Saving a location is optional: it lets the app fill in “Where” by itself.</p>'
+    + '<div class="card" style="overflow:hidden">' + P.map(p => '<div class="row2"><span class="cic" style="background:' + (num(p.lat) ? '#0F766E' : '#8A979F') + '">' + ico('pin') + '</span><span class="t"><b>' + esc(p.name) + '</b><span>' + (num(p.lat) ? 'Location saved' : 'No location saved') + '</span></span><button class="chip" data-a="plcHere" data-v="' + esc(p.id) + '">' + (num(p.lat) ? 'Update' : 'I’m here now') + '</button><button class="chip" data-a="plcDel" data-v="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + '">✕</button></div>').join('')
+    + '<button class="row2" data-a="plcAdd" style="color:var(--teal);font-weight:800">+ Add a place</button></div>'
+    + '<div class="card" style="overflow:hidden"><button class="row2" data-a="plcAuto" role="switch" aria-checked="' + !!meta.placeAuto + '"><span class="t"><b>Match my location when I log</b><span>Only when you log a symptom or pain, and only to compare with places saved here. Nothing is uploaded.</span></span><span class="sw" aria-checked="' + !!meta.placeAuto + '" aria-hidden="true"></span></button></div>'
+    + '<p class="msg">Tap “I’m here now” while you are at that place. A match counts within about 250 m (an eighth of a mile).</p>';
+}
+const RCOL = ['#B45309', '#4F46E5', '#0F766E', '#BE185D', '#0284C7', '#15803D', '#7C3AED', '#92400E'];
+// A Monday-to-Sunday chart of the routine: one 24-hour bar per day.
+function weekChart() {
+  const R = store.routine, col = b => RCOL[R.indexOf(b) % RCOL.length];
+  const seg = (b, a, z) => '<button data-a="rfEdit" data-v="' + esc(b.id) + '" aria-label="' + esc(b.name + ' ' + fmtTime(b.start) + ' to ' + fmtTime(b.end)) + '" style="position:absolute;top:0;bottom:0;left:' + (a / 14.4) + '%;width:' + Math.max(0.8, (z - a) / 14.4) + '%;background:' + col(b) + ';border-radius:3px;padding:0;min-height:0"></button>';
+  let h = '<div class="card box" style="display:flex;flex-direction:column;gap:6px" role="group" aria-label="Week chart">';
+  [1, 2, 3, 4, 5, 6, 0].forEach(wd => {
+    let bars = '';
+    R.forEach(b => { if (!num(b.start) || !num(b.end) || b.start === b.end) return;
+      if (b.start < b.end) { if (b.days.includes(wd)) bars += seg(b, b.start, b.end); }
+      else { if (b.days.includes(wd)) bars += seg(b, b.start, 1440); if (b.days.includes((wd + 6) % 7)) bars += seg(b, 0, b.end); } });
+    h += '<div style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center"><span style="font-size:13px;font-weight:700">' + DAY3[wd] + '</span><span style="position:relative;height:22px;border-radius:4px;background:var(--soft)">' + bars + '</span></div>';
+  });
+  h += '<div style="display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px"><span></span><span style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut)"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></span></div>';
+  return h + '<p class="msg" style="margin:0">Tap a bar to change it. Gray means “the rest of the time”.</p></div>';
+}
+function overlapsOf(b) { return store.routine.filter(o => o !== b && [0, 1, 2, 3, 4, 5, 6].some(wd => { for (let m = 0; m < 1440; m += 15) if (inBlock(b, wd, m) && inBlock(o, wd, m)) return true; return false; })); }
+function weekHTML() {
+  const R = store.routine, rest = store.routineRest || {};
+  let h = '<p class="msg" style="color:var(--ink);font-size:16px">Your regular times, like work and sleep. They pre-fill “The setting” when you log, and Insights uses them to know what’s normal for you.</p>';
+  if (rtForm) return h + rtFormHTML();
+  if (R.length) h += weekChart() + '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => a.start - b.start).map(b => { const ov = overlapsOf(b); return '<div class="row2"><span class="cic" style="background:' + RCOL[R.indexOf(b) % RCOL.length] + ';width:14px;height:14px;flex:none"></span><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + fmtTime(b.start) + ' – ' + fmtTime(b.end) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + (ov.length ? '<br>Overlaps ' + esc(ov.map(o => o.name).join(', ')) + ': the shorter one is used' : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove ' + esc(b.name) + '">✕</button></div>'; }).join('') + '</div>';
+  else h += '<p class="msg">Nothing yet. Start with one of these, then adjust:</p>';
+  const tpl = Object.entries(RT_TPL).filter(([, t]) => !R.some(b => b.name.toLowerCase() === t.name.toLowerCase()));
+  if (tpl.length) h += '<div class="chips">' + tpl.map(([k, t]) => '<button class="chip" data-a="rfTpl" data-v="' + k + '">+ ' + esc(t.name) + ' · ' + daysText(t.days) + ' ' + fmtTime(t.start).replace(':00', '') + '–' + fmtTime(t.end).replace(':00', '') + '</button>').join('') + '</div>';
+  h += '<button class="btn ghost" data-a="rfNew">+ Add to my week</button>';
   h += '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><b>The rest of the time I’m usually</b>' + CTXK.map(k => '<label class="fl" style="font-size:13px">' + CTXL[k] + '<select data-rest="' + k + '">' + opt(ctxOpts(k), rest[k] || '', 'Not set') + '</select></label>').join('') + '<p class="msg" style="margin:0">Leave these empty if it varies. Hours that aren’t covered are left out of “expected”.</p></div>';
   const nc = store.checks.length;
   h += '<div class="lab" style="margin:8px 4px 0">Quick check-ins</div><div class="card" style="overflow:hidden"><button class="row2" data-a="ciToggle" role="switch" aria-checked="' + !!meta.checkins + '"><span class="t"><b>Ask me on Today</b><span>Up to 3 times a day, 8 AM–9 PM, one tap to answer</span></span><span class="sw" aria-checked="' + !!meta.checkins + '" aria-hidden="true"></span></button>'
     + (nc ? '<div class="row2"><span class="t"><b>' + nc + ' check-in' + (nc > 1 ? 's' : '') + ' saved</b><span>Used for “expected” in Insights</span></span><button class="chip" data-a="ciClear">Clear</button></div>' : '') + '</div>'
-    + '<p class="msg">Logging the setting when you feel fine shows what a normal day looks like. With 15 or more check-ins, Insights uses them instead of the routine.</p>';
+    + '<p class="msg">Check-ins on good moments show what a normal day really looks like. With 15 or more, Insights uses them instead of this week plan.</p>';
   return h;
 }
 const RT_TPL = { work: { name: 'Work', days: [1, 2, 3, 4, 5], start: 480, end: 1020, ctx: { where: 'Work', pos: 'Sitting', doing: 'Computer' } }, sleep: { name: 'Sleep', days: [0, 1, 2, 3, 4, 5, 6], start: 1350, end: 390, ctx: { where: 'Home', pos: 'Lying down', doing: '' } }, drive: { name: 'Commute', days: [1, 2, 3, 4, 5], start: 450, end: 480, ctx: { where: 'Car', pos: 'Driving', doing: 'Driving' } } };
@@ -1388,7 +1410,7 @@ function syncWhen() {
   const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
   $('edSaveBig').textContent = 'Save entry · ' + fmtTime(draft.min);
   $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + $('edDateL').firstChild.textContent;
-  if (draft.ctx?.auto === 'routine' && !draft.id) { const r = routineCtx(draft.date, draft.min); if (r && r.name !== draft.ctx.why) { draft.ctx = { ...ctxCopy(r.ctx), auto: 'routine', why: r.name }; if (needsCtx()) renderSecs(); } }
+  if ((draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none') && !draft.id) { const r = routineCtx(draft.date, draft.min); if (r ? r.name !== draft.ctx.why : draft.ctx.auto === 'routine') { draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; if (needsCtx()) renderSecs(); } }
   const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = draft.min < 720 ? addDays(draft.date, -1) : draft.date; if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
 function openEditor(e, cat, fav) {
@@ -1637,7 +1659,7 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', ctx: 'My places & routine' };
+  const T = { meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -1658,7 +1680,8 @@ function renderSheet() {
   if (shMode === 'pat') h = patHTML();
   if (shMode === 'meds') h = medsHTML();
   if (shMode === 'health') h = healthHTML();
-  if (shMode === 'ctx') h = ctxSheetHTML();
+  if (shMode === 'places') h = placesHTML();
+  if (shMode === 'week') h = weekHTML();
   $('lsBody').innerHTML = h;
 }
 $('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
@@ -1792,7 +1815,7 @@ document.addEventListener('click', async ev => {
     case 'pinOff': { const c = await askText('Enter your current PIN to turn the lock off.', 'Current PIN', { pin: true, yes: 'Turn off' }); if (c === null) break; if (await checkPin(c)) { delete meta.pin; saveMeta(); toast('PIN lock is off'); render(); } else toast('Wrong PIN'); break; }
     case 'unlock': unlock(); break;
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
-    case 'lsClose': $('ls').hidden = true; render(); break;
+    case 'lsClose': $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
     case 'listDel': { const k = b.dataset.c, L = store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c], f = LK[c][1], L = d.items;
       let i = Math.max(0, Math.min(svIdx[c] ?? L.length - 1, L.length - 1)); if ((L[i]?.[f] || '').trim() && L[i][f].trim().toLowerCase() !== x[f].toLowerCase()) { i = L.findIndex(y => !(y[f] || '').trim()); if (i < 0) { L.push(BLANK[c]()); i = L.length - 1; } }
@@ -1813,7 +1836,7 @@ document.addEventListener('click', async ev => {
     case 'ctxRoutine': { const r = routineCtx(draft.date, draft.min); if (r) { draft.ctx = { ...ctxCopy(r.ctx), auto: 'routine', why: r.name }; dirty = true; renderSecs(); } break; }
     case 'ctxSym': ctxSym = v; renderIns(); break;
     case 'rpCtx': meta.rpCtx = meta.rpCtx === false; saveMeta(); renderIns(); break;
-    case 'plcHere': { const p = store.places.find(x => x.id === v); if (!p) break; toast('Finding your location…'); try { const pos = await getPrecise(); p.lat = +pos.lat.toFixed(5); p.lon = +pos.lon.toFixed(5); persist(); toast(p.name + ' saved' + (meta.placeAuto ? '' : '. Turn on “Match my location” to use it.')); } catch (e) { toast('Location permission was not given'); } if (shMode === 'ctx' && !$('ls').hidden) renderSheet(); break; }
+    case 'plcHere': { const p = store.places.find(x => x.id === v); if (!p) break; toast('Finding your location…'); try { const pos = await getPrecise(); p.lat = +pos.lat.toFixed(5); p.lon = +pos.lon.toFixed(5); persist(); toast(p.name + ' saved' + (meta.placeAuto ? '' : '. Turn on “Match my location” to use it.')); } catch (e) { toast('Location permission was not given'); } if (shMode === 'places' && !$('ls').hidden) renderSheet(); break; }
     case 'plcDel': { const i = store.places.findIndex(x => x.id === v); if (i < 0) break; const [x] = store.places.splice(i, 1); persist(); renderSheet(); toast(x.name + ' removed', () => { store.places.splice(i, 0, x); persist(); renderSheet(); }); break; }
     case 'plcAdd': { const n = ((await askText('Name this place.', 'e.g. Mom’s house', { yes: 'Add' })) || '').slice(0, 30); if (!n) break; if (store.places.some(x => x.name.toLowerCase() === n.toLowerCase())) { toast('That place is already saved'); break; } store.places.push({ id: uid(), name: n }); persist(); renderSheet(); break; }
     case 'plcAuto': meta.placeAuto = !meta.placeAuto; saveMeta(); if (meta.placeAuto && !store.places.some(p => num(p.lat))) toast('Now tap “I’m here now” next to a place while you are there'); renderSheet(); break;
@@ -1839,7 +1862,7 @@ document.addEventListener('click', async ev => {
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
 $('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
 $('tToday').addEventListener('click', () => { cur = todayId(); render(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) { $('ls').hidden = true; render(); } else if (!$('ed').hidden) closeEditor(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (meta.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow(); if ($('ed').hidden) render(); });
 

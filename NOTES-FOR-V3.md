@@ -65,3 +65,7 @@
 - Insights "Where it happens" compares against check-ins (15+) or the routine's waking hours; report section and CSV rows. Search filters by setting.
 - Backup version 5 adds places, routine, routineRest, checks, ctxOpts.
 - Fixes: restoring an older safety copy or erasing after a forgotten PIN could leave lists missing and break the editor; "Categories to show" said 12 instead of 13; removed dead code.
+
+## v10
+- My data now has two separate rows: "My usual week" (week chart, regular times, the rest of the time, check-ins) and "My places".
+- Fixes: changing an entry's time now re-checks the routine even when nothing matched at first; closing the week or places screen from inside an entry refreshes its setting; "expected" is hidden when the routine covers too little time; Escape closes sheets the same way as Done.
