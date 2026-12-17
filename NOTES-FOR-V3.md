@@ -56,3 +56,12 @@
 
 - Never change how existing entries are stored without converting them, so updates do not erase the log.
 - Ask the user to back up before a big update.
+
+## v9 — where it happens
+- "The setting" on symptom and pain entries: Where, Position, Doing, Surroundings. Pre-filled from My places & routine, or by matching saved places when location matching is on. "Same as last time" copies the last one. Saved in `entry.ctx` with `src` (you, routine, place, last, check).
+- Visual migraine details inside a symptom (`aura`: looks, side, len, head, after) for names with aura/visual/vision. "What helped" (`helped`) on every symptom. "When did it ease" reuses `end`.
+- To-do asks "Did the … ease?" 2–24 h after an aura symptom or one rated 6+.
+- My places & routine: places (Home/Work, optional saved location), usual week blocks, "rest of the time", quick check-ins on Today (store.checks).
+- Insights "Where it happens" compares against check-ins (15+) or the routine's waking hours; report section and CSV rows. Search filters by setting.
+- Backup version 5 adds places, routine, routineRest, checks, ctxOpts.
+- Fixes: restoring an older safety copy or erasing after a forgotten PIN could leave lists missing and break the editor; "Categories to show" said 12 instead of 13; removed dead code.

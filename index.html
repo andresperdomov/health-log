@@ -127,6 +127,11 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .ent .k{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
 .ent .tx{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .ent .wx{font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+.ent .cx{font-size:12px;color:var(--teal);font-weight:700;margin-top:2px}
+.ci{background:#1F2A37;color:#fff;border:0;margin-bottom:12px}
+.ci .chip:not([aria-pressed=true]){background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.qf{display:flex;gap:6px;margin:-4px 0 10px}
+.qf select{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:0 6px}
 .qrow{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 12px;min-height:56px}
 .qrow:first-child{border-top:0}
 .qrow input[type=checkbox]{width:24px;height:24px;accent-color:#0F766E;flex:none}
@@ -149,6 +154,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
 <div id="tTodo"></div>
+<div id="tCheck"></div>
 <div id="tMeds"></div>
 <div class="stats" id="tStats"></div>
 <p class="msg" id="tLast" style="margin:10px 4px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"></p>
@@ -176,6 +182,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 </style>
 <main class="wrap" id="vCal" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
 <label class="srch" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search all entries, e.g. ibuprofen" autocomplete="off" aria-label="Search all entries"></label>
+<div id="qF" class="qf"></div>
 <div id="qRes" class="tl" style="margin-top:0"></div>
 <div id="calBody">
 <div class="mnav"><button data-a="mon" data-v="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cMon"></b><button data-a="mon" data-v="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -244,6 +251,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <div class="lab" style="margin:4px 4px 6px">Settings</div>
 <div class="card" style="overflow:hidden;margin-bottom:14px">
 <button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
+<button class="row2" data-a="sheet" data-v="ctx"><span class="t"><b>My places &amp; routine</b><span id="ctxSub">Fills in where you were, and powers “Where it happens”</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="look"><span class="t"><b>Look &amp; feel</b><span>Text size, bolder text, categories to show</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="health"><span class="t"><b>Apple Health &amp; Apple Watch</b><span>Bring in heart rate, blood oxygen and more</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="rem"><span class="t"><b>Set up reminders</b><span>Get a nudge at set times each day</span></span><span aria-hidden="true">›</span></button>
@@ -380,7 +388,7 @@ const CATS = [['sym','Symptoms'],['pain','Pain'],['vit','Vitals'],['food','Food 
 const CNAME = Object.fromEntries(CATS);
 const CCOL = { sym:'#C2410C', pain:'#DC2626', vit:'#E11D48', food:'#0F766E', supp:'#0D9488', med:'#7C3AED', sleep:'#4F46E5', wake:'#A16207', mood:'#475569', water:'#0284C7', bath:'#92400E', act:'#15803D', cycle:'#BE185D', note:'#64748B' };
 const GROUPS = [
-  ['Head & nerves', ['Headache','Migraine','Dizziness','Brain fog','Tingling','Numbness','Blurred vision']],
+  ['Head & nerves', ['Headache','Migraine','Visual migraine','Dizziness','Brain fog','Tingling','Numbness','Blurred vision']],
   ['Stomach & digestion', ['Nausea','Vomiting','Cramps','Bloating','Heartburn','Diarrhea','Constipation','Loss of appetite']],
   ['Body & muscles', ['Back pain','Neck pain','Joint pain','Muscle ache','Stiffness','Swelling','Weakness','Fatigue']],
   ['Heart, breath & temperature', ['Palpitations','Short of breath','Chest tightness','Cough','Fever','Chills','Sweating']],
@@ -414,7 +422,7 @@ function vitTable(V) {
 }
 const vitText = v => [num(v.sys) || num(v.dia) ? 'BP ' + (num(v.sys) ? v.sys : '–') + '/' + (num(v.dia) ? v.dia : '–') : '', num(v.hr) ? 'HR ' + v.hr : '', num(v.spo2) ? 'O₂ ' + v.spo2 + '%' : '', num(v.temp) ? v.temp + '°F' : '', num(v.resp) ? 'Breathing ' + v.resp + '/min' : '', num(v.weight) ? v.weight + ' lb' : '', num(v.glu) ? 'Sugar ' + v.glu : ''].filter(Boolean).join(' · ') + (v.src ? ' · from ' + v.src : '');
 const REST = ['Exhausted', 'Tired', 'Okay', 'Rested', 'Full of energy'];
-const ICO = { vit: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z', sym: 'M3 12h4l3-8 4 16 3-8h4', pain: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z', food: 'M7 2v9a3 3 0 0 0 3 3v8M4 2v6a3 3 0 0 0 3 3M10 2v6M17 2c-2 1-3 4-3 7h3v13', supp: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.4 5.1-6', med: 'M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7', sleep: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', wake: 'M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', mood: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', water: 'M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z', bath: 'M5 11h14a7 7 0 0 1-14 0zM8 11V4h4v7M9 21h6', act: 'M4 16l4-4 3 3 6-7 3 3', cycle: 'M12 21a7 7 0 0 0 7-7c0-4-7-11-7-11S5 10 5 14a7 7 0 0 0 7 7z', note: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', backup: 'M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' };
+const ICO = { vit: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z', sym: 'M3 12h4l3-8 4 16 3-8h4', pain: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z', food: 'M7 2v9a3 3 0 0 0 3 3v8M4 2v6a3 3 0 0 0 3 3M10 2v6M17 2c-2 1-3 4-3 7h3v13', supp: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.4 5.1-6', med: 'M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7', sleep: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', wake: 'M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', mood: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', water: 'M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z', bath: 'M5 11h14a7 7 0 0 1-14 0zM8 11V4h4v7M9 21h6', act: 'M4 16l4-4 3 3 6-7 3 3', cycle: 'M12 21a7 7 0 0 0 7-7c0-4-7-11-7-11S5 10 5 14a7 7 0 0 0 7 7z', note: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', backup: 'M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' };
 const ico = c => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICO[c] || ICO.note) + '"/></svg>';
 const cic = (c, sz) => '<span class="cic" style="background:' + (CCOL[c] || '#64748B') + (sz ? ';width:' + sz + 'px;height:' + sz + 'px' : '') + '">' + ico(c) + '</span>';
 const shownCats = () => { const all = CATS.map(c => c[0]).filter(c => c !== 'cycle'); return Array.isArray(meta.shown) && meta.shown.length ? all.filter(c => meta.shown.includes(c)) : all; };
@@ -475,7 +483,7 @@ function clean(entries) {
   for (const e of Object.values(entries || {})) {
     if (!e || typeof e !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(e.date) || !num(+e.min)) continue;
     const id = String(e.id || uid());
-    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, wx: (e.wx && typeof e.wx === 'object') ? e.wx : undefined, created: e.created, updated: e.updated };
+    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, wx: (e.wx && typeof e.wx === 'object') ? e.wx : undefined, ctx: (e.ctx && typeof e.ctx === 'object') ? e.ctx : undefined, created: e.created, updated: e.updated };
   }
   return out;
 }
@@ -486,7 +494,17 @@ function load() {
     else { const o = localStorage.getItem(K1); if (o) { store.entries = migrateV1(JSON.parse(o)); persist(); } }
     meta = Object.assign({ remind: true }, JSON.parse(localStorage.getItem(KM) || '{}'));
   } catch (e) { canStore = false; }
+  normStore();
+}
+function normStore() {
+  if (!store || typeof store !== 'object') store = { version: 2 };
   store.entries = store.entries || {}; store.favs = Array.isArray(store.favs) ? store.favs : []; store.questions = Array.isArray(store.questions) ? store.questions : []; store.meds = Array.isArray(store.meds) ? store.meds : []; store.doses = (store.doses && typeof store.doses === 'object') ? store.doses : {}; store.lists = store.lists || {}; store.lists.symptoms = store.lists.symptoms || []; ['foods', 'supps', 'meds'].forEach(k => { if (!Array.isArray(store.lists[k])) store.lists[k] = []; });
+  if (!Array.isArray(store.places)) store.places = [{ id: 'home', name: 'Home' }, { id: 'work', name: 'Work' }];
+  store.routine = Array.isArray(store.routine) ? store.routine.filter(b => b && Array.isArray(b.days)).map(b => ({ ...b, ctx: b.ctx || {} })) : [];
+  store.routineRest = (store.routineRest && typeof store.routineRest === 'object') ? store.routineRest : {};
+  store.checks = Array.isArray(store.checks) ? store.checks.filter(c => c && c.date && c.ctx) : [];
+  store.ctxOpts = (store.ctxOpts && typeof store.ctxOpts === 'object') ? store.ctxOpts : {};
+  ['where', 'pos', 'doing', 'around', 'helped', 'looks'].forEach(k => { if (!Array.isArray(store.ctxOpts[k])) store.ctxOpts[k] = []; });
 }
 let dataVer = 0;
 function persist() {
@@ -623,7 +641,7 @@ function summary(e) {
   const d = e.d || {}, parts = [];
   for (const [c] of CATS) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
-    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (num(s.end) ? ', lasted ' + fmtDur(span(e.min, s.end)) : '')).join(' · ');
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (num(s.end) ? ', eased after ' + fmtDur(span(e.min, s.end)) : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
     if (c === 'food') t = [foodItems(v).map(x => x.text.trim()).join(', '), (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = suppItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', ');
@@ -656,7 +674,7 @@ function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1
 function entCard(e, showDate) {
   const p = summary(e), b = badge(e);
   const kind = p.map(x => x.c === 'sym' && (e.d.sym || []).length > 1 ? (e.d.sym.length + ' symptoms') : CNAME[x.c]).join(' · ').toUpperCase();
-  return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="bd" style="display:flex;flex-direction:column;gap:2px"><span class="k">' + (showDate ? parse(e.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' : '') + fmtTime(e.min) + ' · ' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span>' + (e.wx ? '<span class="wx">' + esc(wxLine(e.wx)) + '</span>' : '') + '</span>' + (b === null ? '' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
+  return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="bd" style="display:flex;flex-direction:column;gap:2px"><span class="k">' + (showDate ? parse(e.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' : '') + fmtTime(e.min) + ' · ' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span>' + (ctxHas(e.ctx) ? '<span class="cx">' + esc(ctxText(e.ctx)) + '</span>' : '') + (e.wx ? '<span class="wx">' + esc(wxLine(e.wx)) + '</span>' : '') + '</span>' + (b === null ? '' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
 }
 function entRow(e, showDate, swipe) {
   const c = e.cats[0] || 'note';
@@ -731,6 +749,7 @@ function renderToday() {
   renderQuick();
   renderMedsToday();
   renderTodo();
+  renderCheckin();
   banners();
 }
 
@@ -819,11 +838,11 @@ function backupReason() {
   return null;
 }
 function renderTodo() {
-  const t = todayId(), e = cur === t ? pendingFollow() : null;
+  const t = todayId(), e = cur === t ? pendingFollow() : null, se = cur === t ? pendingSymFollow() : null;
   if (e) { if (followId !== e.id) { followId = e.id; fPain = null; followOpen = false; } } else followId = null;
   const last = meta.lastBackup || 0, now = Date.now();
   const why = backupReason(), due = !!why;
-  const n = (e ? 1 : 0) + (due ? 1 : 0);
+  const n = (e ? 1 : 0) + (se ? 1 : 0) + (due ? 1 : 0);
   if (!n || todoHide) { $('tTodo').innerHTML = ''; return; }
   let h = '<div class="card todo"><div class="todoh"><span>' + n + ' THING' + (n > 1 ? 'S' : '') + ' TO DO</span><button data-a="todoHide">Hide</button></div>';
   if (e) {
@@ -831,6 +850,7 @@ function renderTodo() {
     h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(medNames(m)) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
     if (followOpen) h += '<div style="padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px"><p class="msg">How is the pain now? (optional)</p><div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div><div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div><button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Don’t ask about this one</button></div>';
   }
+  if (se) { const ss = se.d.sym.filter(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !(s.helped || []).length && !s.noFollow); h += '<div class="trow2"><span class="cic" style="background:#C2410C">' + ico('sym') + '</span><button class="t" data-a="edit" data-v="' + esc(se.id) + '" style="text-align:left"><b>Did the ' + esc(ss.map(s => s.name.toLowerCase()).join(' and ')) + ' ease?</b><span>Logged at ' + fmtTime(se.min) + (se.date !== t ? ' yesterday' : '') + ' · tap to add when it eased and what helped</span></button><button class="chip" data-a="symNoFollow" data-v="' + esc(se.id) + '">Don’t ask</button></div>'; }
   if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + esc(why) + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
   $('tTodo').innerHTML = h + '</div>';
 }
@@ -838,13 +858,26 @@ function renderTodo() {
 /* ================= calendar ================= */
 let stC = {}, stVer = -1;
 function renderSearch() {
-  const q = $('q').value.trim().toLowerCase();
-  $('calBody').hidden = !!q;
-  if (!q) { $('qRes').innerHTML = ''; return; }
+  const q = $('q').value.trim().toLowerCase(), F = qFilt, fOn = CTXK.some(k => F[k]);
+  renderQF();
+  $('calBody').hidden = !!q || fOn;
+  if (!q && !fOn) { $('qRes').innerHTML = ''; return; }
   if (stVer !== dataVer) { stC = {}; stVer = dataVer; }
-  const hits = all().filter(e => (stC[e.id] || (stC[e.id] = (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase())).includes(q)).sort((a, b) => tsOf(b) - tsOf(a));
-  $('qRes').innerHTML = '<p class="msg" style="margin:0 4px 4px">' + (hits.length ? hits.length + ' entr' + (hits.length === 1 ? 'y' : 'ies') + ' found' + (hits.length > 150 ? ', showing the newest 150' : '') : 'Nothing found') + '</p>' + hits.slice(0, 150).map(e => entRow(e, true, false)).join('');
+  const base = all().filter(e => !q || (stC[e.id] || (stC[e.id] = (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + ctxText(e.ctx) + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase())).includes(q));
+  const hits = base.filter(e => CTXK.every(k => !F[k] || e.ctx?.[k] === F[k])).sort((a, b) => tsOf(b) - tsOf(a));
+  const fTxt = CTXK.filter(k => F[k]).map(k => ctxPhrase(k, F[k])).join(', ');
+  const head = q && fOn ? hits.length + ' of ' + base.length + ' entries matching “' + esc($('q').value.trim()) + '” were ' + esc(fTxt) : (hits.length ? hits.length + ' entr' + (hits.length === 1 ? 'y' : 'ies') + ' found' + (fOn ? ' ' + esc(fTxt) : '') : 'Nothing found');
+  $('qRes').innerHTML = '<p class="msg" style="margin:0 4px 4px;' + (q && fOn ? 'background:var(--tealbg);color:var(--teal);font-weight:700;padding:8px 10px;border-radius:10px' : '') + '">' + head + (hits.length > 150 ? ', showing the newest 150' : '') + '</p>' + hits.slice(0, 150).map(e => entRow(e, true, false)).join('');
 }
+let qFilt = {};
+function renderQF() {
+  const vals = { where: new Set(), pos: new Set(), doing: new Set() };
+  all().forEach(e => { if (e.ctx) CTXK.forEach(k => e.ctx[k] && vals[k].add(e.ctx[k])); });
+  if (!CTXK.some(k => vals[k].size || qFilt[k])) { $('qF').innerHTML = ''; $('qF').hidden = true; return; }
+  $('qF').hidden = false;
+  $('qF').innerHTML = CTXK.map(k => { const L = [...vals[k]].sort(); if (qFilt[k] && !L.includes(qFilt[k])) L.push(qFilt[k]); return '<select data-qf="' + k + '" aria-label="Filter by ' + CTXL[k].toLowerCase() + '">' + '<option value="">' + CTXL[k] + '</option>' + L.map(v => '<option' + (qFilt[k] === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>').join('') + '</select>'; }).join('');
+}
+$('qF').addEventListener('change', e => { const k = e.target.dataset.qf; if (!k) return; qFilt[k] = e.target.value; renderSearch(); });
 let qT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(renderSearch, 150); });
 function renderCal() {
   renderSearch();
@@ -946,6 +979,8 @@ function renderIns() {
     }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div>';
     h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table></div>';
   }
+  h += ctxCardHTML(A);
+  { const S = auraStats(A); if (S.n || S.help.length) h += '<div class="card box"><h3>' + (S.n ? 'Visual migraines' : 'What helped') + '</h3>' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
   if (A.adh.length) h += '<div class="card box"><h3>Medicines on schedule</h3>' + adhTable(A.adh) + '</div>';
   if (vitTable(A.vit)) h += '<div class="card box"><h3>Vitals</h3>' + vitTable(A.vit) + '</div>';
   const ef = Object.entries(A.eff).sort((a, b) => b[1].n - a[1].n);
@@ -968,6 +1003,7 @@ async function renderData() {
   $('swWx').setAttribute('aria-checked', !!meta.weather); $('swWxVis').setAttribute('aria-checked', !!meta.weather);
   $('pinT').textContent = meta.pin ? 'Change PIN' : 'Lock with a PIN'; $('pinSub').textContent = meta.pin ? 'PIN lock is on' : 'Ask for a PIN when the app opens'; $('pinOffRow').hidden = !meta.pin;
   const oq = store.questions.filter(x => !x.done).length; $('qSub').textContent = oq ? oq + ' open question' + (oq > 1 ? 's' : '') + ' · printed in the doctor report' : 'Printed in the doctor report';
+  $('ctxSub').textContent = store.routine.length || store.places.some(p => num(p.lat)) || meta.checkins ? [store.places.filter(p => num(p.lat)).length + ' place' + (store.places.filter(p => num(p.lat)).length === 1 ? '' : 's') + ' saved', store.routine.length + ' in my week', meta.checkins ? 'check-ins on' : ''].filter(Boolean).join(' · ') : 'Fills in where you were, and powers “Where it happens”';
   $('favSub').textContent = store.favs.length ? store.favs.length + ' saved' : 'Saved entries you log often';
   const nl = store.lists.symptoms.length + store.lists.foods.length + store.lists.supps.length + store.lists.meds.length; $('dListsSub').textContent = nl ? nl + ' saved · symptoms, foods, supplements, medicines' : 'Symptoms, foods, supplements, medicines';
   try {
@@ -985,7 +1021,7 @@ async function sendFile(name, text, type) {
   try { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return 'ok'; } catch (e) { return 'fail'; }
 }
 async function backup() {
-  const body = JSON.stringify({ app: 'daily-health-log', version: 4, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses });
+  const body = JSON.stringify({ app: 'daily-health-log', version: 5, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses, places: store.places, routine: store.routine, routineRest: store.routineRest, checks: store.checks, ctxOpts: store.ctxOpts });
   const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
   if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); toast('Backup made'); }
   else toast(r === 'cancel' ? 'Backup cancelled' : 'Backup could not be made');
@@ -993,8 +1029,8 @@ async function backup() {
 }
 function readBackup(j) {
   if (!j || j.app !== 'daily-health-log') throw 0;
-  if (j.version === 1 || j.days) return { entries: migrateV1(j.days), lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} };
-  return { entries: clean(j.entries), lists: { symptoms: Array.isArray(j.lists?.symptoms) ? j.lists.symptoms.filter(s => typeof s === 'string') : [], foods: Array.isArray(j.lists?.foods) ? j.lists.foods.filter(x => x && typeof x.text === 'string') : [], supps: Array.isArray(j.lists?.supps) ? j.lists.supps.filter(x => x && typeof x.name === 'string') : [], meds: Array.isArray(j.lists?.meds) ? j.lists.meds.filter(x => x && typeof x.name === 'string') : [] }, favs: Array.isArray(j.favs) ? j.favs.filter(f => f && f.id && f.name && Array.isArray(f.cats)) : [], questions: Array.isArray(j.questions) ? j.questions.filter(q => q && q.id && typeof q.text === 'string') : [], meds: Array.isArray(j.meds) ? j.meds.filter(m => m && m.id && m.name && Array.isArray(m.times)) : [], doses: (j.doses && typeof j.doses === 'object') ? j.doses : {} };
+  if (j.version === 1 || j.days) return { entries: migrateV1(j.days), lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {}, places: null, routine: [], routineRest: {}, checks: [], ctxOpts: {} };
+  return { entries: clean(j.entries), lists: { symptoms: Array.isArray(j.lists?.symptoms) ? j.lists.symptoms.filter(s => typeof s === 'string') : [], foods: Array.isArray(j.lists?.foods) ? j.lists.foods.filter(x => x && typeof x.text === 'string') : [], supps: Array.isArray(j.lists?.supps) ? j.lists.supps.filter(x => x && typeof x.name === 'string') : [], meds: Array.isArray(j.lists?.meds) ? j.lists.meds.filter(x => x && typeof x.name === 'string') : [] }, favs: Array.isArray(j.favs) ? j.favs.filter(f => f && f.id && f.name && Array.isArray(f.cats)) : [], questions: Array.isArray(j.questions) ? j.questions.filter(q => q && q.id && typeof q.text === 'string') : [], meds: Array.isArray(j.meds) ? j.meds.filter(m => m && m.id && m.name && Array.isArray(m.times)) : [], doses: (j.doses && typeof j.doses === 'object') ? j.doses : {}, places: Array.isArray(j.places) ? j.places.filter(x => x && x.id && typeof x.name === 'string') : null, routine: Array.isArray(j.routine) ? j.routine.filter(b => b && b.id && Array.isArray(b.days)) : [], routineRest: (j.routineRest && typeof j.routineRest === 'object') ? j.routineRest : {}, checks: Array.isArray(j.checks) ? j.checks.filter(c => c && c.id && c.date && c.ctx) : [], ctxOpts: (j.ctxOpts && typeof j.ctxOpts === 'object') ? j.ctxOpts : {} };
 }
 async function fileJSON(input) { const f = input.files[0]; input.value = ''; if (!f) return null; try { return JSON.parse(await f.text()); } catch (e) { toast('That file could not be read'); return null; } }
 $('fRestore').addEventListener('change', async e => {
@@ -1002,7 +1038,7 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; persist(); markBig('You restored a backup'); toast('Log restored'); render();
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
@@ -1014,6 +1050,12 @@ $('fImport').addEventListener('change', async e => {
   b.questions.forEach(q => { if (!store.questions.some(x => x.id === q.id)) store.questions.push(q); });
   b.meds.forEach(m => { if (!store.meds.some(x => x.id === m.id)) store.meds.push(m); });
   Object.entries(b.doses).forEach(([k, v]) => { if (!(k in store.doses)) store.doses[k] = v; });
+  (b.places || []).forEach(x => { const m = store.places.find(y => y.name.toLowerCase() === x.name.toLowerCase()); if (!m) store.places.push(x); else if (!num(m.lat) && num(x.lat)) Object.assign(m, { lat: x.lat, lon: x.lon }); });
+  b.routine.forEach(x => { if (!store.routine.some(y => y.id === x.id)) store.routine.push(x); });
+  if (!ctxHas(store.routineRest) && ctxHas(b.routineRest)) store.routineRest = b.routineRest;
+  b.checks.forEach(x => { if (!store.checks.some(y => y.id === x.id)) store.checks.push(x); });
+  Object.entries(b.ctxOpts).forEach(([k, L]) => Array.isArray(L) && L.forEach(v => { if (typeof v === 'string' && store.ctxOpts[k] && !store.ctxOpts[k].includes(v)) store.ctxOpts[k].push(v); }));
+  normStore();
   persist(); if (added) markBig(added + ' entries imported'); toast(added + ' entries added'); render();
 });
 function csv() {
@@ -1035,13 +1077,16 @@ function csv() {
     if (has(e, 'act')) P('Activity', d.act?.text, d.act?.minutes, [d.act?.intensity, d.act?.after].filter(Boolean).join('; '));
     if (has(e, 'cycle')) P('Cycle', 'Flow', d.cycle?.flow, d.cycle?.note);
     if (has(e, 'note')) P('Note', '', '', d.note?.text);
+    if (has(e, 'sym')) (d.sym || []).forEach(s => { const a = s.aura || {}; if ((a.looks || []).length) P('Aura', s.name + ': looked like', '', a.looks.join('; ')); if (a.side) P('Aura', s.name + ': side', a.side, ''); if (num(a.len) && a.len) P('Aura', s.name + ': aura length (min)', a.len, ''); if (a.head) P('Aura', s.name + ': headache after', a.head, num(a.after) ? 'started ' + a.after + ' min after' : ''); if ((s.helped || []).length) P('What helped', s.name, '', s.helped.join('; ')); });
+    if (ctxHas(e.ctx)) { [['where', 'Where'], ['pos', 'Position'], ['doing', 'Doing']].forEach(([k, l]) => e.ctx[k] && P('Setting', l, e.ctx[k], e.ctx.src && e.ctx.src !== 'you' ? 'pre-filled (' + e.ctx.src + ')' : '')); if ((e.ctx.around || []).length) P('Setting', 'Surroundings', '', e.ctx.around.join('; ')); }
     if (e.wx && num(e.wx.p)) { P('Weather', 'Temperature (F)', r1(e.wx.t), ''); P('Weather', 'Air pressure (hPa)', r1(e.wx.p), 'sea level'); P('Weather', 'Humidity (%)', e.wx.h, ''); P('Weather', 'Conditions', WXC(e.wx.code), ''); }
   });
+  store.checks.slice().sort((a, b) => (a.date + pad(a.min)).localeCompare(b.date + pad(b.min))).forEach(c => rows.push([c.date, fmtTime(c.min), 'Check-in', 'Feeling fine', '', ctxText(c.ctx), c.id]));
   return '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n') + '\n';
 }
 function analysisJSON() {
-  const events = all().sort((a, b) => tsOf(a) - tsOf(b)).map(e => ({ id: e.id, date: e.date, time: pad(Math.floor(e.min / 60)) + ':' + pad(e.min % 60), timestamp: new Date(tsOf(e)).toISOString(), sleepNight: has(e, 'sleep') ? nightOf(e) : null, categories: e.cats, data: e.d, weather: e.wx || null }));
-  return JSON.stringify({ app: 'daily-health-log', format: 'analysis', version: 3, exportedAt: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), events }, null, 1);
+  const events = all().sort((a, b) => tsOf(a) - tsOf(b)).map(e => ({ id: e.id, date: e.date, time: pad(Math.floor(e.min / 60)) + ':' + pad(e.min % 60), timestamp: new Date(tsOf(e)).toISOString(), sleepNight: has(e, 'sleep') ? nightOf(e) : null, categories: e.cats, data: e.d, setting: e.ctx || null, weather: e.wx || null }));
+  return JSON.stringify({ app: 'daily-health-log', format: 'analysis', version: 3, exportedAt: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), events, checkIns: store.checks, routine: store.routine, routineRest: store.routineRest }, null, 1);
 }
 
 /* ================= report ================= */
@@ -1081,6 +1126,15 @@ function renderReport() {
   const oq = store.questions.filter(x => !x.done);
   if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
   h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  if (meta.rpCtx !== false) {
+    const syms = ctxSyms(A).slice(0, 4);
+    if (syms.length) {
+      h += '<h2>Where symptoms happen</h2><table class="tbl"><thead><tr><th>Symptom</th><th>Where</th><th>Position</th><th>Doing</th></tr></thead><tbody>' + syms.map(([sy]) => { const R = ctxAnalysis(A, sy); return '<tr><td>' + esc(symLabel(sy)) + ' (' + R.n + ')</td>' + CTXK.map(k => '<td>' + esc(R.dims[k].rows.slice(0, 2).map(r => r.v + ' ' + r.n).join(', ') || '–') + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>';
+      const fl = syms.flatMap(([sy]) => { const R = ctxAnalysis(A, sy); return R.flags.slice(0, 2).map(f => flagText(f, sy) + ' (' + f.n + ' of ' + f.n0 + ', compared with ' + R.src + ')'); });
+      if (fl.length) h += '<ul style="margin:8px 0 0;padding-left:18px">' + fl.map(x => '<li style="margin-bottom:6px">' + esc(x) + '</li>').join('') + '</ul>';
+    }
+  }
+  { const S = auraStats(A); if (S.n) h += '<h2>Visual migraines</h2>' + auraHTMLs(S, '<h3 style="margin:12px 0 4px">What helped</h3>'); else if (S.help.length) h += '<h2>What helped</h2>' + auraHTMLs(S, ''); }
   const md = Object.entries(A.meds).sort((a, b) => b[1] - a[1]);
   h += '<h2>Medicines and supplements</h2>' + (md.length ? '<table class="tbl"><thead><tr><th>Name</th><th class="n">Times taken</th></tr></thead><tbody>' + md.map(([n, c]) => '<tr><td>' + esc(n) + '</td><td class="n">' + c + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
   if (A.adh.length) h += '<h2>Medicine schedule</h2>' + adhTable(A.adh);
@@ -1094,6 +1148,217 @@ function renderReport() {
   }).join('') + '</tbody></table>';
   $('rpBody').innerHTML = h;
 }
+
+/* ================= setting: where, position, doing ================= */
+const CTX = { where: ['Home', 'Work', 'Car', 'Outside', 'Store', 'Gym'], pos: ['Sitting', 'Standing', 'Lying down', 'Walking', 'Driving'], doing: ['Computer', 'Phone', 'Reading', 'Meeting', 'Driving', 'Eating', 'TV', 'Exercise', 'Chores'], around: ['Fluorescent light', 'Sun glare', 'Screen 2+ hours', 'Loud', 'Hot', 'Cold', 'Strong smell', 'Stressful'], helped: ['Dark room', 'Rest my eyes', 'Water', 'Sleep', 'Cold pack', 'Fresh air', 'Caffeine', 'Medicine', 'Nothing helped'], looks: ['Zigzag lines', 'Blind spot', 'Flashing lights', 'Shimmer', 'Blurry', 'Tunnel vision'] };
+const CTXL = { where: 'Where', pos: 'Position', doing: 'Doing', around: 'Surroundings · optional' };
+const CTXK = ['where', 'pos', 'doing'];
+const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const isAura = n => /aura|visual|vision|zigzag|ocular/i.test(n || '');
+const ctxOpts = k => { const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
+const ctxHas = c => !!(c && (c.where || c.pos || c.doing || (c.around || []).length));
+const ctxText = c => ctxHas(c) ? [c.where && 'At ' + c.where, c.pos, c.doing, ...(c.around || [])].filter(Boolean).join(' · ') : '';
+const ctxCopy = c => ({ where: c?.where || '', pos: c?.pos || '', doing: c?.doing || '', around: [...(c?.around || [])] });
+const DOINGP = { Computer: 'at the computer', Phone: 'on the phone', Reading: 'reading', Meeting: 'in meetings', Driving: 'driving', Eating: 'eating', TV: 'watching TV', Exercise: 'exercising', Chores: 'doing chores' };
+const ctxPhrase = (k, v) => k === 'where' ? 'at ' + v : k === 'pos' ? 'while ' + v.toLowerCase() : 'while ' + (DOINGP[v] || 'doing “' + v + '”');
+const isSleepBlock = b => /sleep|bed|nap/i.test(b.name || '');
+const daysText = d => { const s = [...d].sort().join(''); return s === '0123456' ? 'Every day' : s === '12345' ? 'Mon–Fri' : s === '06' ? 'Sat & Sun' : [1, 2, 3, 4, 5, 6, 0].filter(i => d.includes(i)).map(i => DAY3[i]).join(', ') || 'No days'; };
+function inBlock(b, wd, m) {
+  if (!num(b.start) || !num(b.end) || b.start === b.end) return false;
+  if (b.start < b.end) return b.days.includes(wd) && m >= b.start && m < b.end;
+  return (b.days.includes(wd) && m >= b.start) || (b.days.includes((wd + 6) % 7) && m < b.end);
+}
+// The routine block covering this moment (the shortest one if they overlap), or null.
+function routineAt(date, m) {
+  const wd = parse(date).getDay(); let best = null;
+  for (const b of store.routine) if (inBlock(b, wd, m) && (!best || span(b.start, b.end) < span(best.start, best.end))) best = b;
+  return best;
+}
+// What the routine says about this moment: a block's setting, or "the rest of the time".
+function routineCtx(date, m) { const b = routineAt(date, m); if (b) return { ctx: b.ctx, name: b.name, sleep: isSleepBlock(b) }; const r = store.routineRest; return ctxHas(r) ? { ctx: r, name: 'the rest of the time', sleep: false } : null; }
+function lastCtx(skipId) {
+  let best = null, bt = -1; const now = Date.now() + 60000;
+  for (const e of all()) { if (e.id === skipId || !ctxHas(e.ctx)) continue; const t = tsOf(e); if (t <= now && t > bt) { bt = t; best = e.ctx; } }
+  for (const c of store.checks) { const t = parse(c.date).getTime() + c.min * 60000; if (t <= now && t > bt) { bt = t; best = c.ctx; } }
+  return best;
+}
+// Location (only when the person turned it on and saved a place).
+function getPrecise() { return new Promise((res, rej) => { if (!navigator.geolocation) return rej(new Error('none')); navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 0 }), rej, { maximumAge: 5 * 60000, timeout: 12000, enableHighAccuracy: true }); }); }
+const distM = (a, b) => { const r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lon - a.lon), h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * 6371e3 * Math.asin(Math.min(1, Math.sqrt(h))); };
+async function matchPlace() {
+  const P = store.places.filter(p => num(p.lat) && num(p.lon)); if (!meta.placeAuto || !P.length) return null;
+  try { const pos = await getPrecise(); let best = null; P.forEach(p => { const d = distM(pos, p); if (d <= 250 + Math.min(250, pos.acc) && (!best || d < best.d)) best = { p, d }; }); return best ? best.p.name : ''; } catch (e) { return null; }
+}
+const needsCtx = () => draft && (draft.cats.includes('sym') || draft.cats.includes('pain'));
+// Fill in a new entry's setting from the routine, then from the saved places.
+function ctxPrefill() {
+  const r = routineCtx(draft.date, draft.min);
+  draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' };
+  if (draft.id) { draft.ctx = { ...ctxCopy(null), auto: '' }; return; }
+  const forDraft = draft;
+  matchPlace().then(name => { if (!name || draft !== forDraft || !draft.ctx || (draft.ctx.auto !== 'routine' && draft.ctx.auto !== 'none')) return; draft.ctx.where = name; draft.ctx.auto = 'place'; draft.ctx.why = name; if (!$('ed').hidden) renderSecs(); });
+}
+function ctxChips(k, cur, multi, path) {
+  const list = ctxOpts(k); (multi ? cur || [] : cur ? [cur] : []).forEach(v => { if (!list.includes(v)) list.push(v); });
+  return '<div class="chips">' + list.map(o => { const on = multi ? (cur || []).includes(o) : cur === o; return '<button class="chip" data-a="' + (path ? 'tag' : 'ctx') + '" data-f="' + (path || k) + '" data-v="' + esc(o) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(o) + '</button>'; }).join('')
+    + (k !== 'pos' ? '<button class="chip" data-a="ctxOther" data-f="' + k + '"' + (path ? ' data-p="' + path + '"' : '') + ' style="border-style:dashed;color:var(--teal)">+ Other</button>' : '') + '</div>';
+}
+function ctxSecHTML() {
+  const x = draft.ctx, r = routineCtx(draft.date, draft.min), last = lastCtx(draft.id);
+  const why = x.auto === 'routine' ? 'Pre-filled from your routine (' + esc(x.why) + '). Change anything that’s different.' : x.auto === 'place' ? 'Pre-filled: you’re near ' + esc(x.why) + '. Change anything that’s different.' : x.auto === 'last' ? 'Copied from your last entry. Change anything that’s different.' : x.auto === 'check' ? 'From your check-in. Change anything that’s different.' : '';
+  return '<section class="card sec" aria-label="The setting"><h3><span style="display:flex;align-items:center;gap:8px"><span class="cic" style="background:#0F766E;width:26px;height:26px">' + ico('pin') + '</span>The setting</span>' + (last ? '<button data-a="ctxLast">Same as last time</button>' : '') + '</h3>'
+    + (why ? '<p class="msg" style="background:var(--tealbg);color:var(--teal);border-radius:10px;padding:6px 10px;font-weight:600;margin:0">' + why + '</p>' : !ctxHas(x) ? '<p class="msg" style="margin:0">Where were you and what were you doing? Optional, but it helps find triggers.' + (r && x.auto !== 'routine' ? ' <button data-a="ctxRoutine" style="color:var(--teal);font-weight:800">Use my routine</button>' : '') + '</p>' : '')
+    + ['where', 'pos', 'doing', 'around'].map(k => '<span class="fl" style="font-size:13px">' + CTXL[k] + '</span>' + ctxChips(k, x[k], k === 'around')).join('')
+    + '<button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px;align-self:flex-start">My places &amp; routine ›</button></section>';
+}
+// Visual migraine details and "what helped", inside one symptom.
+function auraHTML(s, i) {
+  const a = s.aura || {}, p = 'sym.' + i + '.';
+  let h = '';
+  if (isAura(s.name)) {
+    h += '<div class="lab" style="margin-top:4px">What you saw</div>' + ctxChips('looks', a.looks, true, p + 'aura.looks')
+      + '<span class="fl" style="font-size:13px">Which side</span>' + one(p + 'aura.side', a.side, ['Left', 'Right', 'Both', 'Center', 'Not sure'])
+      + '<div class="step"><button data-a="step" data-f="' + p + 'aura.len" data-v="-5" aria-label="5 minutes less">−</button><b>' + (num(a.len) && a.len ? 'Aura lasted ' + a.len + ' min' : 'How long the aura lasted') + '</b><button data-a="step" data-f="' + p + 'aura.len" data-v="5" aria-label="5 minutes more">+</button></div>'
+      + '<span class="fl" style="font-size:13px">Headache after?</span>' + one(p + 'aura.head', a.head, ['No', 'Mild', 'Strong'])
+      + (a.head && a.head !== 'No' ? '<div class="step"><button data-a="step" data-f="' + p + 'aura.after" data-v="-5" aria-label="5 minutes less">−</button><b>' + (num(a.after) ? 'Headache started ' + (a.after ? a.after + ' min after' : 'right away') : 'When the headache started') + '</b><button data-a="step" data-f="' + p + 'aura.after" data-v="5" aria-label="5 minutes more">+</button></div>' : '');
+  }
+  return h + '<span class="fl" style="font-size:13px">What helped? (optional)</span>' + ctxChips('helped', s.helped, true, p + 'helped');
+}
+const one = (f, v, list) => '<div class="chips">' + list.map(x => '<button class="chip" data-a="sets" data-f="' + f + '" data-v="' + esc(x) + '" aria-pressed="' + (v === x) + '">' + esc(x) + '</button>').join('') + '</div>';
+function auraText(s) {
+  const a = s.aura || {}, t = [];
+  if ((a.looks || []).length) t.push(a.looks.join(', ').toLowerCase());
+  if (a.side) t.push(a.side === 'Not sure' ? 'side not sure' : a.side.toLowerCase() + (a.side === 'Both' || a.side === 'Center' ? '' : ' side'));
+  if (num(a.len) && a.len) t.push('aura ' + a.len + ' min');
+  if (a.head) t.push(a.head === 'No' ? 'no headache after' : a.head.toLowerCase() + ' headache' + (num(a.after) ? (a.after ? ' ' + a.after + ' min later' : ' right away') : ''));
+  if ((s.helped || []).length) t.push('helped: ' + s.helped.join(', ').toLowerCase());
+  return t.join(', ');
+}
+// Symptoms that deserve a "did it ease?" question on Today.
+function pendingSymFollow() {
+  const now = Date.now();
+  return all().filter(e => has(e, 'sym') && now - tsOf(e) >= 2 * 3600e3 && now - tsOf(e) <= DAY && (e.d.sym || []).some(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !(s.helped || []).length && !s.noFollow)).sort((a, b) => tsOf(b) - tsOf(a))[0];
+}
+
+/* ================= quick check-ins ================= */
+let ciDraft = null, ciOpen = false;
+function checkinDue() {
+  if (!meta.checkins || cur !== todayId() || Date.now() < (meta.ciSnooze || 0)) return false;
+  const m = nowMin(); if (m < 480 || m > 1260) return false;
+  const t = todayId(), today = store.checks.filter(c => c.date === t);
+  if (today.length >= 3) return false;
+  const lastT = Math.max(0, ...today.map(c => c.min), ...byDate(t).filter(e => ctxHas(e.ctx)).map(e => e.min));
+  return !lastT || m - lastT >= 180;
+}
+function renderCheckin() {
+  const el = $('tCheck'); if (!el) return;
+  if (!checkinDue()) { el.innerHTML = ''; ciDraft = null; ciOpen = false; return; }
+  if (!ciDraft) { const r = routineCtx(todayId(), nowMin()), l = lastCtx(); ciDraft = ctxCopy(r ? r.ctx : l); ciDraft.around = []; }
+  const tags = CTXK.map(k => ciDraft[k]).filter(Boolean);
+  let h = '<div class="card ci"><div class="todoh" style="color:#fff;opacity:.85"><span>QUICK CHECK-IN · ' + fmtTime(nowMin()) + '</span><button data-a="ciLater" style="color:#fff">Not now</button></div><div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">Feeling fine right now? Where are you?</b>';
+  if (ciOpen) h += CTXK.map(k => '<span class="lab" style="color:#fff;opacity:.8">' + CTXL[k] + '</span><div class="chips">' + ctxOpts(k).concat(ciDraft[k] && !ctxOpts(k).includes(ciDraft[k]) ? [ciDraft[k]] : []).map(o => '<button class="chip" data-a="ciSet" data-f="' + k + '" data-v="' + esc(o) + '" aria-pressed="' + (ciDraft[k] === o) + '">' + esc(o) + '</button>').join('') + '</div>').join('');
+  else h += '<div class="chips">' + (tags.length ? tags.map(x => '<span class="chip" style="display:inline-flex;align-items:center;background:rgba(255,255,255,.16);color:#fff;border:0">✓ ' + esc(x) + '</span>').join('') : '<span style="font-size:14px;opacity:.85">Tap Change to choose.</span>') + '<button class="chip" data-a="ciOpen" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)">Change</button></div>';
+  h += '<div style="display:flex;gap:8px"><button class="btn" data-a="ciSave" style="flex:1;background:#fff;color:#1F2A37">✓ Feeling fine · save</button><button class="btn" data-a="ciSym" style="background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;flex:none;width:auto">Not great</button></div>'
+    + '<p style="margin:0;font-size:12px;line-height:1.4;opacity:.8">Check-ins on good moments show the app your normal day, so it can tell triggers from places you just spend a lot of time.</p></div></div>';
+  el.innerHTML = h;
+}
+
+/* ================= where it happens (analysis) ================= */
+// Events: the setting of each entry with this symptom. Baseline: check-ins, or the routine sampled hourly.
+function ctxAnalysis(A, sym) {
+  const useR = store.routine.length || ctxHas(store.routineRest);
+  const ev = [];
+  A.es.forEach(e => { if (!ctxHas(e.ctx)) return; const hit = sym === '*pain' ? has(e, 'pain') && num(e.d.pain?.v) && e.d.pain.v > 0 : has(e, 'sym') && (e.d.sym || []).some(s => s.name === sym); if (hit) ev.push(e); });
+  const checks = store.checks.filter(c => c.date >= A.start && c.date <= A.end).map(c => c.ctx);
+  let base = [], src = '';
+  if (checks.length >= 15) { base = checks; src = checks.length + ' check-ins'; }
+  else if (useR) {
+    A.stats.forEach(s => { for (let h = 0; h < 24; h++) { const r = routineCtx(s.id, h * 60 + 30); if (r && !r.sleep) base.push(r.ctx); } });
+    base = base.concat(checks); src = 'your routine' + (checks.length ? ' and ' + checks.length + ' check-in' + (checks.length > 1 ? 's' : '') : '');
+  }
+  const obs = src.startsWith('your routine') ? ev.filter(e => { const r = routineCtx(e.date, e.min); return !(r && r.sleep); }) : ev;
+  const dims = {}, flags = [];
+  CTXK.forEach(k => {
+    const o = obs.filter(e => e.ctx[k]), b = base.filter(c => c && c[k]), cnt = {}, bc = {};
+    o.forEach(e => cnt[e.ctx[k]] = (cnt[e.ctx[k]] || 0) + 1); b.forEach(c => bc[c[k]] = (bc[c[k]] || 0) + 1);
+    const rows = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 4).map(([v, n]) => { const sh = n / o.length, ex = b.length >= 10 && b.length >= base.length * 0.5 ? (bc[v] || 0) / b.length : null; return { v, n, sh, ex, ratio: ex ? sh / ex : null }; });
+    dims[k] = { rows, n: o.length };
+    if (o.length >= 5) rows.forEach(r => { if (r.n >= 3 && r.ratio !== null && r.ratio >= 1.5 && r.sh - r.ex >= 0.15) flags.push({ k, ...r, n0: o.length }); });
+  });
+  flags.sort((p, q) => q.ratio - p.ratio);
+  return { n: ev.length, dims, flags, src, baseN: base.length };
+}
+const ctxSyms = A => { const c = {}; A.es.forEach(e => { if (!ctxHas(e.ctx)) return; if (has(e, 'sym')) (e.d.sym || []).forEach(s => c[s.name] = (c[s.name] || 0) + 1); if (has(e, 'pain') && num(e.d.pain?.v) && e.d.pain.v > 0) c['*pain'] = (c['*pain'] || 0) + 1; }); return Object.entries(c).sort((p, q) => q[1] - p[1]); };
+const symLabel = s => s === '*pain' ? 'Pain' : s;
+const flagText = (f, sym) => symLabel(sym) + ': ' + (f.ratio >= 10 ? 'far' : r1(f.ratio) + '×') + ' more often ' + ctxPhrase(f.k, f.v) + ' than expected';
+let ctxSym = null;
+function ctxCardHTML(A) {
+  const syms = ctxSyms(A);
+  if (!syms.length) return '<div class="card box"><h3>Where it happens</h3><p class="msg">When you log a symptom, add where you were and what you were doing (“The setting”). After a few, this shows where each symptom tends to happen.</p></div>';
+  if (!ctxSym || !syms.some(s => s[0] === ctxSym)) ctxSym = syms[0][0];
+  const R = ctxAnalysis(A, ctxSym), top = R.flags[0];
+  let h = '<div class="card box" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">Where it happens</h3>'
+    + (syms.length > 1 ? '<div class="chips">' + syms.slice(0, 6).map(([s, n]) => '<button class="chip" data-a="ctxSym" data-v="' + esc(s) + '" aria-pressed="' + (s === ctxSym) + '">' + esc(symLabel(s)) + ' · ' + n + '</button>').join('') + '</div>' : '');
+  if (top) h += '<div style="background:#1F2A37;color:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;opacity:.8">STANDS OUT</span><b style="font-size:17px;line-height:1.3">' + esc((top.ratio >= 10 ? 'Far' : r1(top.ratio) + '×') + ' more often ' + ctxPhrase(top.k, top.v) + ' than ' + (R.src.startsWith('your routine') ? 'your routine predicts' : 'your check-ins predict')) + '</b><span style="font-size:13px;opacity:.85">' + Math.round(top.ex * 100) + '% of the time you’re ' + esc(ctxPhrase(top.k, top.v)) + ', but ' + top.n + ' of ' + top.n0 + ' (' + Math.round(top.sh * 100) + '%) started there. Based on ' + top.n0 + ' entries, compared with ' + esc(R.src) + '. Treat it as a lead, not proof.</span></div>';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:600"><span>' + R.n + ' ' + esc(symLabel(ctxSym).toLowerCase()) + ' entr' + (R.n === 1 ? 'y' : 'ies') + ' with a setting</span>' + (R.src ? '<span><i style="display:inline-block;width:2px;height:11px;background:var(--ink);vertical-align:-1px"></i> expected</span>' : '') + '</div>';
+  CTXK.forEach(k => { const D = R.dims[k]; if (!D.rows.length) return; h += '<div style="display:flex;flex-direction:column;gap:6px"><span class="lab">' + CTXL[k] + '</span>' + D.rows.map(r => '<div style="display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:8px;align-items:center"><span style="font-size:14px;font-weight:600;overflow-wrap:anywhere">' + esc(r.v) + '</span><span style="height:14px;border-radius:4px;background:var(--soft);position:relative" aria-label="' + Math.round(r.sh * 100) + '%' + (r.ex !== null ? ', expected ' + Math.round(r.ex * 100) + '%' : '') + '"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, r.sh * 100) + '%;border-radius:4px;background:#C2410C"></i>' + (r.ex !== null ? '<i style="position:absolute;left:' + Math.min(99, r.ex * 100) + '%;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i>' : '') + '</span><span style="text-align:right;font-size:13px;font-weight:800;color:' + (r.ratio >= 1.5 ? '#C2410C' : 'var(--mut)') + '">' + r.n + (r.ratio >= 1.5 ? ' · ' + (r.ratio >= 10 ? '10+' : r1(r.ratio)) + '×' : '') + '</span></div>').join('') + '</div>'; });
+  if (!R.src) h += '<p class="msg" style="margin:0">To see what’s <b>expected</b>, add your usual week or turn on quick check-ins. <button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:800">Set up ›</button></p>';
+  else h += '<p class="msg" style="margin:0">Expected comes from ' + esc(R.src) + (R.src.startsWith('your routine') ? ' (waking hours)' : '') + '. <button data-a="sheet" data-v="ctx" style="color:var(--teal);font-weight:800">Edit ›</button></p>';
+  h += '<button class="row2" data-a="rpCtx" role="switch" aria-checked="' + (meta.rpCtx !== false) + '" style="padding:4px 0;border:0"><span class="t"><b>In the doctor report</b><span>Adds where symptoms happen</span></span><span class="sw" aria-checked="' + (meta.rpCtx !== false) + '" aria-hidden="true"></span></button>';
+  return h + '</div>';
+}
+// Aura details and what helped, from all symptoms in the period.
+function auraStats(A) {
+  const au = [], help = {}, ease = [];
+  A.es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => {
+    const d = num(s.end) ? span(e.min, s.end) : null;
+    if (isAura(s.name) && s.aura && (s.aura.looks?.length || s.aura.side || s.aura.len || s.aura.head)) au.push(s.aura);
+    if (d !== null) ease.push(d);
+    (s.helped || []).forEach(x => { const H = help[x] = help[x] || { n: 0, d: [] }; H.n++; if (d !== null) H.d.push(d); });
+  }));
+  const cnt = (arr) => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c).sort((p, q) => q[1] - p[1]); };
+  return { n: au.length, len: avg(au.map(a => a.len).filter(v => num(v) && v > 0)), headN: au.filter(a => a.head).length, head: au.filter(a => a.head && a.head !== 'No').length, after: avg(au.map(a => a.head && a.head !== 'No' ? a.after : null).filter(num)), looks: cnt(au.flatMap(a => a.looks || [])), sides: cnt(au.map(a => a.side).filter(Boolean)), help: Object.entries(help).sort((p, q) => q[1].n - p[1].n), ease: avg(ease) };
+}
+function auraHTMLs(S, tbl) {
+  let h = '';
+  if (S.n) h += '<table class="tbl"><tbody><tr><td>Visual migraines with details</td><td class="n">' + S.n + '</td></tr><tr><td>Average aura length</td><td class="n">' + fmtDur(S.len) + '</td></tr><tr><td>Headache afterwards</td><td class="n">' + (S.headN ? S.head + ' of ' + S.headN : '–') + '</td></tr><tr><td>Headache started after</td><td class="n">' + (S.after === null ? '–' : fmtDur(S.after)) + '</td></tr><tr><td>Most common</td><td class="n">' + esc(S.looks.slice(0, 2).map(x => x[0]).join(', ') || '–') + '</td></tr><tr><td>Side</td><td class="n">' + esc(S.sides.slice(0, 2).map(x => x[0] + ' (' + x[1] + ')').join(', ') || '–') + '</td></tr></tbody></table>';
+  if (S.help.length) h += (tbl || '') + '<table class="tbl"><thead><tr><th>What helped</th><th class="n">Times</th><th class="n">Eased after (avg)</th></tr></thead><tbody>' + S.help.map(([x, H]) => '<tr><td>' + esc(x) + '</td><td class="n">' + H.n + '</td><td class="n">' + fmtDur(avg(H.d)) + '</td></tr>').join('') + '</tbody></table><p class="msg" style="margin-top:6px">All symptoms with an end time eased after ' + fmtDur(S.ease) + ' on average.</p>';
+  return h;
+}
+
+/* ================= places & routine sheet ================= */
+let rtForm = null;
+function rtFormHTML() {
+  const f = rtForm, sel = (k) => '<label class="fl">' + CTXL[k] + '<select id="rf_' + k + '">' + opt(ctxOpts(k).concat(f.ctx[k] && !ctxOpts(k).includes(f.ctx[k]) ? [f.ctx[k]] : []), f.ctx[k], 'Not set') + '</select></label>';
+  return '<div class="card box" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">' + (f.id ? 'Edit' : 'Add to my week') + '</h3>'
+    + '<label class="fl">Name<input class="in" id="rfName" value="' + esc(f.name) + '" placeholder="e.g. Work" autocomplete="off"></label>'
+    + '<span class="fl" style="font-size:13px">Days</span><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<button class="chip" data-a="rfDay" data-v="' + i + '" aria-pressed="' + f.days.includes(i) + '" style="padding:0">' + DAY3[i].slice(0, 2) + '</button>').join('') + '</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label class="fl">From<input class="in" type="time" id="rfStart" value="' + pad(Math.floor(f.start / 60)) + ':' + pad(f.start % 60) + '"></label><label class="fl">To<input class="in" type="time" id="rfEnd" value="' + pad(Math.floor(f.end / 60)) + ':' + pad(f.end % 60) + '"></label></div>'
+    + CTXK.map(sel).join('')
+    + '<div style="display:flex;gap:8px"><button class="btn ghost" data-a="rfCancel" style="flex:none;width:auto">Cancel</button><button class="btn" data-a="rfSave" style="flex:1">Save</button></div></div>';
+}
+function readRtForm() { if (!rtForm || !$('rfName')) return; rtForm.name = $('rfName').value.trim(); const tm = id => { const [h, m] = ($(id).value || '').split(':').map(Number); return num(h) ? h * 60 + m : null; }; const s = tm('rfStart'), e = tm('rfEnd'); if (s !== null) rtForm.start = s; if (e !== null) rtForm.end = e; CTXK.forEach(k => rtForm.ctx[k] = $('rf_' + k).value); }
+function ctxSheetHTML() {
+  const P = store.places, R = store.routine, rest = store.routineRest || {};
+  let h = '<p class="msg" style="color:var(--ink);font-size:16px">This fills in “The setting” for you, and tells Insights what a normal day looks like.</p>';
+  h += '<div class="lab" style="margin:4px 4px 0">My places</div><div class="card" style="overflow:hidden">' + P.map(p => '<div class="row2">' + '<span class="cic" style="background:' + (num(p.lat) ? '#0F766E' : '#8A979F') + '">' + ico('pin') + '</span><span class="t"><b>' + esc(p.name) + '</b><span>' + (num(p.lat) ? 'Location saved' : 'No location saved') + '</span></span><button class="chip" data-a="plcHere" data-v="' + esc(p.id) + '">' + (num(p.lat) ? 'Update' : 'I’m here now') + '</button><button class="chip" data-a="plcDel" data-v="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + '">✕</button></div>').join('')
+    + '<button class="row2" data-a="plcAdd" style="color:var(--teal);font-weight:800">+ Add a place</button>'
+    + '<button class="row2" data-a="plcAuto" role="switch" aria-checked="' + !!meta.placeAuto + '"><span class="t"><b>Match my location when I log</b><span>Only when you log a symptom, and only to compare with saved places. Nothing is uploaded.</span></span><span class="sw" aria-checked="' + !!meta.placeAuto + '" aria-hidden="true"></span></button></div>';
+  h += '<div class="lab" style="margin:8px 4px 0">My usual week</div>';
+  if (rtForm) h += rtFormHTML();
+  else {
+    h += R.length ? '<div class="card" style="overflow:hidden">' + R.slice().sort((a, b) => a.start - b.start).map(b => '<div class="row2"><span class="t"><b>' + esc(b.name || 'Untitled') + ' · ' + daysText(b.days) + '</b><span>' + fmtTime(b.start) + ' – ' + fmtTime(b.end) + (ctxHas(b.ctx) ? ' · ' + esc(ctxText(b.ctx).replace(/^At /, '')) : '') + '</span></span><button class="chip" data-a="rfEdit" data-v="' + esc(b.id) + '">Edit</button><button class="chip" data-a="rfDel" data-v="' + esc(b.id) + '" aria-label="Remove">✕</button></div>').join('') + '</div>' : '<p class="msg">Nothing yet. Start with one of these, then adjust:</p>';
+    if (!R.length) h += '<div class="chips"><button class="chip" data-a="rfTpl" data-v="work">Work · Mon–Fri 8–5</button><button class="chip" data-a="rfTpl" data-v="sleep">Sleep · every night</button><button class="chip" data-a="rfTpl" data-v="drive">Commute</button></div>';
+    h += '<button class="btn ghost" data-a="rfNew">+ Add to my week</button>';
+  }
+  h += '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><b>The rest of the time I’m usually</b>' + CTXK.map(k => '<label class="fl" style="font-size:13px">' + CTXL[k] + '<select data-rest="' + k + '">' + opt(ctxOpts(k), rest[k] || '', 'Not set') + '</select></label>').join('') + '<p class="msg" style="margin:0">Leave these empty if it varies. Hours that aren’t covered are left out of “expected”.</p></div>';
+  const nc = store.checks.length;
+  h += '<div class="lab" style="margin:8px 4px 0">Quick check-ins</div><div class="card" style="overflow:hidden"><button class="row2" data-a="ciToggle" role="switch" aria-checked="' + !!meta.checkins + '"><span class="t"><b>Ask me on Today</b><span>Up to 3 times a day, 8 AM–9 PM, one tap to answer</span></span><span class="sw" aria-checked="' + !!meta.checkins + '" aria-hidden="true"></span></button>'
+    + (nc ? '<div class="row2"><span class="t"><b>' + nc + ' check-in' + (nc > 1 ? 's' : '') + ' saved</b><span>Used for “expected” in Insights</span></span><button class="chip" data-a="ciClear">Clear</button></div>' : '') + '</div>'
+    + '<p class="msg">Logging the setting when you feel fine shows what a normal day looks like. With 15 or more check-ins, Insights uses them instead of the routine.</p>';
+  return h;
+}
+const RT_TPL = { work: { name: 'Work', days: [1, 2, 3, 4, 5], start: 480, end: 1020, ctx: { where: 'Work', pos: 'Sitting', doing: 'Computer' } }, sleep: { name: 'Sleep', days: [0, 1, 2, 3, 4, 5, 6], start: 1350, end: 390, ctx: { where: 'Home', pos: 'Lying down', doing: '' } }, drive: { name: 'Commute', days: [1, 2, 3, 4, 5], start: 450, end: 480, ctx: { where: 'Car', pos: 'Driving', doing: 'Driving' } } };
 
 /* ================= editor ================= */
 let draft = null, dirty = false;
@@ -1123,6 +1388,7 @@ function syncWhen() {
   const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
   $('edSaveBig').textContent = 'Save entry · ' + fmtTime(draft.min);
   $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + $('edDateL').firstChild.textContent;
+  if (draft.ctx?.auto === 'routine' && !draft.id) { const r = routineCtx(draft.date, draft.min); if (r && r.name !== draft.ctx.why) { draft.ctx = { ...ctxCopy(r.ctx), auto: 'routine', why: r.name }; if (needsCtx()) renderSecs(); } }
   const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = draft.min < 720 ? addDays(draft.date, -1) : draft.date; if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
 function openEditor(e, cat, fav) {
@@ -1132,6 +1398,7 @@ function openEditor(e, cat, fav) {
   dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
   ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); svIdx = {};
   if (cat === 'sym' && !e) defaults('sym');
+  if (e && e.ctx) draft.ctx = { ...ctxCopy(e.ctx), auto: '' }; else delete draft.ctx;
   $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
   edMore = false; $('whenMore').hidden = true; $('whenBtn').setAttribute('aria-expanded', 'false'); $('whenBtn').textContent = 'Change';
   renderCats(); renderSecs(); syncWhen();
@@ -1171,13 +1438,14 @@ function suggestions() {
   return S;
 }
 function renderSecs() {
-  const d = draft.d, S = suggestions(); let h = '';
+  const d = draft.d, S = suggestions(); let h = '', ctxDone = false;
+  if (needsCtx() && !draft.ctx) ctxPrefill();
   const dl = (id, set) => '<datalist id="' + id + '">' + [...set].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('') + '</datalist>';
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Where<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + timeIn('sym.' + i + '.end', s.end, 'When did it end? (leave empty if still going)') + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
-    if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Where (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + timeIn('sym.' + i + '.end', s.end, 'When did it ease or end? (leave empty if still going)') + (num(s.end) ? '<p class="msg" style="margin:-4px 0 0">Eased after ' + fmtDur(span(draft.min, s.end)) + '</p>' : '') + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Body area (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
       const inp = (i, f, val, ph, label, list) => '<input class="in" data-f="' + c + '.items.' + i + '.' + f + '" value="' + esc(val || '') + '"' + (list ? ' list="' + list + '"' : '') + ' placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '" autocomplete="off">';
@@ -1226,6 +1494,7 @@ function renderSecs() {
     if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
     if (c === 'note') h += '<label class="fl">Note<textarea rows="3" data-f="note.text">' + esc(v.text) + '</textarea></label>';
     h += '</section>';
+    if ((c === 'sym' || c === 'pain') && !ctxDone) { ctxDone = true; h += ctxSecHTML(); }
   }
   $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
 }
@@ -1246,6 +1515,7 @@ function saveEntry() {
   const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
+  if ((cats.includes('sym') || cats.includes('pain')) && ctxHas(draft.ctx)) store.entries[id].ctx = { ...ctxCopy(draft.ctx), src: draft.ctx.auto || (old?.ctx && JSON.stringify(ctxCopy(old.ctx)) === JSON.stringify(ctxCopy(draft.ctx)) ? old.ctx.src || 'you' : 'you') };
   if (old?.wx && old.date === draft.date && Math.floor(old.min / 60) === Math.floor(draft.min / 60)) store.entries[id].wx = old.wx;
   if (!persist()) return;
   if (!store.entries[id].wx) addWeather(id);
@@ -1254,7 +1524,7 @@ function saveEntry() {
   toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
   if (tab !== 'today') setTab('today'); else render();
 }
-function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => delete s.end); return x; }
+function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.helped; delete s.noFollow; }); return x; }
 async function saveFav() {
   readWheel(); const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Fill something in first'); return; }
@@ -1265,7 +1535,7 @@ async function saveFav() {
   store.favs.push({ id: uid(), name: name.slice(0, 40), cats, d: cleanCopy(null, d) }); persist(); markBig('You added a favorite'); toast('Saved as a favorite');
 }
 function logAgain() {
-  draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx;
+  draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx; if (ctxHas(draft.ctx)) draft.ctx = { ...ctxCopy(draft.ctx), auto: 'last' };
   $('edT').textContent = 'New entry (copy)'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); $('ed').querySelector('.ovb').scrollTop = 0; toast('Copied. Check the time, then Save.');
 }
 
@@ -1315,7 +1585,7 @@ function lookHTML() {
   return '<div class="lab" style="margin:0 4px">Text size</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">' + TS.map(([l, z, px], i) => { const on = (meta.ts || 0) === i; return '<button data-a="tsize" data-v="' + i + '" aria-pressed="' + on + '" style="min-height:76px;border-radius:14px;border:2px solid ' + (on ? '#0F766E' : 'var(--line)') + ';background:' + (on ? '#0F766E' : 'var(--card)') + ';color:' + (on ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="font-size:' + px + 'px;font-weight:800;line-height:1">A</span><span style="font-size:12px;font-weight:700">' + l + '</span></button>'; }).join('') + '</div>'
     + '<div class="card" style="overflow:hidden">'
     + '<button class="row2" data-a="bold" role="switch" aria-checked="' + !!meta.bold + '"><span class="t"><b>Bolder text</b><span>Easier to read in bright light</span></span><span class="sw" aria-checked="' + !!meta.bold + '" aria-hidden="true"></span></button>'
-    + '<button class="row2" data-a="sheet" data-v="cats"><span class="t"><b>Categories to show</b><span>' + sh.length + ' of 12 · ' + esc(sh.slice(0, 3).map(c => CNAME[c]).join(', ')) + (sh.length > 3 ? '…' : '') + '</span></span><span aria-hidden="true">›</span></button>'
+    + '<button class="row2" data-a="sheet" data-v="cats"><span class="t"><b>Categories to show</b><span>' + sh.length + ' of ' + CATS.filter(c => c[0] !== 'cycle').length + ' · ' + esc(sh.slice(0, 3).map(c => CNAME[c]).join(', ')) + (sh.length > 3 ? '…' : '') + '</span></span><span aria-hidden="true">›</span></button>'
     + '<button class="row2" data-a="welcome"><span class="t"><b>Show welcome again</b><span>Home Screen, categories, reminders</span></span><span aria-hidden="true">›</span></button></div>'
     + '<p class="msg">The app also follows the iPhone’s own dark mode.</p>';
 }
@@ -1367,7 +1637,7 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern' };
+  const T = { meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', ctx: 'My places & routine' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -1388,11 +1658,10 @@ function renderSheet() {
   if (shMode === 'pat') h = patHTML();
   if (shMode === 'meds') h = medsHTML();
   if (shMode === 'health') h = healthHTML();
-  if (false) h = '<div class="card box"><h3>Using the Reminders app</h3><ol class="steps"><li>Open <b>Reminders</b> and tap <b>New Reminder</b>.</li><li>Type <b>Log in Health Log</b>.</li><li>Tap <b>Details</b>, turn on <b>Date</b> and <b>Time</b>, and pick a time, like 9:00 AM.</li><li>Tap <b>Repeat</b> and choose <b>Daily</b>.</li><li>Tap <b>Add</b>. Repeat for other times, like 2:00 PM and 9:00 PM.</li></ol></div>'
-    + '<div class="card box"><h3>When the reminder comes</h3><p class="msg" style="color:var(--ink)">Open the log from the <b>Health Log icon</b> on the Home Screen. Do not open it from a web link: that opens Safari, which keeps a separate, empty log.</p></div>';
+  if (shMode === 'ctx') h = ctxSheetHTML();
   $('lsBody').innerHTML = h;
 }
-$('lsBody').addEventListener('change', e => { const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
+$('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
 $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-a=qAdd]').click(); } });
 
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
@@ -1475,8 +1744,8 @@ document.addEventListener('click', async ev => {
     case 'rpClose': $('rp').hidden = true; break;
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
-    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; store.lists = store.lists || { symptoms: [] }; persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': medForm = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
+    case 'sheet': medForm = null; rtForm = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -1522,7 +1791,7 @@ document.addEventListener('click', async ev => {
     case 'pin': if (!meta.pin) { await newPin(); } else { const c = await askText('Enter your current PIN.', 'Current PIN', { pin: true }); if (c === null) break; if (!await checkPin(c)) { toast('Wrong PIN'); break; } const old = meta.pin; if (!await newPin()) { meta.pin = old; saveMeta(); } } break;
     case 'pinOff': { const c = await askText('Enter your current PIN to turn the lock off.', 'Current PIN', { pin: true, yes: 'Turn off' }); if (c === null) break; if (await checkPin(c)) { delete meta.pin; saveMeta(); toast('PIN lock is off'); render(); } else toast('Wrong PIN'); break; }
     case 'unlock': unlock(); break;
-    case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
+    case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); break;
     case 'listDel': { const k = b.dataset.c, L = store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c], f = LK[c][1], L = d.items;
@@ -1534,6 +1803,35 @@ document.addEventListener('click', async ev => {
     case 'saveItem': { const c = b.dataset.c, [k, f] = LK[c], d = draft.d[c], name = v, it = d.items.find(y => (y[f] || '').trim().toLowerCase() === name.toLowerCase()); if (!name || !it || store.lists[k].some(y => y[f].toLowerCase() === name.toLowerCase())) break;
       const item = c === 'food' ? { text: name, tags: [...(d.tags || [])] } : c === 'supp' ? { name, dose: (it.dose || '').trim() } : { name, dose: (it.dose || '').trim(), withFood: !!it.withFood };
       store.lists[k].push(item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); toast('Saved. It will be a button next time.', () => { store.lists[k] = store.lists[k].filter(y => y !== item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }); break; }
+    case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
+    case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw' }[k] || 'your own';
+      const n = ((await askText('Add ' + L + '. It stays as a button for next time.', '', { yes: 'Add' })) || '').slice(0, 40); if (!n || !draft) break;
+      const ex = ctxOpts(k).find(y => y.toLowerCase() === n.toLowerCase()), val = ex || n; if (!ex) { store.ctxOpts[k].push(n); persist(); }
+      if (path) { const arr = getPath(path) || []; if (!arr.includes(val)) arr.push(val); setPath(path, arr); } else { const x = draft.ctx; if (k === 'around') { if (!x.around.includes(val)) x.around.push(val); } else x[k] = val; x.auto = ''; dirty = true; }
+      renderSecs(); break; }
+    case 'ctxLast': { const l = lastCtx(draft.id); if (l) { draft.ctx = { ...ctxCopy(l), auto: 'last' }; dirty = true; renderSecs(); } break; }
+    case 'ctxRoutine': { const r = routineCtx(draft.date, draft.min); if (r) { draft.ctx = { ...ctxCopy(r.ctx), auto: 'routine', why: r.name }; dirty = true; renderSecs(); } break; }
+    case 'ctxSym': ctxSym = v; renderIns(); break;
+    case 'rpCtx': meta.rpCtx = meta.rpCtx === false; saveMeta(); renderIns(); break;
+    case 'plcHere': { const p = store.places.find(x => x.id === v); if (!p) break; toast('Finding your location…'); try { const pos = await getPrecise(); p.lat = +pos.lat.toFixed(5); p.lon = +pos.lon.toFixed(5); persist(); toast(p.name + ' saved' + (meta.placeAuto ? '' : '. Turn on “Match my location” to use it.')); } catch (e) { toast('Location permission was not given'); } if (shMode === 'ctx' && !$('ls').hidden) renderSheet(); break; }
+    case 'plcDel': { const i = store.places.findIndex(x => x.id === v); if (i < 0) break; const [x] = store.places.splice(i, 1); persist(); renderSheet(); toast(x.name + ' removed', () => { store.places.splice(i, 0, x); persist(); renderSheet(); }); break; }
+    case 'plcAdd': { const n = ((await askText('Name this place.', 'e.g. Mom’s house', { yes: 'Add' })) || '').slice(0, 30); if (!n) break; if (store.places.some(x => x.name.toLowerCase() === n.toLowerCase())) { toast('That place is already saved'); break; } store.places.push({ id: uid(), name: n }); persist(); renderSheet(); break; }
+    case 'plcAuto': meta.placeAuto = !meta.placeAuto; saveMeta(); if (meta.placeAuto && !store.places.some(p => num(p.lat))) toast('Now tap “I’m here now” next to a place while you are there'); renderSheet(); break;
+    case 'rfNew': rtForm = { id: null, name: '', days: [1, 2, 3, 4, 5], start: 480, end: 1020, ctx: { where: '', pos: '', doing: '' } }; renderSheet(); break;
+    case 'rfTpl': rtForm = { id: null, ...JSON.parse(JSON.stringify(RT_TPL[v])) }; renderSheet(); break;
+    case 'rfEdit': { const x = store.routine.find(y => y.id === v); if (x) { rtForm = JSON.parse(JSON.stringify({ ...x, ctx: { where: x.ctx.where || '', pos: x.ctx.pos || '', doing: x.ctx.doing || '' } })); renderSheet(); } break; }
+    case 'rfDel': { const i = store.routine.findIndex(y => y.id === v); if (i < 0) break; const [x] = store.routine.splice(i, 1); persist(); renderSheet(); toast((x.name || 'Item') + ' removed', () => { store.routine.splice(i, 0, x); persist(); renderSheet(); }); break; }
+    case 'rfDay': { readRtForm(); const d = +v, i = rtForm.days.indexOf(d); i >= 0 ? rtForm.days.splice(i, 1) : rtForm.days.push(d); renderSheet(); break; }
+    case 'rfCancel': rtForm = null; renderSheet(); break;
+    case 'rfSave': { readRtForm(); const f = rtForm; if (!f.days.length) { toast('Pick at least one day'); break; } if (f.start === f.end) { toast('Start and end can’t be the same time'); break; } const blk = { id: f.id || uid(), name: f.name || 'My time', days: [...new Set(f.days)].sort(), start: f.start, end: f.end, ctx: { where: f.ctx.where, pos: f.ctx.pos, doing: f.ctx.doing } }; const i = store.routine.findIndex(y => y.id === blk.id); if (i >= 0) store.routine[i] = blk; else store.routine.push(blk); rtForm = null; persist(); renderSheet(); toast('Saved to my week'); break; }
+    case 'ciToggle': meta.checkins = !meta.checkins; meta.ciSnooze = 0; saveMeta(); renderSheet(); break;
+    case 'ciClear': { if (!await ask('Remove all ' + store.checks.length + ' check-ins? Entries are not affected.', 'Remove', true)) break; const old = store.checks; store.checks = []; persist(); renderSheet(); toast('Check-ins removed', () => { store.checks = old; persist(); renderSheet(); }); break; }
+    case 'ciLater': meta.ciSnooze = Date.now() + 3 * 3600e3; saveMeta(); renderCheckin(); break;
+    case 'ciOpen': ciOpen = !ciOpen; renderCheckin(); break;
+    case 'ciSet': ciDraft[b.dataset.f] = ciDraft[b.dataset.f] === v ? '' : v; renderCheckin(); break;
+    case 'ciSave': { if (!ctxHas(ciDraft)) { ciOpen = true; renderCheckin(); toast('Choose where you are first'); break; } const c = { id: uid(), date: todayId(), min: nowMin(), ctx: ctxCopy(ciDraft) }; store.checks.push(c); persist(); ciDraft = null; ciOpen = false; renderToday(); toast('Check-in saved', () => { store.checks = store.checks.filter(y => y !== c); persist(); renderToday(); }); break; }
+    case 'ciSym': { const c = ciDraft ? ctxCopy(ciDraft) : null; openEditor(null, 'sym'); if (ctxHas(c)) { draft.ctx = { ...c, auto: 'check' }; renderSecs(); } break; }
+    case 'symNoFollow': { const e = store.entries[v]; if (!e) break; (e.d.sym || []).forEach(s => { if (!num(s.end) && !(s.helped || []).length) s.noFollow = true; }); persist(); renderToday(); break; }
     case 'itemAdd': { const c = b.dataset.c; draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); const el = document.querySelector('[data-f="' + c + '.items.' + svIdx[c] + '.' + LK[c][1] + '"]'); if (el) el.focus(); break; }
     case 'itemDel': { const c = b.dataset.c; draft.d[c].items.splice(+v, 1); if (!draft.d[c].items.length) draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); break; }
   }
