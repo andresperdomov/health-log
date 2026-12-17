@@ -1,5 +1,10 @@
 # Version notes
 
+## v6 (done)
+
+- [x] Save foods, supplements and medicines for next time; they show as one-tap buttons, filtered as you type. Managed in My data › My saved lists.
+- [x] Fixes: copied entries no longer count as a scheduled dose; naps always count for their own day; "Night of" follows the entry date until set by hand; blood pressure with one number now shows; changing a medicine's times keeps past history; Today shows last night's sleep.
+
 ## v5 (done)
 
 - [x] Sleep reworked: night vs nap, steps in order (lights out, music, fell asleep, wake-ups, up), a bar of the night, problems listed in red, overlapping time counted once across all entries.
