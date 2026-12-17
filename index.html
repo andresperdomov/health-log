@@ -93,6 +93,11 @@ main.wrap{padding-top:12px}
 .ent .bd{display:flex;flex-direction:column;gap:2px}
 .ent .k{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mut)}
 .ent .tx{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.ent .wx{font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+.qrow{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 12px;min-height:56px}
+.qrow:first-child{border-top:0}
+.qrow input[type=checkbox]{width:24px;height:24px;accent-color:#0F766E;flex:none}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px}
 .ent .bg{min-width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#1F2A37;align-self:center}
 .empty{text-align:center;color:var(--mut);padding:36px 16px;font-size:15px}
 .dock{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:22px 0 10px;background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 30%);z-index:4}
@@ -109,12 +114,15 @@ main.wrap{padding-top:12px}
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
 <div class="note" id="nBackup" hidden><b id="nBackupT">Time for your weekly backup</b><p>Save a copy to iCloud Drive so the log is safe if this phone is lost.</p><div class="row"><button class="btn" data-a="backup">Back up now</button><button class="btn ghost" data-a="snooze">Tomorrow</button></div></div>
+<div id="tFollow"></div>
 <div class="stats" id="tStats"></div>
+<p class="msg" id="tLast" style="margin:10px 4px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"></p>
 <div class="tl" id="tList"></div>
 </main>
 
 <div class="dock" id="dock"><div class="wrap">
 <div class="quick">
+<span id="favChips" style="display:contents"></span>
 <button class="chip" data-a="new" data-c="sym">+ Symptom</button>
 <button class="chip" data-a="new" data-c="pain">+ Pain</button>
 <button class="chip" data-a="new" data-c="food">+ Food</button>
@@ -142,10 +150,14 @@ main.wrap{padding-top:12px}
 .leg i{flex:1;height:18px;border-radius:4px;font-style:normal;display:grid;place-items:center;color:#1F2A37;font-weight:800;font-size:11px}
 </style>
 <main class="wrap" id="vCal" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
+<label class="srch" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search all entries, e.g. ibuprofen" autocomplete="off" aria-label="Search all entries"></label>
+<div id="qRes" class="tl" style="margin-top:0"></div>
+<div id="calBody">
 <div class="mnav"><button data-a="mon" data-v="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cMon"></b><button data-a="mon" data-v="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="grid" id="cGrid"></div>
 <div class="leg"><span style="margin-right:6px">Pain</span><span id="cLeg" style="display:flex;gap:3px;flex:1"></span></div>
 <div class="stats" id="cStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"></div>
+</div>
 </main>
 
 <style>
@@ -199,10 +211,19 @@ main.wrap{padding-top:12px}
 <button class="row2" data-a="json"><span class="ic" style="background:#EDEFFC;color:#3730A3">JSON</span><span class="t"><b>Full analysis file</b><span>Every entry with every detail</span></span></button>
 <label class="row2" style="cursor:pointer"><span class="ic" style="background:var(--soft);color:var(--ink)">+</span><span class="t"><b>Import entries</b><span>Add entries from a backup file, keeping what is here</span></span><input type="file" id="fImport" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
 </div>
+<div class="lab" style="margin:4px 4px 6px">For appointments</div>
+<div class="card" style="overflow:hidden;margin-bottom:14px">
+<button class="row2" data-a="sheet" data-v="q"><span class="ic" style="background:#FCE5C2;color:#7C2D12">?</span><span class="t"><b>Questions for my doctor</b><span id="qSub">Printed in the doctor report</span></span><span aria-hidden="true">›</span></button>
+</div>
 <div class="lab" style="margin:4px 4px 6px">Settings</div>
 <div class="card" style="overflow:hidden;margin-bottom:14px">
 <button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
-<button class="row2" data-a="lists"><span class="t"><b>My own symptoms</b><span id="dListsSub">Symptoms you added yourself</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="rem"><span class="t"><b>Set up reminders</b><span>Get a nudge at set times each day</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="wx" role="switch" id="swWx" aria-checked="false"><span class="t"><b>Add weather &amp; air pressure</b><span>Uses location and internet when saving</span></span><span class="sw" id="swWxVis" aria-hidden="true"></span></button>
+<button class="row2" data-a="pin"><span class="t"><b id="pinT">Lock with a PIN</b><span id="pinSub">Ask for a PIN when the app opens</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="pinOff" id="pinOffRow" hidden><span class="t"><b>Turn off PIN lock</b><span>Needs your current PIN</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="fav"><span class="t"><b>My favorites</b><span id="favSub">Saved entries you log often</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="sym"><span class="t"><b>My own symptoms</b><span id="dListsSub">Symptoms you added yourself</span></span><span aria-hidden="true">›</span></button>
 </div>
 <p class="msg" style="text-align:center">Everything stays on this iPhone. Nothing is uploaded.</p>
 </main>
@@ -282,6 +303,8 @@ main.wrap{padding-top:12px}
 </div>
 <div><div class="lab" style="margin-bottom:6px">What are you logging? <span style="text-transform:none;font-weight:600;letter-spacing:0">Pick any</span></div><div class="chips" id="edCats"></div></div>
 <div id="edSecs" style="display:flex;flex-direction:column;gap:12px"></div>
+<button class="btn ghost" data-a="favSave">★ Save as a favorite</button>
+<button class="btn ghost" data-a="again" id="edAgain" hidden>Log this again now</button>
 <button class="btn danger" data-a="edDelete" id="edDel" hidden>Delete this entry</button>
 </div></div>
 <div class="ovf"><button class="btn" data-a="edSave" id="edSaveBig">Save entry</button></div>
@@ -307,8 +330,9 @@ main.wrap{padding-top:12px}
 <div class="ovb"><div class="wrap" id="lsBody"></div></div>
 </div>
 
-<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
+<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><input class="in" id="dlgIn" hidden autocomplete="off" aria-label="Your answer"><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="ov" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockT" style="z-index:90;align-items:center;justify-content:center;padding:24px"><div class="card" style="padding:22px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center"><h2 id="lockT" style="font-size:22px">Health Log is locked</h2><p class="msg">Enter your PIN to open the log.</p><input class="in" id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" style="text-align:center;font-size:24px;letter-spacing:.3em"><p class="msg" id="pinMsg" role="status" style="color:#B42318;min-height:20px"></p><button class="btn" data-a="unlock">Unlock</button><button class="btn ghost" data-a="pinForgot">Forgot PIN?</button></div></div>
 
 <script>
 {
@@ -332,6 +356,8 @@ const GROUPS = [
 const AREAS = ['Head','Forehead','Temples','Back of head','Eyes','Jaw','Neck','Shoulders','Chest','Upper back','Lower back','Stomach','Lower belly','Arms','Hands','Hips','Legs','Knees','Feet','Whole body','Other'];
 const FTAGS = ['Caffeine','Dairy','Gluten','Sugar','Alcohol','Spicy','Fried or fatty','Processed','Big meal','Skipped meal'];
 const REST = ['Exhausted', 'Tired', 'Okay', 'Rested', 'Full of energy'];
+const WXC = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+const wxLine = w => w && num(w.p) ? Math.round(w.t) + '°F · ' + Math.round(w.p) + ' hPa · ' + WXC(w.code) : '';
 const ACTS = ['Walk','Yoga','Stretching','Swimming','Gym','Cycling','Housework','Gardening'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -386,7 +412,7 @@ function clean(entries) {
   for (const e of Object.values(entries || {})) {
     if (!e || typeof e !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(e.date) || !num(+e.min)) continue;
     const id = String(e.id || uid());
-    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, created: e.created, updated: e.updated };
+    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, wx: (e.wx && typeof e.wx === 'object') ? e.wx : undefined, created: e.created, updated: e.updated };
   }
   return out;
 }
@@ -397,7 +423,7 @@ function load() {
     else { const o = localStorage.getItem(K1); if (o) { store.entries = migrateV1(JSON.parse(o)); persist(); } }
     meta = Object.assign({ remind: true }, JSON.parse(localStorage.getItem(KM) || '{}'));
   } catch (e) { canStore = false; }
-  store.entries = store.entries || {}; store.lists = store.lists || {}; store.lists.symptoms = store.lists.symptoms || [];
+  store.entries = store.entries || {}; store.favs = Array.isArray(store.favs) ? store.favs : []; store.questions = Array.isArray(store.questions) ? store.questions : []; store.lists = store.lists || {}; store.lists.symptoms = store.lists.symptoms || [];
 }
 function persist() {
   try { localStorage.setItem(K2, JSON.stringify(store)); snapSoon(); return true; }
@@ -438,7 +464,7 @@ function sleepLine(s) {
 }
 const wakeList = s => (s?.wakes || []).filter(w => num(w.woke)).map(w => fmtTime(w.woke) + (num(w.back) ? '–' + fmtTime(w.back) : '')).join(', ');
 function dayStats(date) {
-  const es = byDate(date), pains = [], sevs = [], moods = [], stress = [], rested = []; let sleep = 0, water = 0;
+  const es = byDate(date), pains = [], sevs = [], moods = [], stress = [], rested = [], press = []; let sleep = 0, water = 0;
   es.forEach(e => {
     const d = e.d || {};
     if (has(e, 'pain') && num(d.pain?.v)) pains.push(d.pain.v);
@@ -446,19 +472,20 @@ function dayStats(date) {
     if (has(e, 'sleep')) sleep += sleepMin(d.sleep);
     if (has(e, 'water')) water += +d.water?.cups || 0;
     if (has(e, 'wake') && num(d.wake?.level)) rested.push(d.wake.level);
+    if (num(e.wx?.p)) press.push(e.wx.p);
     if (has(e, 'mood')) { if (num(d.mood?.mood)) moods.push(d.mood.mood); if (num(d.mood?.stress)) stress.push(d.mood.stress); }
   });
-  return { n: es.length, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress), rested: avg(rested) };
+  return { n: es.length, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress), rested: avg(rested), press: avg(press) };
 }
 function summary(e) {
   const d = e.d || {}, parts = [];
   for (const [c] of CATS) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
-    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '')).join(' · ');
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (num(s.end) ? ', lasted ' + fmtDur(span(e.min, s.end)) : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
     if (c === 'food') t = [v.text, (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = [v.name, v.dose].filter(Boolean).join(' ');
-    if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '');
+    if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '') + (v.relief?.effect ? ' · ' + v.relief.effect.toLowerCase() + ' after' + (num(v.relief.pain) ? ' (pain ' + v.relief.pain + ')' : '') : '');
     if (c === 'sleep') t = (num(v.start) ? fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (slept ' + hrs(sleepMin(v)) + ')' : '') + (wakeCount(v) ? ' · woke ' + wakeCount(v) + 'x' + (wakeList(v) ? ' (' + wakeList(v) + ')' : '') : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
     if (c === 'wake') t = (num(v.level) ? 'Rested ' + v.level + '/5 (' + REST[v.level - 1] + ')' : '') + (v.note ? ' · ' + v.note : '');
     if (c === 'mood') t = [num(v.mood) && 'Mood ' + v.mood + '/5', num(v.energy) && 'Energy ' + v.energy + '/5', num(v.stress) && 'Stress ' + v.stress + '/5'].filter(Boolean).join(' · ');
@@ -471,6 +498,13 @@ function summary(e) {
   }
   return parts;
 }
+function fmtDur(m) { if (m === null || !num(m)) return '–'; m = Math.round(m); return m < 60 ? m + ' min' : hrs(m); }
+function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
+function entCard(e, showDate) {
+  const p = summary(e), b = badge(e), c = e.cats[0] || 'note';
+  const kind = p.map(x => x.c === 'sym' && (e.d.sym || []).length > 1 ? (e.d.sym.length + ' symptoms') : CNAME[x.c]).join(' · ').toUpperCase();
+  return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="tm">' + (showDate ? '<span style="display:block;font-size:12px;color:var(--mut)">' + parse(e.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span>' : '') + fmtTime(e.min) + '</span><span class="st" style="background:' + CCOL[c] + '"></span><span class="bd"><span class="k">' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span>' + (e.wx ? '<span class="wx">' + esc(wxLine(e.wx)) + '</span>' : '') + '</span>' + (b === null ? '<span></span>' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
+}
 function badge(e) { const d = e.d || {}, v = []; if (has(e, 'pain') && num(d.pain?.v)) v.push(d.pain.v); if (has(e, 'sym')) (d.sym || []).forEach(s => num(s.sev) && v.push(s.sev)); return v.length ? Math.max(...v) : null; }
 
 let toastT;
@@ -478,9 +512,19 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false
 function ask(text, yes, danger) {
   return new Promise(res => {
     $('dlgT').textContent = text; $('dlgYes').textContent = yes || 'OK'; $('dlgYes').className = 'btn' + (danger ? ' danger' : '');
-    $('dlg').hidden = false; $('dlgYes').focus();
+    $('dlgIn').hidden = true; $('dlg').hidden = false; $('dlgYes').focus();
     const done = v => { $('dlg').hidden = true; $('dlgYes').onclick = $('dlgNo').onclick = null; res(v); };
     $('dlgYes').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+  });
+}
+
+function askText(text, ph, o = {}) {
+  return new Promise(res => {
+    const i = $('dlgIn'); $('dlgT').textContent = text; i.hidden = false; i.value = o.value || ''; i.placeholder = ph || '';
+    i.type = o.pin ? 'password' : 'text'; i.inputMode = o.pin ? 'numeric' : 'text';
+    $('dlgYes').textContent = o.yes || 'OK'; $('dlgYes').className = 'btn'; $('dlg').hidden = false; setTimeout(() => i.focus(), 60);
+    const done = v => { $('dlg').hidden = true; i.hidden = true; i.value = ''; $('dlgYes').onclick = $('dlgNo').onclick = i.onkeydown = null; res(v); };
+    $('dlgYes').onclick = () => done(i.value.trim()); $('dlgNo').onclick = () => done(null); i.onkeydown = e => { if (e.key === 'Enter') done(i.value.trim()); };
   });
 }
 
@@ -522,16 +566,42 @@ function renderToday() {
   const s = dayStats(cur);
   $('tStats').innerHTML = [[r1(s.pain), 'Avg pain'], [s.sleep ? hrs(s.sleep) : '–', 'Sleep'], [s.water || '–', 'Water'], [s.mood === null ? '–' : r1(s.mood) + '/5', 'Mood']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
   const es = byDate(cur);
-  $('tList').innerHTML = es.length ? es.map(e => {
-    const p = summary(e), b = badge(e), c = e.cats[0] || 'note';
-    const kind = p.map(x => x.c === 'sym' && (e.d.sym || []).length > 1 ? (e.d.sym.length + ' symptoms') : CNAME[x.c]).join(' · ').toUpperCase();
-    return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="tm">' + fmtTime(e.min) + '</span><span class="st" style="background:' + CCOL[c] + '"></span><span class="bd"><span class="k">' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span></span>' + (b === null ? '<span></span>' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
-  }).join('') : '<div class="empty">Nothing logged ' + (cur === t ? 'yet today' : 'on this day') + '.<br>Tap <b>+ Add entry</b> to start.</div>';
+  $('tList').innerHTML = es.length ? es.map(e => entCard(e)).join('') : '<div class="empty">Nothing logged ' + (cur === t ? 'yet today' : 'on this day') + '.<br>Tap <b>+ Add entry</b> to start.</div>';
+  const past = all().map(tsOf).filter(x => x <= Date.now() + 60000), last = past.length ? Math.max(...past) : null;
+  $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button>' : '';
+  $('favChips').innerHTML = store.favs.map(f => '<button class="chip" data-a="fav" data-v="' + esc(f.id) + '" style="border-color:#B45309;color:var(--ink)">★ ' + esc(f.name) + '</button>').join('');
+  renderFollow();
   banners();
 }
 
+/* ================= medicine follow-up ================= */
+let fPain = null, followId = null;
+function pendingFollow() {
+  const now = Date.now();
+  return all().filter(e => has(e, 'med') && e.d.med?.name && !e.d.med.relief?.effect && !e.d.med.noFollow && now - tsOf(e) >= 30 * 60000 && now - tsOf(e) <= DAY).sort((a, b) => tsOf(b) - tsOf(a))[0];
+}
+function renderFollow() {
+  const e = cur === todayId() ? pendingFollow() : null;
+  if (!e) { $('tFollow').innerHTML = ''; followId = null; return; }
+  if (followId !== e.id) { followId = e.id; fPain = null; }
+  const m = e.d.med;
+  $('tFollow').innerHTML = '<div class="card box" style="border:2px solid #7C3AED;display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Did it help?</b><p class="msg" style="color:var(--ink)">You took <b>' + esc([m.name, m.dose].filter(Boolean).join(' ')) + '</b> at ' + fmtTime(e.min) + (e.date !== todayId() ? ' yesterday' : '') + '. How is the pain now? (optional)</p>'
+    + '<div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div>'
+    + '<div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div>'
+    + '<button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Not now</button></div>';
+}
+
 /* ================= calendar ================= */
+function renderSearch() {
+  const q = $('q').value.trim().toLowerCase();
+  $('calBody').hidden = !!q;
+  if (!q) { $('qRes').innerHTML = ''; return; }
+  const hits = all().filter(e => (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase().includes(q)).sort((a, b) => tsOf(b) - tsOf(a));
+  $('qRes').innerHTML = '<p class="msg" style="margin:0 4px 4px">' + (hits.length ? hits.length + ' entr' + (hits.length === 1 ? 'y' : 'ies') + ' found' + (hits.length > 150 ? ', showing the newest 150' : '') : 'Nothing found') + '</p>' + hits.slice(0, 150).map(e => entCard(e, true)).join('');
+}
+let qT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(renderSearch, 150); });
 function renderCal() {
+  renderSearch();
   const [y, m] = mon.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
   $('oTitle').textContent = 'Calendar'; $('oSub').textContent = ''; $('oExtra').innerHTML = '';
   $('cMon').textContent = MON[m - 1] + ' ' + y;
@@ -556,8 +626,9 @@ function analyze(days) {
   const stats = dayIds.map(id => ({ id, ...dayStats(id) }));
   const logged = stats.filter(s => s.n).length;
   const symCount = {};
-  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [] }).n++; if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
-  const meds = {};
+  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [] }).n++; if (num(s.end)) symCount[k].dur.push(span(e.min, s.end)); if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
+  const meds = {}, eff = {};
+  es.forEach(e => { const r = e.d?.med?.relief; if (has(e, 'med') && e.d.med?.name && r?.effect) { const k = e.d.med.name.trim(); const x = eff[k] = eff[k] || { n: 0, better: 0, pains: [] }; x.n++; if (r.effect === 'Better') x.better++; if (num(r.pain)) x.pains.push(r.pain); } });
   es.forEach(e => { if (has(e, 'med') && e.d.med?.name) { const k = e.d.med.name.trim(); meds[k] = (meds[k] || 0) + 1; } if (has(e, 'supp') && e.d.supp?.name) { const k = e.d.supp.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; } });
   const pats = [];
   if (logged >= 14) {
@@ -588,12 +659,13 @@ function analyze(days) {
       if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= 1) pats.push({ strong: a.length >= 6 && Math.abs(d) >= 1.5, score: Math.abs(d) / 5, text: label + ', pain averages ' + r1(avg(a)) + ' vs ' + r1(avg(b)) + ' otherwise', count: a.length + ' vs ' + b.length + ' days' }); }
     };
     dayPair('On days after less than 6 hours of sleep', s => s.sleep ? s.sleep < 360 : null);
+    dayPair('On days the air pressure dropped 5+ hPa from the day before', (s, i) => i > 0 && s.press !== null && stats[i - 1].press !== null ? stats[i - 1].press - s.press >= 5 : null);
     dayPair('On mornings you woke up tired (1 or 2 out of 5)', s => s.rested === null ? null : s.rested <= 2);
     dayPair('On high-stress days (4 or 5 out of 5)', s => s.stress === null ? null : s.stress >= 4);
     dayPair('On days with fewer than 4 cups of water', s => s.n ? s.water < 4 : null);
   }
   pats.sort((a, b) => b.score - a.score);
-  return { start, end, es, stats, logged, symCount, meds, pats: pats.slice(0, 8) };
+  return { start, end, es, stats, logged, symCount, meds, eff, pats: pats.slice(0, 8) };
 }
 function renderIns() {
   $('oTitle').textContent = 'Insights'; $('oSub').textContent = '';
@@ -613,8 +685,10 @@ function renderIns() {
       const b = new Array(8).fill(0); S.times.forEach(t => { const d = new Date(t); b[Math.floor(d.getHours() / 3)]++; }); const mx = Math.max(...b);
       return '<span>' + esc(n) + '</span>' + b.map(v => '<i style="background:' + shade[v ? Math.ceil(v / mx * 4) : 0] + '" title="' + v + '"></i>').join('');
     }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div>';
-    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td></tr>').join('') + '</tbody></table></div>';
+    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table></div>';
   }
+  const ef = Object.entries(A.eff).sort((a, b) => b[1].n - a[1].n);
+  if (ef.length) h += '<div class="card box"><h3>Did medicines help?</h3><table class="tbl"><thead><tr><th>Medicine</th><th class="n">Rated</th><th class="n">Helped</th><th class="n">Pain after</th></tr></thead><tbody>' + ef.map(([n, x]) => '<tr><td>' + esc(n) + '</td><td class="n">' + x.n + '</td><td class="n">' + Math.round(x.better / x.n * 100) + '%</td><td class="n">' + r1(avg(x.pains)) + '</td></tr>').join('') + '</tbody></table></div>';
   h += '<div class="lab" style="margin:6px 4px 8px">Patterns worth a look</div>';
   if (A.logged < 14) h += '<div class="card box"><p class="msg">Patterns appear after at least 14 days with entries in this period. So far: ' + A.logged + '.' + (range < 30 ? ' Try a longer period.' : '') + '</p></div>';
   else if (!A.pats.length) h += '<div class="card box"><p class="msg">No clear patterns yet. Keep logging foods, medicines, sleep and stress so the app has more to compare.</p></div>';
@@ -630,6 +704,10 @@ async function renderData() {
   $('dStats').innerHTML = [[es.length, 'entries'], [days, 'days logged'], [last ? Math.floor((Date.now() - last) / DAY) + ' d' : 'never', 'since backup']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
   $('dLast').textContent = last ? 'Last: ' + new Date(last).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Save to iCloud Drive · no backup yet';
   $('swRemind').setAttribute('aria-checked', meta.remind !== false); $('swVis').setAttribute('aria-checked', meta.remind !== false);
+  $('swWx').setAttribute('aria-checked', !!meta.weather); $('swWxVis').setAttribute('aria-checked', !!meta.weather);
+  $('pinT').textContent = meta.pin ? 'Change PIN' : 'Lock with a PIN'; $('pinSub').textContent = meta.pin ? 'PIN lock is on' : 'Ask for a PIN when the app opens'; $('pinOffRow').hidden = !meta.pin;
+  const oq = store.questions.filter(x => !x.done).length; $('qSub').textContent = oq ? oq + ' open question' + (oq > 1 ? 's' : '') + ' · printed in the doctor report' : 'Printed in the doctor report';
+  $('favSub').textContent = store.favs.length ? store.favs.length + ' saved' : 'Saved entries you log often';
   $('dListsSub').textContent = store.lists.symptoms.length ? store.lists.symptoms.length + ' added' : 'None added yet';
   try {
     const keys = (await snapOp('readonly', st => st.getAllKeys())).sort().reverse();
@@ -646,7 +724,7 @@ async function sendFile(name, text, type) {
   try { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return 'ok'; } catch (e) { return 'fail'; }
 }
 async function backup() {
-  const body = JSON.stringify({ app: 'daily-health-log', version: 2, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists });
+  const body = JSON.stringify({ app: 'daily-health-log', version: 3, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions });
   const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
   if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); toast('Backup made'); }
   else toast(r === 'cancel' ? 'Backup cancelled' : 'Backup could not be made');
@@ -654,8 +732,8 @@ async function backup() {
 }
 function readBackup(j) {
   if (!j || j.app !== 'daily-health-log') throw 0;
-  if (j.version === 1 || j.days) return { entries: migrateV1(j.days), lists: { symptoms: [] } };
-  return { entries: clean(j.entries), lists: { symptoms: Array.isArray(j.lists?.symptoms) ? j.lists.symptoms.filter(s => typeof s === 'string') : [] } };
+  if (j.version === 1 || j.days) return { entries: migrateV1(j.days), lists: { symptoms: [] }, favs: [], questions: [] };
+  return { entries: clean(j.entries), lists: { symptoms: Array.isArray(j.lists?.symptoms) ? j.lists.symptoms.filter(s => typeof s === 'string') : [] }, favs: Array.isArray(j.favs) ? j.favs.filter(f => f && f.id && f.name && Array.isArray(f.cats)) : [], questions: Array.isArray(j.questions) ? j.questions.filter(q => q && q.id && typeof q.text === 'string') : [] };
 }
 async function fileJSON(input) { const f = input.files[0]; input.value = ''; if (!f) return null; try { return JSON.parse(await f.text()); } catch (e) { toast('That file could not be read'); return null; } }
 $('fRestore').addEventListener('change', async e => {
@@ -663,13 +741,15 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; persist(); toast('Log restored'); render();
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; persist(); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   let added = 0; for (const [id, v] of Object.entries(b.entries)) if (!store.entries[id]) { store.entries[id] = v; added++; }
   b.lists.symptoms.forEach(s => { if (!store.lists.symptoms.includes(s)) store.lists.symptoms.push(s); });
+  b.favs.forEach(f => { if (!store.favs.some(x => x.id === f.id)) store.favs.push(f); });
+  b.questions.forEach(q => { if (!store.questions.some(x => x.id === q.id)) store.questions.push(q); });
   persist(); toast(added + ' entries added'); render();
 });
 function csv() {
@@ -677,11 +757,11 @@ function csv() {
   const rows = [['Date', 'Time', 'Category', 'Item', 'Value', 'Details', 'Entry ID']];
   all().sort((a, b) => tsOf(a) - tsOf(b)).forEach(e => {
     const d = e.d || {}, T = fmtTime(e.min), P = (c, i, v, x) => rows.push([e.date, T, c, i, v, x, e.id]);
-    if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, s.area));
+    if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, [s.area, num(s.end) ? 'ended ' + fmtTime(s.end) + ', lasted ' + fmtDur(span(e.min, s.end)) : ''].filter(Boolean).join('; ')));
     if (has(e, 'pain')) P('Pain', 'Overall pain', d.pain?.v, d.pain?.area);
     if (has(e, 'food')) P('Food & drink', d.food?.text, '', (d.food?.tags || []).join('; '));
     if (has(e, 'supp')) P('Supplement', d.supp?.name, d.supp?.dose, '');
-    if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, d.med?.withFood ? 'with food' : '');
+    if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, [d.med?.withFood ? 'with food' : '', d.med?.relief?.effect ? 'felt ' + d.med.relief.effect.toLowerCase() + ' after' + (num(d.med.relief.pain) ? ' (pain ' + d.med.relief.pain + ')' : '') : ''].filter(Boolean).join('; '));
     if (has(e, 'sleep')) P('Sleep', 'Hours asleep', r1(sleepMin(d.sleep) / 60), (num(d.sleep?.start) ? 'In bed ' + fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (awakeMin(d.sleep) ? '; awake ' + awakeMin(d.sleep) + ' min' : '') + (wakeCount(d.sleep) ? '; woke ' + wakeCount(d.sleep) + 'x' + (wakeList(d.sleep) ? ' (' + wakeList(d.sleep) + ')' : '') : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : ''));
     if (has(e, 'wake')) P('Waking up', 'Rested', d.wake?.level, [num(d.wake?.level) ? REST[d.wake.level - 1] + ' (1 exhausted - 5 full of energy)' : '', d.wake?.note].filter(Boolean).join('; '));
     if (has(e, 'mood')) ['mood', 'energy', 'stress'].forEach(k => num(d.mood?.[k]) && P('Mood', k[0].toUpperCase() + k.slice(1), d.mood[k], 'out of 5'));
@@ -690,12 +770,13 @@ function csv() {
     if (has(e, 'act')) P('Activity', d.act?.text, d.act?.minutes, [d.act?.intensity, d.act?.after].filter(Boolean).join('; '));
     if (has(e, 'cycle')) P('Cycle', 'Flow', d.cycle?.flow, d.cycle?.note);
     if (has(e, 'note')) P('Note', '', '', d.note?.text);
+    if (e.wx && num(e.wx.p)) { P('Weather', 'Temperature (F)', r1(e.wx.t), ''); P('Weather', 'Air pressure (hPa)', r1(e.wx.p), 'sea level'); P('Weather', 'Humidity (%)', e.wx.h, ''); P('Weather', 'Conditions', WXC(e.wx.code), ''); }
   });
   return '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n') + '\n';
 }
 function analysisJSON() {
-  const events = all().sort((a, b) => tsOf(a) - tsOf(b)).map(e => ({ id: e.id, date: e.date, time: pad(Math.floor(e.min / 60)) + ':' + pad(e.min % 60), timestamp: new Date(tsOf(e)).toISOString(), categories: e.cats, data: e.d }));
-  return JSON.stringify({ app: 'daily-health-log', format: 'analysis', version: 2, exportedAt: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), events }, null, 1);
+  const events = all().sort((a, b) => tsOf(a) - tsOf(b)).map(e => ({ id: e.id, date: e.date, time: pad(Math.floor(e.min / 60)) + ':' + pad(e.min % 60), timestamp: new Date(tsOf(e)).toISOString(), categories: e.cats, data: e.d, weather: e.wx || null }));
+  return JSON.stringify({ app: 'daily-health-log', format: 'analysis', version: 3, exportedAt: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), events }, null, 1);
 }
 
 /* ================= report ================= */
@@ -706,9 +787,13 @@ function renderReport() {
   const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
   let h = '<h1>Health log report</h1><p class="msg" style="color:#56636F">' + f(A.start) + ' to ' + f(A.end) + ' · made ' + f(todayId()) + '</p>';
   h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
-  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  const oq = store.questions.filter(x => !x.done);
+  if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
+  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
   const md = Object.entries(A.meds).sort((a, b) => b[1] - a[1]);
   h += '<h2>Medicines and supplements</h2>' + (md.length ? '<table class="tbl"><thead><tr><th>Name</th><th class="n">Times taken</th></tr></thead><tbody>' + md.map(([n, c]) => '<tr><td>' + esc(n) + '</td><td class="n">' + c + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  const ef = Object.entries(A.eff);
+  if (ef.length) h += '<h2>Did medicines help?</h2><table class="tbl"><thead><tr><th>Medicine</th><th class="n">Times rated</th><th class="n">Helped</th><th class="n">Avg pain after</th></tr></thead><tbody>' + ef.map(([n, x]) => '<tr><td>' + esc(n) + '</td><td class="n">' + x.n + '</td><td class="n">' + Math.round(x.better / x.n * 100) + '%</td><td class="n">' + r1(avg(x.pains)) + '</td></tr>').join('') + '</tbody></table>';
   h += '<h2>Patterns noticed</h2>' + (A.pats.length ? '<ul style="margin:0;padding-left:18px">' + A.pats.map(p => '<li style="margin-bottom:6px">' + esc(p.text) + ' <span style="color:#56636F">(' + esc(p.count) + ')</span></li>').join('') + '</ul><p class="msg" style="color:#56636F;margin-top:6px">Patterns come from the patient’s own entries and are not a diagnosis.</p>' : '<p class="msg">Not enough data for patterns yet.</p>');
   h += '<h2>Day by day</h2><table class="tbl"><thead><tr><th>Date</th><th class="n">Pain</th><th class="n">Sleep</th><th>Symptoms</th></tr></thead><tbody>' + A.stats.filter(s => s.n).reverse().map(s => {
     const ss = {}; byDate(s.id).forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(x => ss[x.name] = Math.max(ss[x.name] ?? -1, num(x.sev) ? x.sev : -1)));
@@ -745,10 +830,11 @@ function syncWhen() {
   const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
   $('edSaveBig').textContent = 'Save entry · ' + fmtTime(draft.min);
 }
-function openEditor(e, cat) {
+function openEditor(e, cat, fav) {
   if (e) draft = JSON.parse(JSON.stringify(e));
+  else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
-  dirty = false; $('edT').textContent = e ? 'Edit entry' : 'New entry'; $('edDel').hidden = !e;
+  dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
   if (cat === 'sym' && !e) defaults('sym');
   $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
   renderCats(); renderSecs(); requestAnimationFrame(setWheel);
@@ -759,7 +845,7 @@ function defaults(c) {
   if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: { start: 1380, end: Math.min(draft.min, 1439), quality: null, wakes: [] }, wake: { level: null, note: '' }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 function renderCats() {
-  $('edCats').innerHTML = CATS.map(([c, l]) => '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + draft.cats.includes(c) + '">' + (draft.cats.includes(c) ? '✓ ' : '') + esc(l) + '</button>').join('');
+  $('edCats').innerHTML = CATS.filter(([c]) => c !== 'cycle' || draft.cats.includes('cycle')).map(([c, l]) => '<button class="chip" data-a="cat" data-v="' + c + '" aria-pressed="' + draft.cats.includes(c) + '">' + (draft.cats.includes(c) ? '✓ ' : '') + esc(l) + '</button>').join('');
 }
 const opt = (list, v, ph) => '<option value="">' + ph + '</option>' + list.map(a => '<option' + (a === v ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
 const scale = (f, v) => '<div class="scale">' + TINT.map((c, i) => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (v === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>';
@@ -778,11 +864,11 @@ function renderSecs() {
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3>' + esc(l) + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Where<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label></div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Where<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + timeIn('sym.' + i + '.end', s.end, 'When did it end? (leave empty if still going)') + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
     if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Where (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
     if (c === 'food') h += txt('food.text', v.text, 'What did you eat or drink?', 'dlFood', 'e.g. oatmeal, coffee') + dl('dlFood', S.food) + '<span class="fl" style="font-size:13px">Tags (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
     if (c === 'supp') h += txt('supp.name', v.name, 'Supplement', 'dlSupp', 'e.g. Vitamin D') + dl('dlSupp', S.supp) + txt('supp.dose', v.dose, 'Amount', null, 'e.g. 2000 IU');
-    if (c === 'med') h += txt('med.name', v.name, 'Medicine', 'dlMed', 'e.g. Ibuprofen') + dl('dlMed', S.med) + txt('med.dose', v.dose, 'Dose', null, 'e.g. 200 mg') + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="med.withFood" data-bool="1" ' + (v.withFood ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Taken with food</label>';
+    if (c === 'med') h += txt('med.name', v.name, 'Medicine', 'dlMed', 'e.g. Ibuprofen') + dl('dlMed', S.med) + txt('med.dose', v.dose, 'Dose', null, 'e.g. 200 mg') + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="med.withFood" data-bool="1" ' + (v.withFood ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Taken with food</label><span class="fl" style="font-size:13px">Did it help? (or answer later on Today)</span>' + seg('med.relief.effect', v.relief?.effect, ['Better', 'Same', 'Worse']);
     if (c === 'sleep') { const W = v.wakes || [];
       h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Went to sleep') + timeIn('sleep.end', v.end, 'Woke up for the day') + '</div>'
         + '<span class="fl" style="font-size:13px;margin-top:4px">Woke up during the night?</span>'
@@ -818,12 +904,78 @@ function saveEntry() {
   const d = {}; cats.forEach(c => d[c] = draft.d[c]);
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
+  if (old?.wx && old.date === draft.date && Math.floor(old.min / 60) === Math.floor(draft.min / 60)) store.entries[id].wx = old.wx;
   if (!persist()) return;
+  if (!store.entries[id].wx) addWeather(id);
   const skipped = draft.cats.length - cats.length;
   $('ed').hidden = true; cur = draft.date; draft = null;
   toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
   if (tab !== 'today') setTab('today'); else render();
 }
+function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; } (x.sym || []).forEach(s => delete s.end); return x; }
+async function saveFav() {
+  readWheel(); const cats = draft.cats.filter(hasData);
+  if (!cats.length) { toast('Fill something in first'); return; }
+  const sug = cats.map(c => CNAME[c]).join(' + ');
+  const name = await askText('Name this favorite. It becomes a button on Today.', 'e.g. Morning routine', { value: sug, yes: 'Save' });
+  if (!name) return;
+  const d = {}; cats.forEach(c => d[c] = draft.d[c]);
+  store.favs.push({ id: uid(), name: name.slice(0, 40), cats, d: cleanCopy(null, d) }); persist(); toast('Saved as a favorite');
+}
+function logAgain() {
+  draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx;
+  $('edT').textContent = 'New entry (copy)'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); $('ed').querySelector('.ovb').scrollTop = 0; toast('Copied. Check the time, then Save.');
+}
+
+/* ================= weather ================= */
+function getPos() { return new Promise((res, rej) => { if (!navigator.geolocation) return rej(new Error('none')); navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), rej, { maximumAge: 30 * 60000, timeout: 10000, enableHighAccuracy: false }); }); }
+async function addWeather(id) {
+  const e = store.entries[id]; if (!meta.weather || !e || !navigator.onLine) return;
+  const age = Date.now() - tsOf(e); if (age > 90 * DAY || age < -DAY) return;
+  let pos; try { pos = await getPos(); meta.loc = pos; saveMeta(); } catch (x) { pos = meta.loc; }
+  if (!pos) return;
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + pos.lat + '&longitude=' + pos.lon + '&hourly=temperature_2m,relative_humidity_2m,pressure_msl,weather_code&temperature_unit=fahrenheit&timezone=auto&start_date=' + e.date + '&end_date=' + e.date);
+    if (!r.ok) return; const H = (await r.json()).hourly, i = Math.floor(e.min / 60);
+    if (!H || !num(H.pressure_msl?.[i])) return;
+    const cur2 = store.entries[id]; if (!cur2) return;
+    cur2.wx = { t: H.temperature_2m[i], h: H.relative_humidity_2m[i], p: H.pressure_msl[i], code: H.weather_code[i] };
+    persist(); if (tab === 'today' && $('ed').hidden) renderToday();
+  } catch (x) {}
+}
+
+/* ================= PIN lock ================= */
+async function hashPin(pin, salt) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function checkPin(p) { return !!meta.pin && await hashPin(p, meta.pin.salt) === meta.pin.hash; }
+function lockNow() { if (!meta.pin) return; $('pinIn').value = ''; $('pinMsg').textContent = ''; $('lock').hidden = false; setTimeout(() => $('pinIn').focus(), 80); }
+async function newPin() {
+  const a = await askText('Choose a PIN of 4 to 8 digits. If you forget it, you will need a backup to get your log back.', 'New PIN', { pin: true, yes: 'Next' });
+  if (a === null) return false; if (!/^\d{4,8}$/.test(a)) { toast('Use 4 to 8 digits'); return false; }
+  const b = await askText('Type the same PIN again.', 'New PIN', { pin: true, yes: 'Turn on' });
+  if (b !== a) { if (b !== null) toast('The PINs did not match'); return false; }
+  const salt = uid(); meta.pin = { salt, hash: await hashPin(a, salt) }; saveMeta(); toast('PIN lock is on'); render(); return true;
+}
+async function unlock() { if (await checkPin($('pinIn').value)) { $('lock').hidden = true; $('pinIn').value = ''; render(); } else { $('pinMsg').textContent = 'Wrong PIN. Try again.'; $('pinIn').value = ''; $('pinIn').focus(); } }
+$('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+/* ================= sheets ================= */
+let shMode = 'sym';
+function renderSheet() {
+  const T = { sym: 'My own symptoms', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders' };
+  $('lsT').textContent = T[shMode]; let h = '';
+  if (shMode === 'sym') { const L = store.lists.symptoms; h = (L.length ? '<div class="card" style="overflow:hidden">' + L.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="lsDel" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">You have not added any symptoms of your own yet. Add them from the symptom search when logging.</p>') + '<p class="msg">Removing a symptom from this list does not change entries already saved.</p>'; }
+  if (shMode === 'fav') h = (store.favs.length ? '<div class="card" style="overflow:hidden">' + store.favs.map(f => '<div class="row2"><span class="t"><b>★ ' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span><button class="chip" data-a="favDel" data-v="' + esc(f.id) + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">No favorites yet.</p>') + '<p class="msg">To make one, fill in an entry and tap <b>★ Save as a favorite</b>. Favorites show as buttons on Today, so one tap fills everything in.</p>';
+  if (shMode === 'q') h = '<div style="display:flex;gap:8px"><input class="in" id="qIn" placeholder="e.g. Is it safe to take ibuprofen daily?" autocomplete="off" aria-label="New question"><button class="btn" data-a="qAdd">Add</button></div>'
+    + (store.questions.length ? '<div class="card" style="overflow:hidden">' + store.questions.map(q => '<div class="qrow"><input type="checkbox" data-q="' + esc(q.id) + '" ' + (q.done ? 'checked' : '') + ' aria-label="Asked"><span style="flex:1;' + (q.done ? 'text-decoration:line-through;color:var(--mut)' : '') + '">' + esc(q.text) + '</span><button class="chip" data-a="qDel" data-v="' + esc(q.id) + '">Remove</button></div>').join('') + '</div>' : '')
+    + '<p class="msg">Questions that are not ticked are printed at the top of the doctor report. Tick them once they are answered.</p>';
+  if (shMode === 'rem') h = '<p class="msg" style="color:var(--ink);font-size:16px">This app cannot send notifications by itself, so the iPhone does the reminding. It takes about a minute.</p>'
+    + '<div class="card box"><h3>Using the Reminders app</h3><ol class="steps"><li>Open <b>Reminders</b> and tap <b>New Reminder</b>.</li><li>Type <b>Log in Health Log</b>.</li><li>Tap <b>Details</b>, turn on <b>Date</b> and <b>Time</b>, and pick a time, like 9:00 AM.</li><li>Tap <b>Repeat</b> and choose <b>Daily</b>.</li><li>Tap <b>Add</b>. Repeat for other times, like 2:00 PM and 9:00 PM.</li></ol></div>'
+    + '<div class="card box"><h3>When the reminder comes</h3><p class="msg" style="color:var(--ink)">Open the log from the <b>Health Log icon</b> on the Home Screen. Do not open it from a web link: that opens Safari, which keeps a separate, empty log.</p></div>';
+  $('lsBody').innerHTML = h;
+}
+$('lsBody').addEventListener('change', e => { const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
+$('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-a=qAdd]').click(); } });
+
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
 
 $('ed').addEventListener('input', e => {
@@ -855,12 +1007,6 @@ function renderPicker() {
   $('spBtn').textContent = spSel.size ? 'Add ' + spSel.size + ' symptom' + (spSel.size > 1 ? 's' : '') : 'Add symptoms';
 }
 $('spQ').addEventListener('input', renderPicker);
-
-/* ================= my lists ================= */
-function renderLists() {
-  const L = store.lists.symptoms;
-  $('lsBody').innerHTML = (L.length ? '<div class="card" style="overflow:hidden">' + L.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="lsDel" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">You have not added any symptoms of your own yet. Add them from the symptom search when logging.</p>') + '<p class="msg">Removing a symptom from this list does not change entries already saved.</p>';
-}
 
 /* ================= clicks ================= */
 document.addEventListener('click', async ev => {
@@ -904,22 +1050,37 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; store.lists = store.lists || { symptoms: [] }; persist(); toast('Copy restored'); render(); } break; }
-    case 'lists': renderLists(); $('ls').hidden = false; break;
+    case 'sheet': shMode = v; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
+    case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
+    case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
+    case 'fav': { const f = store.favs.find(x => x.id === v); if (f) openEditor(null, null, f); break; }
+    case 'favSave': saveFav(); break;
+    case 'again': logAgain(); break;
+    case 'fPain': fPain = fPain === +v ? null : +v; renderFollow(); break;
+    case 'relief': { const e = store.entries[followId]; if (e) { e.d.med.relief = { effect: v, pain: fPain, at: Date.now() }; persist(); toast('Noted: ' + v.toLowerCase()); fPain = null; renderToday(); } break; }
+    case 'fSkip': { const e = store.entries[followId]; if (e) { e.d.med.noFollow = true; persist(); renderToday(); } break; }
+    case 'wx': if (meta.weather) { meta.weather = false; saveMeta(); render(); } else { try { meta.loc = await getPos(); meta.weather = true; saveMeta(); toast('Weather will be added to new entries'); } catch (e) { toast('Location permission was not given'); } render(); } break;
+    case 'pin': if (!meta.pin) { await newPin(); } else { const c = await askText('Enter your current PIN.', 'Current PIN', { pin: true }); if (c === null) break; if (!await checkPin(c)) { toast('Wrong PIN'); break; } const old = meta.pin; if (!await newPin()) { meta.pin = old; saveMeta(); } } break;
+    case 'pinOff': { const c = await askText('Enter your current PIN to turn the lock off.', 'Current PIN', { pin: true, yes: 'Turn off' }); if (c === null) break; if (await checkPin(c)) { delete meta.pin; saveMeta(); toast('PIN lock is off'); render(); } else toast('Wrong PIN'); break; }
+    case 'unlock': unlock(); break;
+    case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [] }; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); break;
-    case 'lsDel': store.lists.symptoms.splice(+v, 1); persist(); renderLists(); break;
+    case 'lsDel': store.lists.symptoms.splice(+v, 1); persist(); renderSheet(); break;
   }
 });
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
 $('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
 $('tToday').addEventListener('click', () => { cur = todayId(); render(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) $('ls').hidden = true; else if (!$('ed').hidden) closeEditor(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && $('ed').hidden) render(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) { $('ls').hidden = true; render(); } else if (!$('ed').hidden) closeEditor(); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (meta.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow(); if ($('ed').hidden) render(); });
 
 /* ================= start ================= */
 load(); buildWheel();
 { const fit = () => { const h = innerHeight - $('dock').getBoundingClientRect().top; document.documentElement.style.setProperty('--dockH', Math.max(200, Math.round(h)) + 'px'); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('dock')); setTimeout(fit, 50); }
 if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
-setTab('today'); snapSoon();
+lockNow(); setTab('today'); snapSoon();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

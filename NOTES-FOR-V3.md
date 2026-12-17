@@ -1,12 +1,20 @@
-# Notes for v3
+# Version notes
 
-Planned changes for the next version of the Health Log app.
+## v3 (done)
 
-## To do
+- [x] Removed the **Cycle** button. Cycle entries saved earlier still open, export and print.
+- [x] "Did it help?" follow-up on Today, 30 minutes to 24 hours after a medicine. Results show in Insights and the doctor report.
+- [x] Favorites (★ Save as a favorite) shown as one-tap buttons on Today, and "Log this again now" when editing an entry.
+- [x] Symptom end time, with average length in Insights and the doctor report.
+- [x] Optional weather and air pressure on new entries (Open-Meteo, no account). Off until turned on in My data.
+- [x] Search all entries (Calendar tab).
+- [x] Questions for my doctor (My data), printed in the doctor report.
+- [x] Optional PIN lock (My data). It is a privacy screen, not encryption.
+- [x] Reminders guide (My data) and "Last entry ... ago" on Today.
 
-- [ ] Remove the **Cycle** category. It does not apply to the person using the app.
-  - Take it out of the category chips in Add entry, the CSV export and the doctor report.
-  - Keep any Cycle entries that were already saved, so old data and backups still open without errors.
+## Ideas for later
+
+- Add new ideas here.
 
 ## Keep in mind
 
