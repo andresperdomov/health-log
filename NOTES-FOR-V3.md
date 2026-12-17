@@ -1,5 +1,9 @@
 # Version notes
 
+## v8 (done)
+
+- [x] Food & drink, Supplements and Medicine hold several items per entry (+ Add another…, ✕ to remove). Stored as `items: [...]`; older one-item entries and favorites still read correctly and convert when edited. Tags are per meal; "Did it help?" covers all medicines in the entry. Saved buttons fill the row being typed in, or a new row.
+
 ## v7 (done)
 
 - [x] Faster with big logs: day grouping, daily totals, search text and Insights are cached until data changes; pattern search uses a binary search. A year of ~6,500 entries: Insights 610 ms → 141 ms.

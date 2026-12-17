@@ -625,9 +625,9 @@ function summary(e) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
     if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (num(s.end) ? ', lasted ' + fmtDur(span(e.min, s.end)) : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
-    if (c === 'food') t = [v.text, (v.tags || []).join(', ')].filter(Boolean).join(' · ');
-    if (c === 'supp') t = [v.name, v.dose].filter(Boolean).join(' ');
-    if (c === 'med') t = [v.name, v.dose].filter(Boolean).join(' ') + (v.withFood ? ', with food' : '') + (v.relief?.effect ? ' · ' + v.relief.effect.toLowerCase() + ' after' + (num(v.relief.pain) ? ' (pain ' + v.relief.pain + ')' : '') : '');
+    if (c === 'food') t = [foodItems(v).map(x => x.text.trim()).join(', '), (v.tags || []).join(', ')].filter(Boolean).join(' · ');
+    if (c === 'supp') t = suppItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', ');
+    if (c === 'med') t = medItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ') + (x.withFood ? ' (with food)' : '')).join(' + ') + (v.relief?.effect ? ' · ' + v.relief.effect.toLowerCase() + ' after' + (num(v.relief.pain) ? ' (pain ' + v.relief.pain + ')' : '') : '');
     if (c === 'sleep' && sleepKind(v) === 'nap') t = 'Nap' + (num(v.start) && num(v.end) ? ' · ' + fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (' + hrs(sleepMin(v)) + ')' : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
     else if (c === 'sleep') t = 'Night of ' + nightLabel(nightOf(e)) + (num(v.lights) ? ' · lights out ' + fmtTime(v.lights) : '') + (num(v.start) ? ' · asleep ' + fmtTime(v.start) + ', up ' + fmtTime(v.end) + ' (slept ' + hrs(sleepMin(v)) + ')' : '') + (v.music ? ' · music ' + (v.musicMin || 30) + ' min' : '') + (wakeCount(v) ? ' · woke ' + wakeCount(v) + 'x' + (wakeList(v) ? ' (' + wakeList(v) + ')' : '') : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
     if (c === 'vit') t = vitText(v);
@@ -642,6 +642,15 @@ function summary(e) {
   }
   return parts;
 }
+// Foods, supplements and medicines in an entry. Older entries hold one item in place; newer ones hold a list in .items.
+function foodItems(v) { if (!v) return []; if (Array.isArray(v.items)) return v.items.filter(x => x && (x.text || '').trim()); return (v.text || '').trim() ? [{ text: v.text }] : []; }
+function suppItems(v) { if (!v) return []; if (Array.isArray(v.items)) return v.items.filter(x => x && (x.name || '').trim()); return (v.name || '').trim() ? [{ name: v.name, dose: v.dose || '' }] : []; }
+function medItems(v) { if (!v) return []; if (Array.isArray(v.items)) return v.items.filter(x => x && (x.name || '').trim()); return (v.name || '').trim() ? [{ name: v.name, dose: v.dose || '', withFood: !!v.withFood }] : []; }
+function ITEMS(c, v) { return c === 'food' ? foodItems(v) : c === 'supp' ? suppItems(v) : medItems(v); }
+const BLANK = { food: () => ({ text: '' }), supp: () => ({ name: '', dose: '' }), med: () => ({ name: '', dose: '', withFood: false }) };
+// Turn an entry's food/supplement/medicine into the list form for editing.
+function normItems(c, v) { const items = ITEMS(c, v).map(x => ({ ...BLANK[c](), ...x })); v.items = items.length ? items : [BLANK[c]()]; delete v.text; delete v.name; delete v.dose; delete v.withFood; if (c === 'food') v.tags = v.tags || []; return v; }
+const medNames = v => medItems(v).map(x => x.name.trim()).join(' + ');
 function fmtDur(m) { if (m === null || !num(m)) return '–'; m = Math.round(m); return m < 60 ? m + ' min' : hrs(m); }
 function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
 function entCard(e, showDate) {
@@ -795,7 +804,7 @@ function healthHTML() {
 let fPain = null, followId = null;
 function pendingFollow() {
   const now = Date.now();
-  return all().filter(e => has(e, 'med') && e.d.med?.name && !e.d.med.relief?.effect && !e.d.med.noFollow && now - tsOf(e) >= 30 * 60000 && now - tsOf(e) <= DAY).sort((a, b) => tsOf(b) - tsOf(a))[0];
+  return all().filter(e => has(e, 'med') && medItems(e.d.med).length && !e.d.med.relief?.effect && !e.d.med.noFollow && now - tsOf(e) >= 30 * 60000 && now - tsOf(e) <= DAY).sort((a, b) => tsOf(b) - tsOf(a))[0];
 }
 let todoHide = false, followOpen = false;
 function markBig(why) { meta.bigChange = { at: Date.now(), why }; meta.snoozeUntil = 0; saveMeta(); }
@@ -819,7 +828,7 @@ function renderTodo() {
   let h = '<div class="card todo"><div class="todoh"><span>' + n + ' THING' + (n > 1 ? 'S' : '') + ' TO DO</span><button data-a="todoHide">Hide</button></div>';
   if (e) {
     const m = e.d.med;
-    h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(m.name) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
+    h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(medNames(m)) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
     if (followOpen) h += '<div style="padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px"><p class="msg">How is the pain now? (optional)</p><div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div><div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div><button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Don’t ask about this one</button></div>';
   }
   if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + esc(why) + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
@@ -870,17 +879,17 @@ function analyzeRaw(days) {
   const symCount = {};
   es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [], items: [] }).n++; symCount[k].items.push({ t: tsOf(e), sev: s.sev }); if (num(s.end)) symCount[k].dur.push(span(e.min, s.end)); if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
   const meds = {}, eff = {};
-  es.forEach(e => { const r = e.d?.med?.relief; if (has(e, 'med') && e.d.med?.name && r?.effect) { const k = e.d.med.name.trim(); const x = eff[k] = eff[k] || { n: 0, better: 0, pains: [] }; x.n++; if (r.effect === 'Better') x.better++; if (num(r.pain)) x.pains.push(r.pain); } });
-  es.forEach(e => { if (has(e, 'med') && e.d.med?.name) { const k = e.d.med.name.trim(); meds[k] = (meds[k] || 0) + 1; } if (has(e, 'supp') && e.d.supp?.name) { const k = e.d.supp.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; } });
+  es.forEach(e => { const r = e.d?.med?.relief; if (has(e, 'med') && r?.effect) medItems(e.d.med).forEach(it => { const k = it.name.trim(); const x = eff[k] = eff[k] || { n: 0, better: 0, pains: [] }; x.n++; if (r.effect === 'Better') x.better++; if (num(r.pain)) x.pains.push(r.pain); }); });
+  es.forEach(e => { if (has(e, 'med')) medItems(e.d.med).forEach(it => { const k = it.name.trim(); meds[k] = (meds[k] || 0) + 1; }); if (has(e, 'supp')) suppItems(e.d.supp).forEach(it => { const k = it.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; }); });
   const pats = [];
   if (logged >= 14) {
     const W = 6 * 3600e3, exp = {};
     const addX = (k, label, t) => { (exp[k] = exp[k] || { label, t: [] }).t.push(t); };
     es.forEach(e => {
       const t = tsOf(e), d = e.d || {};
-      if (has(e, 'food')) { (d.food?.tags || []).forEach(g => addX('tag:' + g, g.toLowerCase(), t)); const f = (d.food?.text || '').trim().toLowerCase(); if (f) addX('food:' + f, f, t); }
-      if (has(e, 'med') && d.med?.name) addX('med:' + d.med.name.trim().toLowerCase(), d.med.name.trim() + (d.med.withFood ? '' : ''), t);
-      if (has(e, 'supp') && d.supp?.name) addX('supp:' + d.supp.name.trim().toLowerCase(), d.supp.name.trim(), t);
+      if (has(e, 'food')) { (d.food?.tags || []).forEach(g => addX('tag:' + g, g.toLowerCase(), t)); foodItems(d.food).forEach(it => { const f = it.text.trim().toLowerCase(); if (f) addX('food:' + f, f, t); }); }
+      if (has(e, 'med')) medItems(d.med).forEach(it => addX('med:' + it.name.trim().toLowerCase(), it.name.trim(), t));
+      if (has(e, 'supp')) suppItems(d.supp).forEach(it => addX('supp:' + it.name.trim().toLowerCase(), it.name.trim(), t));
       if (has(e, 'act')) addX('act:' + (d.act?.intensity || 'any'), (d.act?.intensity ? d.act.intensity.toLowerCase() + ' ' : '') + 'activity', t);
     });
     const anchors = es.map(tsOf);
@@ -1014,9 +1023,9 @@ function csv() {
     const d = e.d || {}, T = fmtTime(e.min), P = (c, i, v, x) => rows.push([e.date, T, c, i, v, x, e.id]);
     if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, [s.area, num(s.end) ? 'ended ' + fmtTime(s.end) + ', lasted ' + fmtDur(span(e.min, s.end)) : ''].filter(Boolean).join('; ')));
     if (has(e, 'pain')) P('Pain', 'Overall pain', d.pain?.v, d.pain?.area);
-    if (has(e, 'food')) P('Food & drink', d.food?.text, '', (d.food?.tags || []).join('; '));
-    if (has(e, 'supp')) P('Supplement', d.supp?.name, d.supp?.dose, '');
-    if (has(e, 'med')) P('Medicine', d.med?.name, d.med?.dose, [d.med?.withFood ? 'with food' : '', d.med?.relief?.effect ? 'felt ' + d.med.relief.effect.toLowerCase() + ' after' + (num(d.med.relief.pain) ? ' (pain ' + d.med.relief.pain + ')' : '') : ''].filter(Boolean).join('; '));
+    if (has(e, 'food')) { const fi = foodItems(d.food); (fi.length ? fi : [{ text: '' }]).forEach(it => P('Food & drink', it.text, '', (d.food?.tags || []).join('; '))); }
+    if (has(e, 'supp')) suppItems(d.supp).forEach(it => P('Supplement', it.name, it.dose, ''));
+    if (has(e, 'med')) medItems(d.med).forEach(it => P('Medicine', it.name, it.dose, [it.withFood ? 'with food' : '', d.med?.relief?.effect ? 'felt ' + d.med.relief.effect.toLowerCase() + ' after' + (num(d.med.relief.pain) ? ' (pain ' + d.med.relief.pain + ')' : '') : ''].filter(Boolean).join('; ')));
     if (has(e, 'sleep')) P('Sleep', sleepKind(d.sleep) === 'nap' ? 'Nap hours' : 'Hours asleep', r1(sleepMin(d.sleep) / 60), (sleepKind(d.sleep) === 'nap' ? 'nap on ' : 'night of ') + nightOf(e) + (num(d.sleep?.lights) ? '; lights out ' + fmtTime(d.sleep.lights) : '') + (num(d.sleep?.lights) && num(d.sleep?.start) && span(d.sleep.lights, d.sleep.start) <= 720 ? '; fell asleep after ' + span(d.sleep.lights, d.sleep.start) + ' min' : '') + (d.sleep?.music ? '; relaxing music ' + (d.sleep.musicMin || 30) + ' min' : '') + (num(d.sleep?.start) ? '; asleep ' + fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (awakeMin(d.sleep) ? '; awake ' + awakeMin(d.sleep) + ' min' : '') + (wakeCount(d.sleep) ? '; woke ' + wakeCount(d.sleep) + 'x' + (wakeList(d.sleep) ? ' (' + wakeList(d.sleep) + ')' : '') : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : ''));
     if (has(e, 'vit')) VITS.forEach(([k, l, u]) => num(d.vit?.[k]) && P('Vitals', l + ' (' + u + ')', d.vit[k], d.vit.src || ''));
     if (has(e, 'wake')) P('Waking up', 'Rested', d.wake?.level, [num(d.wake?.level) ? REST[d.wake.level - 1] + ' (1 exhausted - 5 full of energy)' : '', d.wake?.note].filter(Boolean).join('; '));
@@ -1121,6 +1130,7 @@ function openEditor(e, cat, fav) {
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
   dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
+  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); svIdx = {};
   if (cat === 'sym' && !e) defaults('sym');
   $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
   edMore = false; $('whenMore').hidden = true; $('whenBtn').setAttribute('aria-expanded', 'false'); $('whenBtn').textContent = 'Change';
@@ -1129,7 +1139,7 @@ function openEditor(e, cat, fav) {
 }
 function defaults(c) {
   const d = draft.d;
-  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { text: '', tags: [] }, supp: { name: '', dose: '' }, med: { name: '', dose: '', withFood: false }, sleep: (() => { const m = draft.min, morning = m < 720; return { kind: 'night', night: morning ? addDays(draft.date, -1) : draft.date, lights: 1260, start: 1290, end: morning && m >= 240 ? m : 420, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { items: [{ text: '' }], tags: [] }, supp: { items: [{ name: '', dose: '' }] }, med: { items: [{ name: '', dose: '', withFood: false }] }, sleep: (() => { const m = draft.min, morning = m < 720; return { kind: 'night', night: morning ? addDays(draft.date, -1) : draft.date, lights: 1260, start: 1290, end: morning && m >= 240 ? m : 420, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 let edMore = false;
 function renderCats() {
@@ -1146,17 +1156,18 @@ const timeIn = (f, v, label) => '<label class="fl">' + label + '<input class="in
 const LK = { food: ['foods', 'text'], supp: ['supps', 'name'], med: ['meds', 'name'] };
 const itemLabel = (c, x) => c === 'food' ? x.text + (x.tags?.length ? ' · ' + x.tags.join(', ') : '') : [x.name, x.dose].filter(Boolean).join(' ');
 // Saved items as one-tap buttons, filtered by what is typed, plus "Save for next time".
+let svIdx = {};   // which row of each list is being typed in
 function savedHTML(c) {
-  const [k, f] = LK[c], L = store.lists[k], v = draft.d[c] || {}, typed = (v[f] || '').trim(), q = typed.toLowerCase();
+  const [k, f] = LK[c], L = store.lists[k], items = draft.d[c]?.items || [], i0 = Math.max(0, Math.min(svIdx[c] ?? items.length - 1, items.length - 1)), q = ((items[i0] || {})[f] || '').trim().toLowerCase();
   const hits = L.map((x, i) => [x, i]).filter(([x]) => !q || x[f].toLowerCase().includes(q)).slice(0, 12);
-  const known = q && L.some(x => x[f].toLowerCase() === q);
+  const unsaved = [...new Set(items.map(x => (x[f] || '').trim()).filter(n => n && !L.some(y => y[f].toLowerCase() === n.toLowerCase())))];
   return (hits.length ? '<div class="chips">' + hits.map(([x, i]) => '<button class="chip" data-a="useItem" data-c="' + c + '" data-v="' + i + '" style="border:1.5px solid #B45309">★ ' + esc(itemLabel(c, x)) + '</button>').join('') + '</div>' : '')
-    + (typed && !known ? '<button class="chip" data-a="saveItem" data-c="' + c + '" style="border-style:dashed;align-self:flex-start">+ Save “' + esc(typed) + '” for next time</button>' : '')
-    + (!L.length && !typed ? '<p class="msg">Tip: save the ones you have often, and they show up here as buttons.</p>' : '');
+    + unsaved.map(n => '<button class="chip" data-a="saveItem" data-c="' + c + '" data-v="' + esc(n) + '" style="border-style:dashed;align-self:flex-start">+ Save “' + esc(n) + '” for next time</button>').join('')
+    + (!L.length && !unsaved.length ? '<p class="msg">Tip: save the ones you have often, and they show up here as buttons.</p>' : '');
 }
 function suggestions() {
   const S = { food: new Set(), supp: new Set(), med: new Set(), act: new Set(ACTS) };
-  all().forEach(e => { const d = e.d || {}; if (d.food?.text) S.food.add(d.food.text); if (d.supp?.name) S.supp.add(d.supp.name); if (d.med?.name) S.med.add(d.med.name); if (d.act?.text) S.act.add(d.act.text); });
+  all().forEach(e => { const d = e.d || {}; foodItems(d.food).forEach(x => S.food.add(x.text.trim())); suppItems(d.supp).forEach(x => S.supp.add(x.name.trim())); medItems(d.med).forEach(x => S.med.add(x.name.trim())); if (d.act?.text) S.act.add(d.act.text); });
   return S;
 }
 function renderSecs() {
@@ -1167,9 +1178,19 @@ function renderSecs() {
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
     if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Where<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + timeIn('sym.' + i + '.end', s.end, 'When did it end? (leave empty if still going)') + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
     if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Where (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
-    if (c === 'food') h += txt('food.text', v.text, 'What did you eat or drink?', 'dlFood', 'e.g. oatmeal, coffee') + dl('dlFood', S.food) + '<div id="sv_food" style="display:flex;flex-direction:column;gap:6px">' + savedHTML('food') + '</div>' + '<span class="fl" style="font-size:13px">Tags (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
-    if (c === 'supp') h += txt('supp.name', v.name, 'Supplement', 'dlSupp', 'e.g. Vitamin D') + dl('dlSupp', S.supp) + '<div id="sv_supp" style="display:flex;flex-direction:column;gap:6px">' + savedHTML('supp') + '</div>' + txt('supp.dose', v.dose, 'Amount', null, 'e.g. 2000 IU');
-    if (c === 'med') h += txt('med.name', v.name, 'Medicine', 'dlMed', 'e.g. Ibuprofen') + dl('dlMed', S.med) + '<div id="sv_med" style="display:flex;flex-direction:column;gap:6px">' + savedHTML('med') + '</div>' + txt('med.dose', v.dose, 'Dose', null, 'e.g. 200 mg') + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="med.withFood" data-bool="1" ' + (v.withFood ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Taken with food</label><span class="fl" style="font-size:13px">Did it help? (or answer later on Today)</span>' + seg('med.relief.effect', v.relief?.effect, ['Better', 'Same', 'Worse']);
+    if (c === 'food' || c === 'supp' || c === 'med') {
+      const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
+      const inp = (i, f, val, ph, label, list) => '<input class="in" data-f="' + c + '.items.' + i + '.' + f + '" value="' + esc(val || '') + '"' + (list ? ' list="' + list + '"' : '') + ' placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '" autocomplete="off">';
+      h += '<span class="fl" style="font-size:13px">' + (c === 'food' ? 'What did you eat or drink?' : c === 'supp' ? 'Supplements' : 'Medicines') + (many ? ' · ' + L.length + ' items' : '') + '</span>';
+      h += L.map((x, i) => '<div style="display:flex;flex-direction:column;gap:6px;' + (many ? 'border-top:1px solid var(--line);padding-top:8px' : '') + '">'
+        + '<div style="display:flex;gap:6px;align-items:center">' + (c === 'food' ? inp(i, 'text', x.text, i ? 'e.g. orange juice' : 'e.g. oatmeal', 'Food or drink ' + (i + 1), dlId) : '<span style="flex:3;display:flex">' + inp(i, 'name', x.name, c === 'supp' ? 'e.g. Vitamin D' : 'e.g. Ibuprofen', noun + ' ' + (i + 1), dlId) + '</span><span style="flex:2;display:flex">' + inp(i, 'dose', x.dose, c === 'supp' ? '2000 IU' : '200 mg', (c === 'supp' ? 'Amount' : 'Dose') + ' ' + (i + 1)) + '</span>')
+        + (many ? '<button class="chip" data-a="itemDel" data-c="' + c + '" data-v="' + i + '" aria-label="Remove ' + esc(noun) + ' ' + (i + 1) + '" style="flex:none">✕</button>' : '') + '</div>'
+        + (c === 'med' ? '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px"><input type="checkbox" data-f="med.items.' + i + '.withFood" data-bool="1" ' + (x.withFood ? 'checked' : '') + ' style="width:22px;height:22px;accent-color:#0F766E">Taken with food</label>' : '') + '</div>').join('');
+      h += '<button class="chip" data-a="itemAdd" data-c="' + c + '" style="align-self:flex-start;border-style:dashed">+ Add another ' + noun + '</button>';
+      h += dl(dlId, S[c]) + '<div id="sv_' + c + '" style="display:flex;flex-direction:column;gap:6px">' + savedHTML(c) + '</div>';
+      if (c === 'food') h += '<span class="fl" style="font-size:13px">Tags for this meal (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+      if (c === 'med') h += '<span class="fl" style="font-size:13px">Did ' + (many ? 'they' : 'it') + ' help? (or answer later on Today)</span>' + seg('med.relief.effect', v.relief?.effect, ['Better', 'Same', 'Worse']);
+    }
     if (c === 'sleep') { const W = v.wakes || [], k = sleepKind(v);
       h += '<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['night', 'Night sleep'], ['nap', 'Nap']].map(([x, l]) => '<button data-a="sleepKind" data-v="' + x + '" aria-pressed="' + (k === x) + '">' + l + '</button>').join('') + '</div>';
       if (k === 'night') {
@@ -1216,13 +1237,13 @@ function setPath(path, val) {
 const getPath = path => path.split('.').reduce((o, k) => o?.[k], draft.d);
 function hasData(c) {
   const v = draft.d[c] || {};
-  return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(v.text?.trim() || v.tags?.length), supp: () => !!v.name?.trim(), med: () => !!v.name?.trim(), sleep: () => num(v.start) && num(v.end), wake: () => num(v.level), vit: () => VITS.some(([k]) => num(v[k])), mood: () => num(v.mood) || num(v.energy) || num(v.stress) || num(v.fear) || num(v.anx), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
+  return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(foodItems(v).length || v.tags?.length), supp: () => suppItems(v).length > 0, med: () => medItems(v).length > 0, sleep: () => num(v.start) && num(v.end), wake: () => num(v.level), vit: () => VITS.some(([k]) => num(v[k])), mood: () => num(v.mood) || num(v.energy) || num(v.stress) || num(v.fear) || num(v.anx), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
 }
 function saveEntry() {
   readWheel();
   const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Add something before saving'); return; }
-  const d = {}; cats.forEach(c => d[c] = draft.d[c]); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
+  const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
   if (old?.wx && old.date === draft.date && Math.floor(old.min / 60) === Math.floor(draft.min / 60)) store.entries[id].wx = old.wx;
@@ -1383,9 +1404,10 @@ $('ed').addEventListener('input', e => {
   if (e.target.dataset.num) { setPath(f, e.target.value === '' ? null : +e.target.value); return; }
   setPath(f, e.target.value);
   if (f === 'sleep.night') { if (draft.d.sleep) delete draft.d.sleep._autoN; renderSecs(); return; }
-  if (f === 'food.text' || f === 'supp.name' || f === 'med.name') { const c = f.split('.')[0]; if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }
+  { const mt = f.match(/^(food|supp|med)\.items\.(\d+)\.(text|name|dose)$/); if (mt) { svIdx[mt[1]] = +mt[2]; if ($('sv_' + mt[1])) $('sv_' + mt[1]).innerHTML = savedHTML(mt[1]); } }
   if (f === 'act.text') e.target.closest('.sec').querySelectorAll('[data-f="act.text"].chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.target.value));
 });
+$('ed').addEventListener('focusin', e => { const f = e.target.dataset?.f || '', mt = f.match(/^(food|supp|med)\.items\.(\d+)\./); if (mt && svIdx[mt[1]] !== +mt[2]) { svIdx[mt[1]] = +mt[2]; if ($('sv_' + mt[1])) $('sv_' + mt[1]).innerHTML = savedHTML(mt[1]); } });
 $('edTime').addEventListener('change', e => { const [h, m] = (e.target.value || '').split(':').map(Number); if (num(h)) { draft.min = h * 60 + m; dirty = true; setWheel(); } });
 $('edDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; dirty = true; syncWhen(); } });
 
@@ -1478,7 +1500,7 @@ document.addEventListener('click', async ev => {
     case 'patQ': { const p = lastA?.pats[patIdx]; if (p) { store.questions.push({ id: uid(), text: 'Could this be connected? ' + p.text + ' (' + p.count + ')', done: false }); persist(); toast('Added to questions for my doctor'); } break; }
     case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) { openEditor(e); logAgain(); } break; }
     case 'swDelete': { closeSwipe(); const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
-    case 'doseTake': { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) break; const id = uid(); store.entries[id] = { id, date: d0, min: d0 === todayId() ? nowMin() : +tm, cats: ['med'], d: { med: { name: m.name, dose: m.dose, withFood: !!m.withFood, sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken', () => { delete store.entries[id]; persist(); render(); }); break; }
+    case 'doseTake': { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) break; const id = uid(); store.entries[id] = { id, date: d0, min: d0 === todayId() ? nowMin() : +tm, cats: ['med'], d: { med: { items: [{ name: m.name, dose: m.dose || '', withFood: !!m.withFood }], sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken', () => { delete store.entries[id]; persist(); render(); }); break; }
     case 'doseSkip': store.doses[v] = 'skip'; persist(); render(); toast('Dose skipped', () => { delete store.doses[v]; persist(); render(); }); break;
     case 'doseUndo': delete store.doses[v]; persist(); render(); break;
     case 'mfNew': medForm = { id: null, name: '', dose: '', times: [480], withFood: false }; renderSheet(); setTimeout(() => $('mfName')?.focus(), 50); break;
@@ -1503,14 +1525,17 @@ document.addEventListener('click', async ev => {
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); break;
     case 'listDel': { const k = b.dataset.c, L = store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
-    case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c];
-      if (c === 'food') { d.text = x.text; d.tags = [...new Set([...(d.tags || []), ...(x.tags || [])])]; }
-      if (c === 'supp') { d.name = x.name; d.dose = x.dose || ''; }
-      if (c === 'med') { d.name = x.name; d.dose = x.dose || ''; d.withFood = !!x.withFood; }
-      dirty = true; renderSecs(); break; }
-    case 'saveItem': { const c = b.dataset.c, [k, f] = LK[c], d = draft.d[c], name = (d[f] || '').trim(); if (!name || store.lists[k].some(y => y[f].toLowerCase() === name.toLowerCase())) break;
-      const item = c === 'food' ? { text: name, tags: [...(d.tags || [])] } : c === 'supp' ? { name, dose: (d.dose || '').trim() } : { name, dose: (d.dose || '').trim(), withFood: !!d.withFood };
+    case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c], f = LK[c][1], L = d.items;
+      let i = Math.max(0, Math.min(svIdx[c] ?? L.length - 1, L.length - 1)); if ((L[i]?.[f] || '').trim() && L[i][f].trim().toLowerCase() !== x[f].toLowerCase()) { i = L.findIndex(y => !(y[f] || '').trim()); if (i < 0) { L.push(BLANK[c]()); i = L.length - 1; } }
+      if (c === 'food') { L[i].text = x.text; d.tags = [...new Set([...(d.tags || []), ...(x.tags || [])])]; }
+      if (c === 'supp') { L[i].name = x.name; L[i].dose = x.dose || ''; }
+      if (c === 'med') { L[i].name = x.name; L[i].dose = x.dose || ''; L[i].withFood = !!x.withFood; }
+      svIdx[c] = i; dirty = true; renderSecs(); break; }
+    case 'saveItem': { const c = b.dataset.c, [k, f] = LK[c], d = draft.d[c], name = v, it = d.items.find(y => (y[f] || '').trim().toLowerCase() === name.toLowerCase()); if (!name || !it || store.lists[k].some(y => y[f].toLowerCase() === name.toLowerCase())) break;
+      const item = c === 'food' ? { text: name, tags: [...(d.tags || [])] } : c === 'supp' ? { name, dose: (it.dose || '').trim() } : { name, dose: (it.dose || '').trim(), withFood: !!it.withFood };
       store.lists[k].push(item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); toast('Saved. It will be a button next time.', () => { store.lists[k] = store.lists[k].filter(y => y !== item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }); break; }
+    case 'itemAdd': { const c = b.dataset.c; draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); const el = document.querySelector('[data-f="' + c + '.items.' + svIdx[c] + '.' + LK[c][1] + '"]'); if (el) el.focus(); break; }
+    case 'itemDel': { const c = b.dataset.c; draft.d[c].items.splice(+v, 1); if (!draft.d[c].items.length) draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); break; }
   }
 });
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
