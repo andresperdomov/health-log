@@ -159,6 +159,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 </style>
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
+<div id="tOngoing"></div>
 <div id="tTodo"></div>
 <div id="tCheck"></div>
 <div id="tMeds"></div>
@@ -310,6 +311,60 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .five button{height:40px;border-radius:10px;background:var(--soft);font-weight:800}
 .five button[aria-pressed=true]{background:#0F766E;color:#fff}
 .symr{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.dur3 button{height:auto;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:800;line-height:1.15;padding:4px}
+.dur3 button span{font-size:16px}
+.bkh{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--teal);text-transform:uppercase}
+.bk{display:flex;flex-direction:column;gap:6px}
+.bki{display:flex;align-items:center;gap:6px;min-height:50px;padding:4px 4px 4px 10px;border-radius:12px;background:var(--tealbg);border:1.5px solid light-dark(#B7DDD7,#2B5A54)}
+.bki.flash{animation:bkf 1.4s ease}
+@keyframes bkf{0%{background:light-dark(#FDE68A,#5C4A12);transform:scale(1.03)}60%{background:light-dark(#FDE68A,#5C4A12)}100%{}}
+.bkc{width:24px;height:24px;border-radius:50%;background:#0F766E;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.bkn{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere;color:var(--ink)}
+.bkd{font-weight:600;color:var(--mut);font-size:14px}
+.bks{min-width:42px;min-height:42px;font-size:21px;color:#B45309;border-radius:10px;flex:none}
+.bks:disabled{opacity:1}
+.bkw{min-height:34px;padding:0 9px;font-size:12px;flex:none}
+.bkx{min-width:42px;min-height:42px;border-radius:10px;font-size:17px;font-weight:800;color:var(--mut);flex:none}
+.bkadd{display:flex;gap:6px;align-items:center}
+.bkadd .in{flex:1;min-width:0}
+.bkadd .bkdose{flex:0 0 30%}
+.bkb{min-height:48px;padding:0 16px;flex:none}
+.bkst{min-height:20px;margin:-2px 2px 0;font-size:14px;font-weight:700;color:var(--teal)}
+.bkst.warn{color:light-dark(#B45309,#F5B455)}
+.oghd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:15px;font-weight:800}
+.oghd button{color:var(--teal);font-weight:800;font-size:14px;min-height:36px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#B42318;box-shadow:0 0 0 4px rgba(180,35,24,.18);margin-right:9px;vertical-align:middle}
+.og{border-left:5px solid;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.ogq{background:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:700}
+.ogt{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.ogn{display:block;font-size:16px}
+.ogd{display:block;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.ogs{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.ogv{font-size:13px;font-weight:800;white-space:nowrap;align-self:flex-start}
+.ogb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ogb .chip{min-height:44px;font-weight:800}
+.ogb .og1{background:#0F766E;border-color:#0F766E;color:#fff}
+.ogl{font-size:13px;color:var(--teal);font-weight:700;align-self:flex-start;min-height:32px}
+.tlz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:3px}
+.tlz button{min-height:38px;border-radius:9px;font-weight:800;font-size:14px}
+.tlz button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tln{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.tln button{width:44px;height:44px;border-radius:12px;font-size:24px;font-weight:800;color:var(--teal)}
+.tln button:disabled{color:var(--line2)}
+.tlc{padding:10px 8px;--lw:78px}
+.tlg{position:relative}
+.tlax{position:relative;height:28px;margin-left:var(--lw)}
+.tlax span{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--mut);text-align:center;line-height:1.2;white-space:nowrap}
+.tlbg{position:absolute;top:0;bottom:0;left:var(--lw);right:0;pointer-events:none}
+.tlbg i{position:absolute;top:0;bottom:0}
+.tlr{position:relative;height:40px;display:flex;align-items:center}
+.tlr .nm{width:calc(var(--lw) - 6px);font-size:12px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.tlr .tr{position:absolute;left:var(--lw);right:0;top:9px;height:22px}
+.tlb{position:absolute;top:0;height:22px;min-width:8px;border-radius:6px;box-sizing:border-box;padding:0}
+.tlb[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:2px}
+.tlmd{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#7C3AED}
+.tlleg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;font-weight:700;color:var(--mut)}
+.tlleg i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .symr .hd{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800}
 .symr .hd button{font-size:13px;color:#B42318;font-weight:700;min-height:36px}
 .step{display:flex;align-items:center;gap:8px}
@@ -384,6 +439,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <div class="wheel"><div class="band"></div><div class="col" id="wp1" aria-label="First wheel"></div><div class="col" id="wp2" aria-label="Second wheel"></div><div class="col" id="wp3" aria-label="Third wheel"></div></div>
 <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="chip" data-a="wpNow" id="wpNow">Now</button><button class="chip" data-a="wpClear" id="wpClear">Clear</button></div>
 </div></div>
+<div class="wp" id="up" hidden role="dialog" aria-modal="true" aria-labelledby="upT"><div class="wpc" id="upBody"></div></div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><input class="in" id="dlgIn" hidden autocomplete="off" aria-label="Your answer"><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="ov" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockT" style="z-index:90;align-items:center;justify-content:center;padding:24px"><div class="card" style="padding:22px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center"><h2 id="lockT" style="font-size:22px">Health Log is locked</h2><p class="msg">Enter your PIN to open the log.</p><input class="in" id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" style="text-align:center;font-size:24px;letter-spacing:.3em"><p class="msg" id="pinMsg" role="status" style="color:#B42318;min-height:20px"></p><button class="btn" data-a="unlock">Unlock</button><button class="btn ghost" data-a="pinForgot">Forgot PIN?</button></div></div>
@@ -653,7 +709,7 @@ function summary(e) {
   const d = e.d || {}, parts = [];
   for (const [c] of CATS) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
-    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (num(s.end) ? ', eased after ' + fmtDur(span(e.min, s.end)) : '')).join(' · ');
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (isOpen(s) ? ', still going' : s.brief ? ', came and went' : num(s.end) ? ', lasted ' + durText(symDur(e, s)) : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
     if (c === 'food') t = [foodItems(v).map(x => x.text.trim()).join(', '), (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = suppItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', ');
@@ -679,8 +735,32 @@ function medItems(v) { if (!v) return []; if (Array.isArray(v.items)) return v.i
 function ITEMS(c, v) { return c === 'food' ? foodItems(v) : c === 'supp' ? suppItems(v) : medItems(v); }
 const BLANK = { food: () => ({ text: '' }), supp: () => ({ name: '', dose: '' }), med: () => ({ name: '', dose: '', withFood: false }) };
 // Turn an entry's food/supplement/medicine into the list form for editing.
-function normItems(c, v) { const items = ITEMS(c, v).map(x => ({ ...BLANK[c](), ...x })); v.items = items.length ? items : [BLANK[c]()]; delete v.text; delete v.name; delete v.dose; delete v.withFood; if (c === 'food') v.tags = v.tags || []; return v; }
+function normItems(c, v) { const items = ITEMS(c, v).map(x => ({ ...BLANK[c](), ...x })); v.items = items; delete v.text; delete v.name; delete v.dose; delete v.withFood; if (c === 'food') v.tags = v.tags || []; return v; }
 const medNames = v => medItems(v).map(x => x.name.trim()).join(' + ');
+// ---- How long symptoms last. Times are "local minutes" (day number × 1440 + minute), so days and nights line up.
+const lmOf = (date, m) => dayNo(date) * 1440 + m;
+const lmNow = () => lmOf(todayId(), nowMin());
+const lmDate = x => addDays('1970-01-01', Math.floor(x / 1440) - dayNo('1970-01-01'));
+const lmFromTs = ts => { const d = new Date(ts); return lmOf(ymd(d), d.getHours() * 60 + d.getMinutes()); };
+const isOpen = s => !!(s && s.open && !num(s.end) && !s.brief);
+function symEndLM(e, s) { if (!s || !num(s.end)) return null; return s.endDate ? lmOf(s.endDate, s.end) : lmOf(e.date, e.min) + span(e.min, s.end); }
+function symDur(e, s) { const z = symEndLM(e, s); return z === null ? null : Math.max(0, z - lmOf(e.date, e.min)); }
+const symNowSev = s => { const u = (s.ups || []).filter(x => num(x.sev)); return u.length ? u[u.length - 1].sev : s.sev; };
+const symPeak = s => { const v = [s.sev, ...(s.ups || []).map(x => x.sev)].filter(num); return v.length ? Math.max(...v) : null; };
+const sevTxt = v => !num(v) ? 'var(--mut)' : v >= 7 ? 'light-dark(#B42318,#F58A80)' : v >= 4 ? 'light-dark(#B45309,#F5A65B)' : 'light-dark(#8A6100,#F2C14E)';
+const sevCol = v => !num(v) ? '#7A8792' : v >= 7 ? '#B42318' : v >= 4 ? '#D9650B' : '#D9A21E';
+function durText(m, short) { if (!num(m)) return '–'; m = Math.max(0, Math.round(m)); if (short && m >= 1440) { const hh = Math.round((m % 1440) / 60), dd = Math.floor(m / 1440) + (hh === 24 ? 1 : 0); return dd + ' d' + (hh && hh < 24 ? ' ' + hh + ' h' : ''); } if (m < 60) return m + ' min'; if (m < 1440) { const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' m' : ''); } const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60; if (d >= 3) { const hh = Math.round((m % 1440) / 60); return (hh === 24 ? d + 1 : d) + ' d' + (hh && hh < 24 ? ' ' + hh + ' h' : ''); } return d + ' d' + (h ? ' ' + h + ' h' : '') + (r ? ' ' + r + ' m' : ''); }
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+function lmText(x) { const d = lmDate(x), m = ((x % 1440) + 1440) % 1440, t = todayId(), p = parse(d); return (d === t ? 'today ' : d === addDays(t, -1) ? 'yesterday ' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.getDay()] + ' ' + (d < addDays(t, -6) || d > t ? MON[p.getMonth()].slice(0, 3) + ' ' + p.getDate() + ' ' : '')) + fmtTime(m); }
+function symState(s) { return s.brief ? 'brief' : num(s.end) ? 'ended' : s.open ? 'open' : ''; }
+function symRef(k) { if (!k) return null; const [id, i] = String(k).split('|'), e = store.entries[id], s = e?.d?.sym?.[+i]; return s ? { e, s, i: +i } : null; }
+function openSyms() { const now = lmNow(), out = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach((s, i) => { if (isOpen(s) && lmOf(e.date, e.min) <= now) out.push({ e, s, i }); })); return out.sort((a, b) => lmOf(a.e.date, a.e.min) - lmOf(b.e.date, b.e.min)); }
+const lastSeen = (e, s) => Math.max(tsOf(e), ...(s.ups || []).map(u => u.ts || 0));
+function episodes(A, Z) { const now = lmNow(), out = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach((s, i) => { const st = lmOf(e.date, e.min); if (st > Z) return; const open = isOpen(s), z = symEndLM(e, s), en = open ? Math.max(st, now) : z !== null ? z : st; if (en < A) return; out.push({ e, s, i, k: e.id + '|' + i, st, en, open, pt: !open && z === null, peak: symPeak(s) }); })); return out; }
+function medsBetween(a, b) { return all().filter(e => has(e, 'med')).map(e => ({ lm: lmOf(e.date, e.min), name: medNames(e.d.med) })).filter(x => x.name && x.lm >= a && x.lm <= b); }
+function sleepBetween(a, b) { const out = []; all().forEach(e => { if (has(e, 'sleep')) segsAbs(e).forEach(([x, y]) => { if (y > a && x < b) out.push([Math.max(a, x), Math.min(b, y)]); }); }); return out; }
+function durStats(days) { const A = lmOf(addDays(todayId(), -days + 1), 0), by = {}; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { if (lmOf(e.date, e.min) < A) return; const d = symDur(e, s); if (d === null) return; (by[s.name] = by[s.name] || []).push(d); })); return Object.entries(by).map(([n, v]) => { v.sort((a, b) => a - b); const q = p => { const x = p * (v.length - 1), i = Math.floor(x); return v[i] + (v[Math.min(i + 1, v.length - 1)] - v[i]) * (x - i); }; return { n, c: v.length, med: q(.5), lo: q(.25), hi: q(.75), max: v[v.length - 1] }; }).sort((a, b) => b.c - a.c || a.n.localeCompare(b.n)); }
+const median = v => { if (!v.length) return null; const w = [...v].sort((a, b) => a - b), h = Math.floor(w.length / 2); return w.length % 2 ? w[h] : (w[h - 1] + w[h]) / 2; };
 function fmtDur(m) { if (m === null || !num(m)) return '–'; m = Math.round(m); return m < 60 ? m + ' min' : hrs(m); }
 function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
 function entCard(e, showDate) {
@@ -757,8 +837,9 @@ function renderToday() {
   $('tList').innerHTML = es.length ? G.map(([n, a, z]) => { const g = es.filter(e => e.min >= a && e.min < z); return g.length ? '<div class="tgrp"><div class="lab">' + n + '</div>' + g.map(e => entRow(e, false, true)).join('') + '</div>' : ''; }).join('')
     + (meta.tipSeen ? '' : '<div class="card box" style="background:#1F2A37;color:#fff;border:0;margin-top:12px"><b style="font-size:16px">Quick gestures</b><p style="margin:8px 0;font-size:15px;line-height:1.4">Swipe an entry <b>left</b> to repeat or delete it. Swipe the page left or right to change days.</p><button class="btn" data-a="tipOk" style="background:#fff;color:#1F2A37;width:100%">Got it</button></div>') : '<div class="empty">Nothing logged ' + (cur === t ? 'yet today' : 'on this day') + '.<br>Tap <b>+ Add entry</b> to start.</div>';
   const past = all().map(tsOf).filter(x => x <= Date.now() + 60000), last = past.length ? Math.max(...past) : null;
-  $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button>' : '';
+  $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><span style="display:flex;gap:14px"><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:700;min-height:36px">Timeline</button><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button></span>' : '';
   renderQuick();
+  renderOngoing();
   renderMedsToday();
   renderTodo();
   renderCheckin();
@@ -862,10 +943,179 @@ function renderTodo() {
     h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(medNames(m)) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
     if (followOpen) h += '<div style="padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px"><p class="msg">How is the pain now? (optional)</p><div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div><div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div><button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Don’t ask about this one</button></div>';
   }
-  if (se) { const ss = se.d.sym.filter(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !(s.helped || []).length && !s.noFollow); h += '<div class="trow2"><span class="cic" style="background:#C2410C">' + ico('sym') + '</span><button class="t" data-a="edit" data-v="' + esc(se.id) + '" style="text-align:left"><b>Did the ' + esc(ss.map(s => s.name.toLowerCase()).join(' and ')) + ' ease?</b><span>Logged at ' + fmtTime(se.min) + (se.date !== t ? ' yesterday' : '') + ' · tap to add when it eased and what helped</span></button><button class="chip" data-a="symNoFollow" data-v="' + esc(se.id) + '">Don’t ask</button></div>'; }
+  if (se) { const ss = se.d.sym.filter(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !(s.helped || []).length && !s.noFollow); h += '<div class="trow2"><span class="cic" style="background:#C2410C">' + ico('sym') + '</span><button class="t" data-a="edit" data-v="' + esc(se.id) + '" style="text-align:left"><b>Did the ' + esc(ss.map(s => s.name.toLowerCase()).join(' and ')) + ' ease?</b><span>Logged at ' + fmtTime(se.min) + (se.date !== t ? ' yesterday' : '') + ' · tap to add when it eased and what helped</span></button><button class="chip" data-a="symNoFollow" data-v="' + esc(se.id) + '">Don’t ask</button></div>'; }
   if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + esc(why) + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
   $('tTodo').innerHTML = h + '</div>';
 }
+
+/* ================= symptoms that last: ongoing strip, updates, episode, timeline ================= */
+function sparkSVG(s, col, w = 92, h = 34) { const v = [s.sev, ...(s.ups || []).map(x => x.sev)].filter(num); if (v.length < 2) return ''; const n = v.length - 1, X = i => 4 + i * (w - 8) / n, Y = x => h - 4 - x * (h - 8) / 10; return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" style="flex:none"><polyline points="' + v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(n).toFixed(1) + '" cy="' + Y(v[n]).toFixed(1) + '" r="3.5" fill="' + col + '"/></svg>'; }
+function renderOngoing() {
+  const el = $('tOngoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
+  const L = openSyms(); if (!L.length) { el.innerHTML = ''; return; }
+  const now = lmNow();
+  el.innerHTML = '<div class="oghd"><span><i class="live" aria-hidden="true"></i>Still going · ' + L.length + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' + L.map(({ e, s, i }) => {
+    const k = esc(e.id + '|' + i), sv = symNowSev(s), col = sevCol(sv), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s);
+    return '<div class="card og" style="border-left-color:' + col + '">'
+      + (stale ? '<div class="ogq">Open for ' + durText(now - st, 1) + '. Is it still going?</div>' : '')
+      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">since ' + esc(lmText(st)) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
+      + '<div class="ogb">' + (stale ? '<button class="chip" data-a="ogYes" data-v="' + k + '">Yes, still going</button><button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ It ended</button>' : '<button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ Ended</button><button class="chip" data-a="ogUp" data-v="' + k + '">Still here · update</button>') + '</div>'
+      + '<button class="ogl" data-a="ogEarlier" data-v="' + k + '">Ended earlier? Set the day and time ›</button></div>';
+  }).join('');
+}
+function endSym(k, lm) {
+  const r = symRef(k); if (!r) return; const { e, s } = r, st = lmOf(e.date, e.min), old = JSON.stringify(s);
+  const z = Math.max(st, lm ?? lmNow()); s.end = ((z % 1440) + 1440) % 1440; s.endDate = lmDate(z); delete s.open; delete s.brief; e.updated = Date.now();
+  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet();
+  toast(s.name + ' ended · lasted ' + durText(z - st), () => { const r2 = symRef(k); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); });
+}
+let upRef = null, upSev = null, upHelp = [];
+function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upSev = symNowSev(r.s) ?? null; upHelp = [...(r.s.helped || [])]; renderUp(); $('up').hidden = false; }
+function renderUp() {
+  const r = symRef(upRef); if (!r) { $('up').hidden = true; return; }
+  $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(r.s.name) + ' · how bad now?</b><span style="width:64px"></span></div>'
+    + '<p class="msg" style="text-align:center;margin-top:4px">Going for ' + durText(lmNow() - lmOf(r.e.date, r.e.min)) + (num(r.s.sev) ? ' · started at ' + r.s.sev : '') + '</p>'
+    + '<div class="scale" style="margin-top:10px">' + TINT.map((c, i) => '<button data-a="upSev" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (upSev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
+    + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Anything helping? (optional)</p><div class="chips">' + ctxOpts('helped').filter(x => x !== 'Nothing helped').map(x => '<button class="chip" data-a="upHelp" data-v="' + esc(x) + '" aria-pressed="' + upHelp.includes(x) + '">' + esc(x) + '</button>').join('') + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="upSave" style="flex:1">Save update</button><button class="btn ghost" data-a="upEnd">⏹ It ended</button></div>';
+}
+function saveUp(andEnd) {
+  const r = symRef(upRef); if (!r) return; const { e, s } = r;
+  if (num(upSev) || !andEnd) { s.ups = s.ups || []; s.ups.push({ ts: Date.now(), sev: num(upSev) ? upSev : null }); }
+  s.helped = [...upHelp]; if (!s.helped.length) delete s.helped; e.updated = Date.now(); $('up').hidden = true;
+  if (andEnd) { endSym(upRef); return; }
+  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + s.name + (num(upSev) ? ' is ' + upSev + ' now' : ' is still going'));
+}
+let epRef = null;
+function epChart(e, s, st, end, open) {
+  const W = 330, H = 158, x0 = 24, x1 = W - 6, X = t => x0 + (t - st) / Math.max(1, end - st) * (x1 - x0), Y = v => 128 - v * 11.6;
+  const pts = [[st, s.sev], ...(s.ups || []).map(u => [lmFromTs(u.ts), u.sev])].filter(p => num(p[1]) && p[0] >= st && p[0] <= end).sort((a, b) => a[0] - b[0]);
+  let g = '';
+  [10, 5, 0].forEach(v => g += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="2" y="' + (Y(v) + 4) + '" font-size="10" fill="var(--mut)">' + v + '</text>');
+  sleepBetween(st, end).forEach(([a, b]) => g += '<rect x="' + X(a).toFixed(1) + '" y="6" width="' + Math.max(1, X(b) - X(a)).toFixed(1) + '" height="122" fill="var(--soft)"/>');
+  if (pts.length) { const c = sevCol(symPeak(s)), L = []; pts.forEach(([t, v], i) => { if (i) L.push(X(t).toFixed(1) + ',' + Y(pts[i - 1][1]).toFixed(1)); L.push(X(t).toFixed(1) + ',' + Y(v).toFixed(1)); }); L.push(X(end).toFixed(1) + ',' + Y(pts[pts.length - 1][1]).toFixed(1));
+    g += '<polygon points="' + X(st).toFixed(1) + ',128 ' + L.join(' ') + ' ' + X(end).toFixed(1) + ',128" fill="' + c + '" fill-opacity=".13"/><polyline points="' + L.join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linejoin="round"/>' + pts.map(([t, v]) => '<circle cx="' + X(t).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="var(--card)" stroke="' + c + '" stroke-width="2"/>').join(''); }
+  else g += '<text x="' + ((x0 + x1) / 2) + '" y="70" font-size="12" fill="var(--mut)" text-anchor="middle">No severity logged</text>';
+  medsBetween(st, end).forEach(m => g += '<circle cx="' + X(m.lm).toFixed(1) + '" cy="140" r="5" fill="#7C3AED"><title>' + esc(m.name) + '</title></circle>');
+  if (open) g += '<line x1="' + X(end) + '" x2="' + X(end) + '" y1="6" y2="128" stroke="#B42318" stroke-dasharray="3 3"/><text x="' + (X(end) - 2) + '" y="16" font-size="10" fill="#B42318" font-weight="700" text-anchor="end">now</text>';
+  g += '<text x="' + x0 + '" y="156" font-size="10" fill="var(--mut)">' + esc(cap(lmText(st))) + '</text><text x="' + x1 + '" y="156" font-size="10" fill="var(--mut)" text-anchor="end">' + (open ? 'now' : esc(cap(lmText(end)))) + '</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Severity over time">' + g + '</svg><div class="tlleg"><span><i style="background:var(--soft)"></i>asleep</span><span><i style="background:#7C3AED;width:8px;height:8px;border-radius:50%"></i>medicine</span></div>';
+}
+function epHTML() {
+  const r = symRef(epRef); if (!r) return '<p class="msg">This symptom was removed.</p>';
+  const { e, s } = r, k = esc(epRef), st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), end = open ? Math.max(st, lmNow()) : z, pk = symPeak(s);
+  let h = '<div class="card box"><b style="font-size:21px">' + esc(s.name) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
+  if (end !== null && end > st) h += '<div class="card box"><h3 style="font-size:15px">How bad, over time</h3>' + epChart(e, s, st, end, open) + '</div>';
+  const rows = [[st, 'Started' + (num(s.sev) ? ' · ' + s.sev : '') + (ctxHas(e.ctx) ? ' · ' + ctxText(e.ctx) : '')]];
+  (s.ups || []).forEach(u => { const t = lmFromTs(u.ts); if (open || z === null || t <= z) rows.push([t, num(u.sev) ? 'Still here · ' + u.sev : 'Still going']); });
+  if (!open && z !== null) rows.push([z, 'Ended']);
+  if (end !== null) medsBetween(st, end).forEach(m => rows.push([m.lm, 'Took ' + m.name]));
+  rows.sort((a, b) => a[0] - b[0]);
+  h += '<div class="card" style="overflow:hidden;margin-bottom:12px">' + rows.map(([t, x], i) => '<div style="display:flex;gap:10px;padding:10px 12px;' + (i ? 'border-top:1px solid var(--line);' : '') + 'font-size:14px"><span style="width:108px;flex:none;color:var(--mut);font-weight:700">' + esc(cap(lmText(t))) + '</span><span style="flex:1;font-weight:600">' + esc(x) + '</span></div>').join('') + '</div>';
+  if ((s.helped || []).length) h += '<p class="msg" style="margin:0 4px 12px">Helped: ' + esc(s.helped.join(', ')) + '</p>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ Ended</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
+  return h;
+}
+let tlZoom = 'week', tlEnd = null, tlSel = null;
+function tlRange() {
+  const t = todayId(), endD = tlEnd || t; let a, z;
+  if (tlZoom === 'week') { z = endD; a = addDays(z, -6); }
+  else { const d = parse(endD); a = ymd(new Date(d.getFullYear(), d.getMonth() - (tlZoom === '3m' ? 2 : 0), 1)); z = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+  return { a, z, A: lmOf(a, 0), Z: lmOf(z, 1440) };
+}
+function tlLabel(R) { const f = (id, o) => parse(id).toLocaleDateString([], o); if (tlZoom === 'week') return f(R.a, { month: 'short', day: 'numeric' }) + ' – ' + f(R.z, R.a.slice(0, 7) === R.z.slice(0, 7) ? { day: 'numeric' } : { month: 'short', day: 'numeric' }); if (tlZoom === 'month') return f(R.a, { month: 'long', year: 'numeric' }); return f(R.a, { month: 'short' }) + ' – ' + f(R.z, { month: 'short', year: 'numeric' }); }
+// The bars chart. Used in the Timeline screen (tappable) and in the doctor report (print).
+function tlChart(R, print) {
+  const { A, Z } = R, T = Z - A, P = x => Math.max(0, Math.min(100, (x - A) / T * 100)).toFixed(2), now = lmNow(), E = episodes(A, Z);
+  const by = {}; E.forEach(x => (by[x.s.name] = by[x.s.name] || []).push(x));
+  let names = Object.keys(by).sort((p, q) => by[q].length - by[p].length || p.localeCompare(q)); const more = names.length - 10; names = names.slice(0, 10);
+  if (!names.length) return '<p class="msg" style="padding:8px 4px">No symptoms logged in this period.</p>';
+  const days = Math.round(T / 1440), ax = [], bg = [];
+  if (days <= 7) for (let i = 0; i < days; i++) { const id = addDays(R.a, i), p = parse(id); ax.push('<span style="left:' + P(lmOf(id, 720)) + '%' + (id === todayId() ? ';color:var(--teal)' : '') + '">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.getDay()] + '<br>' + p.getDate() + '</span>'); if (i) bg.push('<i style="left:' + P(lmOf(id, 0)) + '%;width:1px;background:var(--line)"></i>'); }
+  else if (days <= 31) for (let i = 0; i < days; i += 7) { const id = addDays(R.a, i); ax.push('<span style="left:' + P(lmOf(id, 0) + 720) + '%">' + MON[parse(id).getMonth()].slice(0, 3) + ' ' + parse(id).getDate() + '</span>'); if (i) bg.push('<i style="left:' + P(lmOf(id, 0)) + '%;width:1px;background:var(--line)"></i>'); }
+  else for (let i = 0; i < 3; i++) { const d = parse(R.a), id = ymd(new Date(d.getFullYear(), d.getMonth() + i, 1)), nx = ymd(new Date(d.getFullYear(), d.getMonth() + i + 1, 1)); ax.push('<span style="left:' + ((+P(lmOf(id, 0)) + +P(lmOf(nx, 0))) / 2) + '%">' + MON[parse(id).getMonth()].slice(0, 3) + '</span>'); if (i) bg.push('<i style="left:' + P(lmOf(id, 0)) + '%;width:1px;background:var(--line2)"></i>'); }
+  if (meta.tlSleep !== false && days <= 31) sleepBetween(A, Z).forEach(([a, b]) => bg.push('<i style="left:' + P(a) + '%;width:' + (P(b) - P(a)).toFixed(2) + '%;background:var(--soft)"></i>'));
+  if (now < Z && now > A) bg.push('<i style="left:' + P(now) + '%;right:0;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--soft) 4px 6px);opacity:.7"></i>');
+  if (now >= A && now <= Z) bg.push('<i style="left:' + P(now) + '%;width:2px;background:#B42318"></i>');
+  const bar = x => { const c = sevCol(x.peak), l = P(x.st), w = Math.max(0, P(x.en) - l).toFixed(2), lab = x.s.name + ', ' + cap(lmText(x.st)) + ', ' + (x.open ? 'still going' : x.pt ? (x.s.brief ? 'came and went' : 'no end time') : 'lasted ' + durText(x.en - x.st)) + (num(x.peak) ? ', peak ' + x.peak : '');
+    const st = 'left:' + l + '%;width:' + w + '%;background:' + (x.open ? 'linear-gradient(90deg,' + c + ' 70%,' + c + '40)' : x.pt ? 'transparent' : c) + ';border:' + (x.open ? '2px dashed ' + c : x.pt ? '3px solid ' + c : '0') + (x.pt ? ';border-radius:50%;width:12px;min-width:12px;height:12px;top:5px;margin-left:-6px' : '');
+    return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="' + esc(x.k) + '" aria-pressed="' + (tlSel === x.k) + '" aria-label="' + esc(lab) + '" style="' + st + '"></button>'; };
+  let h = '<div class="tlax">' + ax.join('') + '</div><div class="tlg"><div class="tlbg">' + bg.join('') + '</div>'
+    + names.map(n => '<div class="tlr"><div class="nm">' + esc(n) + '</div><div class="tr">' + by[n].sort((p, q) => q.en - q.st - (p.en - p.st)).map(bar).join('') + '</div></div>').join('');
+  if (meta.tlMed !== false) { const md = medsBetween(A, Z); if (md.length) h += '<div class="tlr" style="height:30px;border-top:1px dashed var(--line)"><div class="nm" style="color:#7C3AED">Medicine</div><div class="tr" style="top:4px">' + md.map(m => '<i class="tlmd" style="left:' + P(m.lm) + '%" title="' + esc(m.name) + '"></i>').join('') + '</div></div>'; }
+  h += '</div>' + (more > 0 ? '<p class="msg" style="margin-top:6px">+ ' + more + ' more symptom' + (more > 1 ? 's' : '') + ' not shown</p>' : '');
+  h += '<div class="tlleg"><span><i style="background:#D9A21E"></i>1–3</span><span><i style="background:#D9650B"></i>4–6</span><span><i style="background:#B42318"></i>7–10</span><span><i style="border:1.5px dashed #B42318"></i>still going</span><span><i style="border:2px solid #7A8792;border-radius:50%;width:8px"></i>no end time</span>' + (meta.tlSleep !== false && days <= 31 ? '<span><i style="background:var(--soft);border:1px solid var(--line)"></i>asleep</span>' : '') + '</div>';
+  return h;
+}
+function tlHTML() {
+  const R = tlRange(), t = todayId();
+  let h = '<div class="tlz" role="group" aria-label="Zoom">' + [['week', 'Week'], ['month', 'Month'], ['3m', '3 months']].map(([k, l]) => '<button data-a="tlZoom" data-v="' + k + '" aria-pressed="' + (tlZoom === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="tln"><button data-a="tlNav" data-v="-1" aria-label="Earlier">‹</button><b style="font-size:16px">' + esc(tlLabel(R)) + '</b><button data-a="tlNav" data-v="1" aria-label="Later" ' + (R.z >= t ? 'disabled' : '') + '>›</button></div>'
+    + '<div class="chips" style="margin-bottom:10px">' + [['tlSleep', 'Sleep'], ['tlMed', 'Medicine']].map(([k, l]) => '<button class="chip" data-a="tlTog" data-v="' + k + '" aria-pressed="' + (meta[k] !== false) + '">' + (meta[k] !== false ? '✓ ' : '') + l + '</button>').join('') + '</div>'
+    + '<div class="card tlc">' + tlChart(R) + '</div>';
+  const r = symRef(tlSel);
+  if (r) { const { e, s } = r, st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), pk = symPeak(s);
+    h += '<button class="card" data-a="ep" data-v="' + esc(tlSel) + '" style="width:100%;text-align:left;margin-top:10px;padding:12px;border:2px solid ' + sevCol(pk) + ';display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;width:100%"><b style="font-size:16px">' + esc(s.name) + (num(pk) ? ' · peak ' + pk : '') + '</b><span style="color:var(--teal);font-weight:800;font-size:14px">Open ›</span></span><span style="font-size:14px;color:var(--mut);font-weight:600">' + esc(cap(lmText(st))) + ' → ' + (open ? 'still going · ' + durText(lmNow() - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted ' + durText(z - st) : 'no end time') + '</span>' + (ctxHas(e.ctx) ? '<span style="font-size:13px;color:var(--mut)">' + esc(ctxText(e.ctx)) + '</span>' : '') + '</button>'; }
+  else h += '<p class="msg" style="margin:8px 4px 0">Tap a bar to see that episode.</p>';
+  const D = durStats(90).filter(x => x.c >= 2).slice(0, 8);
+  h += '<div class="card box" style="margin-top:12px"><h3 style="display:flex;justify-content:space-between;align-items:baseline">How long they last<span style="font-size:12px;color:var(--mut);font-weight:700">last 90 days</span></h3>';
+  if (!D.length) h += '<p class="msg">Once a symptom has ended at least twice, its usual length shows here.</p>';
+  else { const mx = Math.max(...D.map(x => x.max)), M = [60, 180, 360, 720, 1440, 2880, 4320, 10080, 20160].find(v => v >= mx) || mx, Q = v => (Math.min(v, M) / M * 100).toFixed(1);
+    h += D.map(x => { const c = sevCol(5); return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b>' + esc(x.n) + '</b><span style="color:var(--mut);font-weight:600;text-align:right">usually <b style="color:var(--ink)">' + durText(x.med, 1) + '</b> · longest ' + durText(x.max, 1) + '</span></div><div style="position:relative;height:10px;background:var(--soft);border-radius:5px;margin-top:5px"><div style="position:absolute;left:' + Q(x.lo) + '%;width:' + Math.max(1, Q(x.hi) - Q(x.lo)) + '%;height:10px;border-radius:5px;background:' + c + ';opacity:.35"></div><div style="position:absolute;left:' + Q(x.med) + '%;width:4px;margin-left:-2px;height:14px;top:-2px;border-radius:2px;background:' + c + '"></div></div></div>'; }).join('')
+      + '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:700"><span>0</span><span>' + durText(M / 2) + '</span><span>' + durText(M) + '</span></div><p class="msg" style="margin-top:8px;font-size:13px">Light band = the middle half of episodes. Tick = typical. Based on ' + D.reduce((a, x) => a + x.c, 0) + ' ended episodes. Ones still going count once they end.</p>'; }
+  return h + '</div>';
+}
+function rpEpisodes(A) {
+  const R = { a: A.start, z: A.end, A: lmOf(A.start, 0), Z: lmOf(A.end, 1440) }, E = episodes(R.A, R.Z).sort((p, q) => q.st - p.st);
+  const tracked = E.filter(x => x.open || !x.pt || x.s.brief); if (!tracked.length) return '';
+  const f = x => { const d = lmDate(x); return parse(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + fmtTime(((x % 1440) + 1440) % 1440); };
+  return '<h2>Symptom episodes</h2><div class="tlc" style="border:1px solid #ccc;border-radius:10px;margin-bottom:10px;--lw:110px">' + tlChart(R, true) + '</div><table class="tbl"><thead><tr><th>Symptom</th><th>Started</th><th>Ended</th><th class="n">Lasted</th><th class="n">Peak</th></tr></thead><tbody>'
+    + tracked.slice(0, 60).map(x => '<tr><td>' + esc(x.s.name) + '</td><td>' + f(x.st) + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
+}
+
+/* ================= food, supplements and medicines: an "Added" list plus one box to type in ================= */
+let pend = {}, bkFlash = {};
+const NOUN = { food: 'food or drink', supp: 'supplement', med: 'medicine' };
+function bkListHTML(c) {
+  const [k, f] = LK[c], L = draft.d[c].items, fl = bkFlash[c]; bkFlash[c] = null;
+  if (!L.length) return '<p class="msg">Nothing added yet. Type below and tap <b>Add</b>, or tap a saved one.</p>';
+  return '<div class="bkh">Added · ' + L.length + '</div><div class="bk">' + L.map((x, i) => { const nm = x[f], saved = store.lists[k].some(y => y[f].toLowerCase() === nm.trim().toLowerCase());
+    return '<div class="bki' + (fl === i ? ' flash' : '') + '"><span class="bkc" aria-hidden="true">✓</span><span class="bkn">' + esc(nm) + (x.dose ? ' <span class="bkd">' + esc(x.dose) + '</span>' : '') + '</span>'
+      + (c === 'med' ? '<button class="chip bkw" data-a="bkFood" data-v="' + i + '" aria-pressed="' + !!x.withFood + '">' + (x.withFood ? '✓ ' : '') + 'With food</button>' : '')
+      + '<button class="bks" data-a="bkSave" data-c="' + c + '" data-v="' + i + '" aria-label="' + (saved ? esc(nm) + ' is saved for next time' : 'Save ' + esc(nm) + ' for next time') + '"' + (saved ? ' disabled' : '') + '>' + (saved ? '★' : '☆') + '</button>'
+      + '<button class="bkx" data-a="bkDel" data-c="' + c + '" data-v="' + i + '" aria-label="Remove ' + esc(nm) + '">✕</button></div>'; }).join('') + '</div>';
+}
+function savedHTML(c) {
+  const [k, f] = LK[c], L = store.lists[k], items = draft.d[c]?.items || [], q = ((pend[c] || {})[f] || '').trim().toLowerCase();
+  const hits = L.map((x, i) => [x, i]).filter(([x]) => !q || x[f].toLowerCase().includes(q)).slice(0, 14);
+  if (!L.length) return '<p class="msg">Tip: tap ☆ next to an item to save it. Saved ones show up here as buttons.</p>';
+  if (!hits.length) return '';
+  return '<span class="fl" style="font-size:13px">' + (q ? 'Saved ones that match' : 'Saved · tap to add or remove') + '</span><div class="chips">' + hits.map(([x, i]) => { const on = items.some(y => (y[f] || '').trim().toLowerCase() === x[f].toLowerCase()); return '<button class="chip" data-a="bkChip" data-c="' + c + '" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '+ ') + esc(itemLabel(c, x)) + '</button>'; }).join('') + '</div>';
+}
+function bkUpd(c) { if ($('bkL_' + c)) $('bkL_' + c).innerHTML = bkListHTML(c); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }
+let bkT = {};
+function bkStatus(c, t, warn) { const el = $('bkS_' + c); if (!el) return; el.textContent = t; el.classList.toggle('warn', !!warn); clearTimeout(bkT[c]); bkT[c] = setTimeout(() => { if (el.textContent === t) el.textContent = ''; }, 4000); }
+function bkClearIn(c) { pend[c] = {}; document.querySelectorAll('[data-pend^="' + c + '|"]').forEach(i => i.value = ''); }
+// Adds one item. Returns 'added', 'dup' or '' (nothing typed).
+function bkPush(c, src) {
+  const [k, f] = LK[c], items = draft.d[c].items, nm = (src[f] || '').trim().slice(0, 80); if (!nm) return '';
+  const j = items.findIndex(y => (y[f] || '').trim().toLowerCase() === nm.toLowerCase()); if (j >= 0) { bkFlash[c] = j; return 'dup'; }
+  const sv = store.lists[k].find(y => y[f].toLowerCase() === nm.toLowerCase());
+  const it = c === 'food' ? { text: nm } : c === 'supp' ? { name: nm, dose: (src.dose || '').trim() || sv?.dose || '' } : { name: nm, dose: (src.dose || '').trim() || sv?.dose || '', withFood: src.withFood ?? !!sv?.withFood };
+  items.push(it); bkFlash[c] = items.length - 1; dirty = true;
+  if (c === 'food' && sv?.tags?.length) { const before = (draft.d.food.tags || []).length; draft.d.food.tags = [...new Set([...(draft.d.food.tags || []), ...sv.tags])]; if (draft.d.food.tags.length !== before) bkRefresh = true; }
+  return 'added';
+}
+let bkRefresh = false;
+function bkAdd(c) {
+  const f = LK[c][1], P = pend[c] || {}, nm = (P[f] || '').trim(), inp = document.querySelector('[data-pend="' + c + '|' + f + '"]');
+  if (!nm) { bkStatus(c, 'Type a ' + NOUN[c] + ' first, then tap Add.', true); if (inp) inp.focus(); return; }
+  const r = bkPush(c, P); bkClearIn(c);
+  if (bkRefresh) { bkRefresh = false; renderSecs(); } else bkUpd(c);
+  bkStatus(c, r === 'dup' ? '“' + nm + '” is already in the list.' : '✓ Added “' + nm + '”', r === 'dup');
+  const i2 = document.querySelector('[data-pend="' + c + '|' + f + '"]'); if (i2) i2.focus({ preventScroll: true });
+}
+function flushPend() { ['food', 'supp', 'med'].forEach(c => { if (draft?.d[c] && draft.cats.includes(c) && (pend[c]?.[LK[c][1]] || '').trim()) bkPush(c, pend[c]); }); pend = {}; }
 
 /* ================= calendar ================= */
 let stC = {}, stVer = -1;
@@ -922,7 +1172,7 @@ function analyzeRaw(days) {
   const stats = dayIds.map(id => ({ id, ...dayStats(id) }));
   const logged = stats.filter(s => s.n).length;
   const symCount = {};
-  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [], items: [] }).n++; symCount[k].items.push({ t: tsOf(e), sev: s.sev }); if (num(s.end)) symCount[k].dur.push(span(e.min, s.end)); if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
+  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [], items: [] }).n++; symCount[k].items.push({ t: tsOf(e), sev: s.sev }); { const dd = symDur(e, s); if (dd !== null) symCount[k].dur.push(dd); } if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
   const meds = {}, eff = {};
   es.forEach(e => { const r = e.d?.med?.relief; if (has(e, 'med') && r?.effect) medItems(e.d.med).forEach(it => { const k = it.name.trim(); const x = eff[k] = eff[k] || { n: 0, better: 0, pains: [] }; x.n++; if (r.effect === 'Better') x.better++; if (num(r.pain)) x.pains.push(r.pain); }); });
   es.forEach(e => { if (has(e, 'med')) medItems(e.d.med).forEach(it => { const k = it.name.trim(); meds[k] = (meds[k] || 0) + 1; }); if (has(e, 'supp')) suppItems(e.d.supp).forEach(it => { const k = it.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; }); });
@@ -989,7 +1239,7 @@ function renderIns() {
       const b = new Array(8).fill(0); S.times.forEach(t => { const d = new Date(t); b[Math.floor(d.getHours() / 3)]++; }); const mx = Math.max(...b);
       return '<span>' + esc(n) + '</span>' + b.map(v => '<i style="background:' + shade[v ? Math.ceil(v / mx * 4) : 0] + '" title="' + v + '"></i>').join('');
     }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div>';
-    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table></div>';
+    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) : '–') + '</td></tr>').join('') + '</tbody></table><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:800;min-height:40px;font-size:14px;margin-top:4px">See them on the timeline ›</button></div>';
   }
   h += ctxCardHTML(A);
   { const S = auraStats(A); if (S.n || S.help.length) h += '<div class="card box"><h3>' + (S.n ? 'Visual migraines' : 'What helped') + '</h3>' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
@@ -1075,7 +1325,7 @@ function csv() {
   const rows = [['Date', 'Time', 'Category', 'Item', 'Value', 'Details', 'Entry ID']];
   all().sort((a, b) => tsOf(a) - tsOf(b)).forEach(e => {
     const d = e.d || {}, T = fmtTime(e.min), P = (c, i, v, x) => rows.push([e.date, T, c, i, v, x, e.id]);
-    if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, [s.area, num(s.end) ? 'ended ' + fmtTime(s.end) + ', lasted ' + fmtDur(span(e.min, s.end)) : ''].filter(Boolean).join('; ')));
+    if (has(e, 'sym')) (d.sym || []).forEach(s => P('Symptom', s.name, s.sev, [s.area, isOpen(s) ? 'still going' : s.brief ? 'came and went' : num(s.end) ? 'ended ' + (s.endDate && s.endDate !== e.date ? s.endDate + ' ' : '') + fmtTime(s.end) + ', lasted ' + durText(symDur(e, s)) : ''].filter(Boolean).join('; ')));
     if (has(e, 'pain')) P('Pain', 'Overall pain', d.pain?.v, d.pain?.area);
     if (has(e, 'food')) { const fi = foodItems(d.food); (fi.length ? fi : [{ text: '' }]).forEach(it => P('Food & drink', it.text, '', (d.food?.tags || []).join('; '))); }
     if (has(e, 'supp')) suppItems(d.supp).forEach(it => P('Supplement', it.name, it.dose, ''));
@@ -1137,7 +1387,7 @@ function renderReport() {
   h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
   const oq = store.questions.filter(x => !x.done);
   if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
-  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Avg length</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + fmtDur(avg(S.dur)) + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
+  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) + (S.dur.length > 1 ? ' (longest ' + durText(Math.max(...S.dur)) + ')' : '') : '–') + '</td></tr>').join('') + '</tbody></table>' + rpEpisodes(A) : '<p class="msg">None logged.</p>');
   if (meta.rpCtx !== false) {
     const syms = ctxSyms(A).slice(0, 4);
     if (syms.length) {
@@ -1259,7 +1509,7 @@ function auraText(s) {
 // Symptoms that deserve a "did it ease?" question on Today.
 function pendingSymFollow() {
   const now = Date.now();
-  return all().filter(e => has(e, 'sym') && now - tsOf(e) >= 2 * 3600e3 && now - tsOf(e) <= DAY && (e.d.sym || []).some(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !(s.helped || []).length && !s.noFollow)).sort((a, b) => tsOf(b) - tsOf(a))[0];
+  return all().filter(e => has(e, 'sym') && now - tsOf(e) >= 2 * 3600e3 && now - tsOf(e) <= DAY && (e.d.sym || []).some(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !(s.helped || []).length && !s.noFollow)).sort((a, b) => tsOf(b) - tsOf(a))[0];
 }
 
 /* ================= quick check-ins ================= */
@@ -1333,7 +1583,7 @@ function ctxCardHTML(A) {
 function auraStats(A) {
   const au = [], help = {}, ease = [];
   A.es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => {
-    const d = num(s.end) ? span(e.min, s.end) : null;
+    const d = symDur(e, s);
     if (isAura(s.name) && s.aura && (s.aura.looks?.length || s.aura.side || s.aura.len || s.aura.head)) au.push(s.aura);
     if (d !== null) ease.push(d);
     (s.helped || []).forEach(x => { const H = help[x] = help[x] || { n: 0, d: [] }; H.n++; if (d !== null) H.d.push(d); });
@@ -1520,7 +1770,8 @@ function openEditor(e, cat, fav) {
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
   dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
-  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); svIdx = {};
+  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); pend = {}; bkFlash = {};
+  (draft.d.sym || []).forEach(s => { if (num(s.end) && !s.endDate) s.endDate = lmDate(symEndLM(draft, s)); });
   if (cat === 'sym' && !e) defaults('sym');
   if (e && e.ctx) draft.ctx = { ...ctxCopy(e.ctx), auto: '' }; else delete draft.ctx;
   $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
@@ -1548,7 +1799,7 @@ function wpGuess(inp) {
 }
 function defaults(c) {
   const d = draft.d;
-  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { items: [{ text: '' }], tags: [] }, supp: { items: [{ name: '', dose: '' }] }, med: { items: [{ name: '', dose: '', withFood: false }] }, sleep: (() => { const m = draft.min, morning = m < 720; return { kind: 'night', night: morning ? addDays(draft.date, -1) : draft.date, lights: usualSleep('lights') ?? 1260, start: usualSleep('start') ?? ((usualSleep('lights') ?? 1260) + 30) % 1440, end: morning && m >= 240 ? m : usualSleep('end') ?? 300, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { items: [], tags: [] }, supp: { items: [] }, med: { items: [] }, sleep: (() => { const m = draft.min, morning = m < 720; return { kind: 'night', night: morning ? addDays(draft.date, -1) : draft.date, lights: usualSleep('lights') ?? 1260, start: usualSleep('start') ?? ((usualSleep('lights') ?? 1260) + 30) % 1440, end: morning && m >= 240 ? m : usualSleep('end') ?? 300, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 let edMore = false;
 function renderCats() {
@@ -1564,16 +1815,6 @@ const txt = (f, v, label, list, ph) => '<label class="fl">' + label + '<input cl
 const timeIn = (f, v, label) => '<label class="fl">' + label + '<input class="in" type="time" data-f="' + f + '" data-time="1" value="' + (num(v) ? pad(Math.floor(v / 60)) + ':' + pad(v % 60) : '') + '"></label>';
 const LK = { food: ['foods', 'text'], supp: ['supps', 'name'], med: ['meds', 'name'] };
 const itemLabel = (c, x) => c === 'food' ? x.text + (x.tags?.length ? ' · ' + x.tags.join(', ') : '') : [x.name, x.dose].filter(Boolean).join(' ');
-// Saved items as one-tap buttons, filtered by what is typed, plus "Save for next time".
-let svIdx = {};   // which row of each list is being typed in
-function savedHTML(c) {
-  const [k, f] = LK[c], L = store.lists[k], items = draft.d[c]?.items || [], i0 = Math.max(0, Math.min(svIdx[c] ?? items.length - 1, items.length - 1)), q = ((items[i0] || {})[f] || '').trim().toLowerCase();
-  const hits = L.map((x, i) => [x, i]).filter(([x]) => !q || x[f].toLowerCase().includes(q)).slice(0, 12);
-  const unsaved = [...new Set(items.map(x => (x[f] || '').trim()).filter(n => n && !L.some(y => y[f].toLowerCase() === n.toLowerCase())))];
-  return (hits.length ? '<div class="chips">' + hits.map(([x, i]) => '<button class="chip" data-a="useItem" data-c="' + c + '" data-v="' + i + '" style="border:1.5px solid #B45309">★ ' + esc(itemLabel(c, x)) + '</button>').join('') + '</div>' : '')
-    + unsaved.map(n => '<button class="chip" data-a="saveItem" data-c="' + c + '" data-v="' + esc(n) + '" style="border-style:dashed;align-self:flex-start">+ Save “' + esc(n) + '” for next time</button>').join('')
-    + (!L.length && !unsaved.length ? '<p class="msg">Tip: save the ones you have often, and they show up here as buttons.</p>' : '');
-}
 function suggestions() {
   const S = { food: new Set(), supp: new Set(), med: new Set(), act: new Set(ACTS) };
   all().forEach(e => { const d = e.d || {}; foodItems(d.food).forEach(x => S.food.add(x.text.trim())); suppItems(d.supp).forEach(x => S.supp.add(x.name.trim())); medItems(d.med).forEach(x => S.med.add(x.name.trim())); if (d.act?.text) S.act.add(d.act.text); });
@@ -1586,17 +1827,17 @@ function renderSecs() {
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + timeIn('sym.' + i + '.end', s.end, 'When did it ease or end? (leave empty if still going)') + (num(s.end) ? '<p class="msg" style="margin:-4px 0 0">Eased after ' + fmtDur(span(draft.min, s.end)) + '</p>' : '') + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symDurHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
     if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Body area (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
       const inp = (i, f, val, ph, label, list) => '<input class="in" data-f="' + c + '.items.' + i + '.' + f + '" value="' + esc(val || '') + '"' + (list ? ' list="' + list + '"' : '') + ' placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '" autocomplete="off">';
-      h += '<span class="fl" style="font-size:13px">' + (c === 'food' ? 'What did you eat or drink?' : c === 'supp' ? 'Supplements' : 'Medicines') + (many ? ' · ' + L.length + ' items' : '') + '</span>';
-      h += L.map((x, i) => '<div style="display:flex;flex-direction:column;gap:6px;' + (many ? 'border-top:1px solid var(--line);padding-top:8px' : '') + '">'
-        + '<div style="display:flex;gap:6px;align-items:center">' + (c === 'food' ? inp(i, 'text', x.text, i ? 'e.g. orange juice' : 'e.g. oatmeal', 'Food or drink ' + (i + 1), dlId) : '<span style="flex:3;display:flex">' + inp(i, 'name', x.name, c === 'supp' ? 'e.g. Vitamin D' : 'e.g. Ibuprofen', noun + ' ' + (i + 1), dlId) + '</span><span style="flex:2;display:flex">' + inp(i, 'dose', x.dose, c === 'supp' ? '2000 IU' : '200 mg', (c === 'supp' ? 'Amount' : 'Dose') + ' ' + (i + 1)) + '</span>')
-        + (many ? '<button class="chip" data-a="itemDel" data-c="' + c + '" data-v="' + i + '" aria-label="Remove ' + esc(noun) + ' ' + (i + 1) + '" style="flex:none">✕</button>' : '') + '</div>'
-        + (c === 'med' ? '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px"><input type="checkbox" data-f="med.items.' + i + '.withFood" data-bool="1" ' + (x.withFood ? 'checked' : '') + ' style="width:22px;height:22px;accent-color:#0F766E">Taken with food</label>' : '') + '</div>').join('');
-      h += '<button class="chip" data-a="itemAdd" data-c="' + c + '" style="align-self:flex-start;border-style:dashed">+ Add another ' + noun + '</button>';
+      const f0 = LK[c][1], pv = pend[c] || {};
+      h += '<span class="fl" style="font-size:13px">' + (c === 'food' ? 'What did you eat or drink?' : c === 'supp' ? 'Supplements' : 'Medicines') + '</span>';
+      h += '<div id="bkL_' + c + '" style="display:flex;flex-direction:column;gap:6px">' + bkListHTML(c) + '</div>';
+      h += '<div class="bkadd"><input class="in" data-pend="' + c + '|' + f0 + '" value="' + esc(pv[f0] || '') + '" list="' + dlId + '" placeholder="' + (c === 'food' ? 'Type a food or drink' : c === 'supp' ? 'Type a supplement' : 'Type a medicine') + '" aria-label="' + (c === 'food' ? 'Food or drink to add' : c === 'supp' ? 'Supplement to add' : 'Medicine to add') + '" autocomplete="off">'
+        + (c !== 'food' ? '<input class="in bkdose" data-pend="' + c + '|dose" value="' + esc(pv.dose || '') + '" placeholder="' + (c === 'supp' ? 'Amount' : 'Dose') + '" aria-label="' + (c === 'supp' ? 'Amount' : 'Dose') + '" autocomplete="off">' : '')
+        + '<button class="btn bkb" data-a="bkAdd" data-c="' + c + '">Add</button></div><p class="bkst" id="bkS_' + c + '" role="status" aria-live="polite"></p>';
       h += dl(dlId, S[c]) + '<div id="sv_' + c + '" style="display:flex;flex-direction:column;gap:6px">' + savedHTML(c) + '</div>';
       if (c === 'food') h += '<span class="fl" style="font-size:13px">Tags for this meal (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
       if (c === 'med') h += '<span class="fl" style="font-size:13px">Did ' + (many ? 'they' : 'it') + ' help? (or answer later on Today)</span>' + seg('med.relief.effect', v.relief?.effect, ['Better', 'Same', 'Worse']);
@@ -1640,6 +1881,16 @@ function renderSecs() {
   }
   $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
 }
+function symDurHTML(s, i) {
+  const st = symState(s);
+  let h = '<span class="fl" style="font-size:13px">How long?</span><div class="seg3 dur3" role="group" aria-label="How long">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came and went']].map(([k, ic, l]) => '<button data-a="symState" data-f="' + i + '" data-v="' + k + '" aria-pressed="' + (st === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>';
+  if (st === 'open') h += '<p class="msg" style="margin-top:-2px">It stays at the top of Today until you tap <b>Ended</b>.</p>';
+  if (st === 'ended') { const z = symEndLM(draft, s), d = z === null ? null : z - lmOf(draft.date, draft.min);
+    h += '<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px"><label class="fl">Ended on<input class="in" type="date" data-f="sym.' + i + '.endDate" value="' + esc(s.endDate || (z !== null ? lmDate(z) : draft.date)) + '" aria-label="Day it ended"></label>' + timeIn('sym.' + i + '.end', s.end, 'At') + '</div>'
+      + (d !== null && d < 0 ? '<p class="msg" style="margin-top:-2px;color:#B42318;font-weight:700">That is before it started (' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + '). Check the day and time.</p>' : d !== null ? '<p class="msg" style="margin-top:-2px">Lasted <b style="color:var(--ink)">' + durText(d) + '</b></p>' : ''); }
+  if (!st) h += '<p class="msg" style="margin-top:-2px">Not set. Pick one so the timeline knows how long it lasted.</p>';
+  return h;
+}
 function setPath(path, val) {
   const k = path.split('.'); let o = draft.d;
   for (let i = 0; i < k.length - 1; i++) { const n = /^\d+$/.test(k[i + 1]); o = o[k[i]] ?? (o[k[i]] = n ? [] : {}); }
@@ -1651,7 +1902,9 @@ function hasData(c) {
   return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(foodItems(v).length || v.tags?.length), supp: () => suppItems(v).length > 0, med: () => medItems(v).length > 0, sleep: () => num(v.start) && num(v.end), wake: () => num(v.level), vit: () => VITS.some(([k]) => num(v[k])), mood: () => num(v.mood) || num(v.energy) || num(v.stress) || num(v.fear) || num(v.anx), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
 }
 function saveEntry() {
-  readWheel();
+  readWheel(); flushPend();
+  { const bad = (draft.d.sym || []).find(x => draft.cats.includes('sym') && num(x.end) && symEndLM(draft, x) < lmOf(draft.date, draft.min)); if (bad) { toast(bad.name + ' ends before it started. Check its end time.'); return; } }
+  (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
   const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Add something before saving'); return; }
   const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
@@ -1663,13 +1916,13 @@ function saveEntry() {
   if (!persist()) return;
   if (!store.entries[id].wx) addWeather(id);
   const skipped = draft.cats.length - cats.length;
-  $('ed').hidden = true; cur = draft.date; draft = null;
+  $('ed').hidden = true; if (!draft.keepDay) cur = draft.date; draft = null;
   toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
   if (tab !== 'today') setTab('today'); else render();
 }
-function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.helped; delete s.noFollow; }); return x; }
+function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.endDate; delete s.ups; delete s.brief; delete s.helped; delete s.noFollow; s.open = true; }); return x; }
 async function saveFav() {
-  readWheel(); const cats = draft.cats.filter(hasData);
+  readWheel(); flushPend(); const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Fill something in first'); return; }
   const sug = cats.map(c => CNAME[c]).join(' + ');
   const name = await askText('Name this favorite. It becomes a button on Today.', 'e.g. Morning routine', { value: sug, yes: 'Save' });
@@ -1780,7 +2033,7 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -1804,6 +2057,8 @@ function renderSheet() {
   if (shMode === 'health') h = healthHTML();
   if (shMode === 'places') h = placesHTML();
   if (shMode === 'week') h = weekHTML();
+  if (shMode === 'tl') h = tlHTML();
+  if (shMode === 'ep') h = epHTML();
   $('lsBody').innerHTML = h;
 }
 $('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); renderSheet(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
@@ -1812,16 +2067,17 @@ $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.ke
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
 
 $('ed').addEventListener('input', e => {
+  const pd = e.target.dataset?.pend; if (pd && draft) { const [c, k] = pd.split('|'); (pend[c] = pend[c] || {})[k] = e.target.value; dirty = true; if (k !== 'dose' && $('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); if (k !== 'dose' && e.target.value.trim()) bkStatus(c, 'Not in the list yet · tap Add'); return; }
   const f = e.target.dataset.f; if (!f || !draft) return;
-  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') delete sl._auto; if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); } return; }
+  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') delete sl._auto; if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); } return; }
   if (e.target.dataset.bool) { setPath(f, e.target.checked); if (f === 'sleep.music') renderSecs(); return; }
   if (e.target.dataset.num) { setPath(f, e.target.value === '' ? null : +e.target.value); return; }
   setPath(f, e.target.value);
   if (f === 'sleep.night') { if (draft.d.sleep) delete draft.d.sleep._autoN; renderSecs(); return; }
-  { const mt = f.match(/^(food|supp|med)\.items\.(\d+)\.(text|name|dose)$/); if (mt) { svIdx[mt[1]] = +mt[2]; if ($('sv_' + mt[1])) $('sv_' + mt[1]).innerHTML = savedHTML(mt[1]); } }
+  if (/^sym\.\d+\.endDate$/.test(f)) { renderSecs(); return; }
   if (f === 'act.text') e.target.closest('.sec').querySelectorAll('[data-f="act.text"].chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === e.target.value));
 });
-$('ed').addEventListener('focusin', e => { const f = e.target.dataset?.f || '', mt = f.match(/^(food|supp|med)\.items\.(\d+)\./); if (mt && svIdx[mt[1]] !== +mt[2]) { svIdx[mt[1]] = +mt[2]; if ($('sv_' + mt[1])) $('sv_' + mt[1]).innerHTML = savedHTML(mt[1]); } });
+$('ed').addEventListener('keydown', e => { const p = e.target.dataset?.pend; if (p && e.key === 'Enter') { e.preventDefault(); bkAdd(p.split('|')[0]); } });
 $('edTime').addEventListener('change', e => { const [h, m] = (e.target.value || '').split(':').map(Number); if (num(h)) { draft.min = h * 60 + m; dirty = true; setWheel(); } });
 $('edDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; dirty = true; syncWhen(); } });
 
@@ -1877,7 +2133,7 @@ document.addEventListener('click', async ev => {
     case 'spT': spSel.has(v) ? spSel.delete(v) : spSel.add(v); renderPicker(); break;
     case 'spNew': { const q = $('spQ').value.trim(); if (q && !store.lists.symptoms.some(s => s.toLowerCase() === q.toLowerCase())) { store.lists.symptoms.push(q); persist(); } spSel.add(store.lists.symptoms.find(s => s.toLowerCase() === q.toLowerCase()) || q); $('spQ').value = ''; renderPicker(); break; }
     case 'spClose': $('sp').hidden = true; break;
-    case 'spAdd': if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '' })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
+    case 'spAdd': if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '', open: true })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
     case 'installOk': meta.installSeen = true; saveMeta(); banners(); break;
     case 'snooze': meta.snoozeUntil = Date.now() + DAY; saveMeta(); renderTodo(); break;
     case 'backup': backup(); break;
@@ -1890,7 +2146,7 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': medForm = null; rtForm = null; wkDay = null; shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'sheet': medForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -1939,15 +2195,6 @@ document.addEventListener('click', async ev => {
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
     case 'listDel': { const k = b.dataset.c, L = k.startsWith('ctx:') ? store.ctxOpts[k.slice(4)] : store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
-    case 'useItem': { const c = b.dataset.c, x = store.lists[LK[c][0]][+v]; if (!x) break; const d = draft.d[c], f = LK[c][1], L = d.items;
-      let i = Math.max(0, Math.min(svIdx[c] ?? L.length - 1, L.length - 1)); if ((L[i]?.[f] || '').trim() && L[i][f].trim().toLowerCase() !== x[f].toLowerCase()) { i = L.findIndex(y => !(y[f] || '').trim()); if (i < 0) { L.push(BLANK[c]()); i = L.length - 1; } }
-      if (c === 'food') { L[i].text = x.text; d.tags = [...new Set([...(d.tags || []), ...(x.tags || [])])]; }
-      if (c === 'supp') { L[i].name = x.name; L[i].dose = x.dose || ''; }
-      if (c === 'med') { L[i].name = x.name; L[i].dose = x.dose || ''; L[i].withFood = !!x.withFood; }
-      svIdx[c] = i; dirty = true; renderSecs(); break; }
-    case 'saveItem': { const c = b.dataset.c, [k, f] = LK[c], d = draft.d[c], name = v, it = d.items.find(y => (y[f] || '').trim().toLowerCase() === name.toLowerCase()); if (!name || !it || store.lists[k].some(y => y[f].toLowerCase() === name.toLowerCase())) break;
-      const item = c === 'food' ? { text: name, tags: [...(d.tags || [])] } : c === 'supp' ? { name, dose: (it.dose || '').trim() } : { name, dose: (it.dose || '').trim(), withFood: !!it.withFood };
-      store.lists[k].push(item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); toast('Saved. It will be a button next time.', () => { store.lists[k] = store.lists[k].filter(y => y !== item); persist(); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }); break; }
     case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
     case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw' }[k] || 'your own';
       const n = ((await askText('Add ' + L + '. It stays as a button for next time.', '', { yes: 'Add' })) || '').slice(0, 40); if (!n || !draft) break;
@@ -1984,14 +2231,42 @@ document.addEventListener('click', async ev => {
     case 'ciSave': { if (!ctxHas(ciDraft)) { ciOpen = true; renderCheckin(); toast('Choose where you are first'); break; } const c = { id: uid(), date: todayId(), min: nowMin(), ctx: ctxCopy(ciDraft) }; store.checks.push(c); persist(); ciDraft = null; ciOpen = false; renderToday(); toast('Check-in saved', () => { store.checks = store.checks.filter(y => y !== c); persist(); renderToday(); }); break; }
     case 'ciSym': { const c = ciDraft ? ctxCopy(ciDraft) : null; openEditor(null, 'sym'); if (ctxHas(c)) { draft.ctx = { ...c, auto: 'check' }; renderSecs(); } break; }
     case 'symNoFollow': { const e = store.entries[v]; if (!e) break; (e.d.sym || []).forEach(s => { if (!num(s.end) && !(s.helped || []).length) s.noFollow = true; }); persist(); renderToday(); break; }
-    case 'itemAdd': { const c = b.dataset.c; draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); const el = document.querySelector('[data-f="' + c + '.items.' + svIdx[c] + '.' + LK[c][1] + '"]'); if (el) el.focus(); break; }
-    case 'itemDel': { const c = b.dataset.c; draft.d[c].items.splice(+v, 1); if (!draft.d[c].items.length) draft.d[c].items.push(BLANK[c]()); svIdx[c] = draft.d[c].items.length - 1; dirty = true; renderSecs(); break; }
+    case 'bkAdd': bkAdd(b.dataset.c); break;
+    case 'bkDel': { const c = b.dataset.c, L = draft.d[c].items, x = L[+v]; if (!x) break; L.splice(+v, 1); dirty = true; bkUpd(c); bkStatus(c, 'Removed “' + x[LK[c][1]] + '”'); toast('Removed ' + x[LK[c][1]], () => { if (!draft?.d[c]) return; draft.d[c].items.splice(+v, 0, x); bkFlash[c] = +v; bkUpd(c); }); break; }
+    case 'bkFood': { const x = draft.d.med.items[+v]; if (x) { x.withFood = !x.withFood; dirty = true; bkUpd('med'); } break; }
+    case 'bkChip': { const c = b.dataset.c, [k, f] = LK[c], x = store.lists[k][+v]; if (!x) break; const L = draft.d[c].items, j = L.findIndex(y => (y[f] || '').trim().toLowerCase() === x[f].toLowerCase());
+      if (j >= 0) { L.splice(j, 1); dirty = true; bkUpd(c); bkStatus(c, 'Removed “' + x[f] + '”'); break; }
+      bkPush(c, { ...x }); bkClearIn(c); if (bkRefresh) { bkRefresh = false; renderSecs(); } else bkUpd(c); bkStatus(c, '✓ Added “' + x[f] + '”'); break; }
+    case 'bkSave': { const c = b.dataset.c, [k, f] = LK[c], it = draft.d[c].items[+v]; if (!it) break; const name = it[f].trim(); if (!name || store.lists[k].some(y => y[f].toLowerCase() === name.toLowerCase())) break;
+      const item = c === 'food' ? { text: name, tags: [...(draft.d.food.tags || [])] } : c === 'supp' ? { name, dose: (it.dose || '').trim() } : { name, dose: (it.dose || '').trim(), withFood: !!it.withFood };
+      store.lists[k].push(item); persist(); bkUpd(c); toast('Saved. It will be a button next time.', () => { store.lists[k] = store.lists[k].filter(y => y !== item); persist(); if (draft?.d[c]) bkUpd(c); }); break; }
+    case 'symState': { const x = draft.d.sym[+b.dataset.f]; if (!x) break; delete x.brief; delete x.open;
+      if (v === 'open') { delete x.end; delete x.endDate; x.open = true; }
+      if (v === 'brief') { delete x.end; delete x.endDate; x.brief = true; }
+      if (v === 'ended' && !num(x.end)) { const st = lmOf(draft.date, draft.min), now = lmNow(), z = now > st ? now : st + 60; x.end = z % 1440; x.endDate = lmDate(z); }
+      dirty = true; renderSecs(); break; }
+    case 'ogEnd': endSym(v); break;
+    case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + r.s.name + ' is still going'); break; }
+    case 'ogUp': openUp(v); break;
+    case 'ogEarlier': case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
+      if (a === 'ogEarlier' && x && !num(x.end)) { delete x.open; delete x.brief; const st = lmOf(draft.date, draft.min), z = Math.max(st, lmNow()); x.end = z % 1440; x.endDate = lmDate(z); dirty = true; renderSecs(); }
+      setTimeout(() => { const el = document.querySelectorAll('#edSecs .symr')[r.i]; if (el) el.scrollIntoView({ block: 'center' }); }, 60); break; }
+    case 'upSev': upSev = upSev === +v ? null : +v; renderUp(); break;
+    case 'upHelp': { const i = upHelp.indexOf(v); i >= 0 ? upHelp.splice(i, 1) : upHelp.push(v); renderUp(); break; }
+    case 'upCancel': $('up').hidden = true; break;
+    case 'upSave': saveUp(false); break;
+    case 'upEnd': saveUp(true); break;
+    case 'ep': epRef = v; shMode = 'ep'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'tlZoom': tlZoom = v; tlSel = null; renderSheet(); break;
+    case 'tlNav': { const R = tlRange(), d = parse(R.z), t = todayId(); let z = tlZoom === 'week' ? addDays(R.z, 7 * +v) : ymd(new Date(d.getFullYear(), d.getMonth() + (tlZoom === '3m' ? 3 : 1) * +v, 1)); tlEnd = z >= t ? null : z; tlSel = null; renderSheet(); break; }
+    case 'tlTog': meta[v] = meta[v] === false; saveMeta(); renderSheet(); break;
+    case 'tlBar': tlSel = tlSel === v ? null : v; renderSheet(); break;
   }
 });
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
 $('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
 $('tToday').addEventListener('click', () => { cur = todayId(); render(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('up').hidden) $('up').hidden = true; else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (meta.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow(); if ($('ed').hidden) render(); });
 

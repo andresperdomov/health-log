@@ -89,3 +89,13 @@
 - No double-tap zoom (touch-action: manipulation); every input/select is at least 16px so iPhone doesn't zoom on focus. Pinch zoom still works.
 - Looping wheels (wcol): hour and minute wheels repeat and recentre, so they never hit an end. Used in the entry editor and in a new picker sheet (#wp) that opens for every time and date field in the app (native pickers are set readonly). Date picker: month/day loop, year 1990–2110.
 - Empty time fields start near the person's usual time: sleep uses the median of the last 21 nights (fallback 9 PM lights out, 9:30 asleep, 5 AM up); wake-ups start mid-night; back to sleep 20 min after; symptom end 1 hour after it started.
+
+## v15 — symptoms that last hours or days, clearer food list
+- Every new symptom has a "How long?" choice: Still going (default), Ended (day + time, so it can end days later), or Came and went.
+- Today shows a "Still going" section: live "going for" time, severity line, Ended (with Undo), Still here · update (severity + what's helping), and "Ended earlier?" to set the exact day and time. After a day with no update it asks once a day if it's still going. Nothing closes on its own.
+- Tap a symptom for its details: severity over time, sleep shaded, medicine marked, every update.
+- New Symptom timeline (Today › Timeline, or Insights): Week / Month / 3 months, sleep and medicine overlays, tap a bar for details, plus "How long they last" (typical and longest).
+- Insights and the doctor report show "Usually lasts". The report adds a Symptom episodes chart and table.
+- Old entries keep working: same-day end times are converted automatically.
+- Food, supplements and medicines: one box to type in plus an Add button (or return). Added items show in a green "Added" list with ✕ to remove and ☆ to save. Saved buttons show ✓ when already added; tap again to remove. Duplicates are caught. Text left in the box is still saved with the entry.
+- Fixes found while testing: updates logged after a symptom's end are dropped; editing from the Still going section keeps you on Today; clearing an end time goes back to Still going.
