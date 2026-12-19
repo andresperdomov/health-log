@@ -84,3 +84,8 @@
 - Wording is "usual week" everywhere (no "routine"); the entry says e.g. "Filled in from your usual week: Lunch 12–1 PM".
 - Overlaps read "Wins over Work during these times"; the week chart moved into "See the whole week".
 - "Car" reads "In the car"; repeated words (Driving · Driving) are shown once.
+
+## v14 — wheels and zoom
+- No double-tap zoom (touch-action: manipulation); every input/select is at least 16px so iPhone doesn't zoom on focus. Pinch zoom still works.
+- Looping wheels (wcol): hour and minute wheels repeat and recentre, so they never hit an end. Used in the entry editor and in a new picker sheet (#wp) that opens for every time and date field in the app (native pickers are set readonly). Date picker: month/day loop, year 1990–2110.
+- Empty time fields start near the person's usual time: sleep uses the median of the last 21 nights (fallback 9 PM lights out, 9:30 asleep, 5 AM up); wake-ups start mid-night; back to sleep 20 min after; symptom end 1 hour after it started.
