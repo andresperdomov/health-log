@@ -159,6 +159,8 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 </style>
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
+<div id="tTest"></div>
+<div id="tDoing"></div>
 <div id="tOngoing"></div>
 <div id="tTodo"></div>
 <div id="tCheck"></div>
@@ -331,6 +333,20 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .bkb{min-height:48px;padding:0 16px;flex:none}
 .bkst{min-height:20px;margin:-2px 2px 0;font-size:14px;font-weight:700;color:var(--teal)}
 .bkst.warn{color:light-dark(#B45309,#F5B455)}
+.actst{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;text-align:left}
+.actst .pl{width:40px;height:40px;border-radius:50%;background:#15803D;color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.actst b{display:block;font-size:16px}.actst span span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.agrid button{min-height:64px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;line-height:1.15;padding:4px;text-align:center}
+.agrid button span{font-size:20px}
+.agrid button[aria-pressed=true]{border-color:#15803D;background:light-dark(#E7F5EC,#16352A)}
+.jump{background:light-dark(#FDECEA,#3A1714);border:1px solid light-dark(#F3B8B1,#7A2A22);border-radius:12px;padding:10px 12px;margin-top:10px;color:light-dark(#8E1B12,#F8B4AC);font-size:14px;font-weight:800}
+.jump span{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.agd{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 54px;gap:4px;align-items:center;margin-top:5px}
+.agd .c{height:34px;border-radius:8px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lead{border-left:5px solid;padding:11px 12px;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.lead .k{font-size:11px;font-weight:800;letter-spacing:.05em}
+.tday{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1.1}
 .oghd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:15px;font-weight:800}
 .oghd button{color:var(--teal);font-weight:800;font-size:14px;min-height:36px}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#B42318;box-shadow:0 0 0 4px rgba(180,35,24,.18);margin-right:9px;vertical-align:middle}
@@ -439,6 +455,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <div class="wheel"><div class="band"></div><div class="col" id="wp1" aria-label="First wheel"></div><div class="col" id="wp2" aria-label="Second wheel"></div><div class="col" id="wp3" aria-label="Third wheel"></div></div>
 <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="chip" data-a="wpNow" id="wpNow">Now</button><button class="chip" data-a="wpClear" id="wpClear">Clear</button></div>
 </div></div>
+<div class="wp" id="as" hidden role="dialog" aria-modal="true" aria-labelledby="asT"><div class="wpc" id="asBody"></div></div>
 <div class="wp" id="up" hidden role="dialog" aria-modal="true" aria-labelledby="upT"><div class="wpc" id="upBody"></div></div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><input class="in" id="dlgIn" hidden autocomplete="off" aria-label="Your answer"><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -497,7 +514,8 @@ const shownCats = () => { const all = CATS.map(c => c[0]).filter(c => c !== 'cyc
 const dotCol = sc => sc === null ? '#FFFFFF' : sc <= 3 ? '#7BD38F' : sc <= 6 ? '#F2C14E' : '#F07B6E';
 const WXC = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
 const wxLine = w => w && num(w.p) ? Math.round(w.t) + '°F · ' + Math.round(w.p) + ' hPa · ' + WXC(w.code) : '';
-const ACTS = ['Walk','Yoga','Stretching','Swimming','Gym','Cycling','Housework','Gardening'];
+const ACTS = ['Computer work', 'Phone / screen', 'Driving', 'Housework', 'Walk', 'Gym', 'Gardening', 'Standing work', 'Reading', 'Lifting', 'Yoga', 'Stretching', 'Swimming', 'Cycling'];
+const ACTI = { 'Computer work': '💻', 'Phone / screen': '📱', 'Driving': '🚗', 'Housework': '🧹', 'Walk': '🚶', 'Gym': '🏋️', 'Gardening': '🌱', 'Standing work': '🧍', 'Reading': '📖', 'Lifting': '📦', 'Yoga': '🧘', 'Stretching': '🤸', 'Swimming': '🏊', 'Cycling': '🚲' };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -572,7 +590,8 @@ function normStore() {
   store.routineRest = (store.routineRest && typeof store.routineRest === 'object') ? store.routineRest : {};
   store.checks = Array.isArray(store.checks) ? store.checks.filter(c => c && c.date && c.ctx) : [];
   store.ctxOpts = (store.ctxOpts && typeof store.ctxOpts === 'object') ? store.ctxOpts : {};
-  ['where', 'pos', 'doing', 'around', 'helped', 'looks'].forEach(k => { if (!Array.isArray(store.ctxOpts[k])) store.ctxOpts[k] = []; });
+  ['where', 'pos', 'doing', 'around', 'helped', 'looks', 'worse'].forEach(k => { if (!Array.isArray(store.ctxOpts[k])) store.ctxOpts[k] = []; });
+  store.tests = Array.isArray(store.tests) ? store.tests.filter(t => t && t.start && t.plan && t.act && t.sym) : [];
 }
 let dataVer = 0;
 function persist() {
@@ -709,7 +728,7 @@ function summary(e) {
   const d = e.d || {}, parts = [];
   for (const [c] of CATS) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
-    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (isOpen(s) ? ', still going' : s.brief ? ', came and went' : num(s.end) ? ', lasted ' + durText(symDur(e, s)) : '')).join(' · ');
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (isOpen(s) ? ', still going' : s.brief ? ', came and went' : num(s.end) ? ', lasted ' + durText(symDur(e, s)) : '') + ((s.worse || []).length ? ', worse with ' + s.worse.join(', ').toLowerCase() : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
     if (c === 'food') t = [foodItems(v).map(x => x.text.trim()).join(', '), (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = suppItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', ');
@@ -721,7 +740,7 @@ function summary(e) {
     if (c === 'mood') t = [num(v.mood) && 'Mood ' + v.mood + '/5', num(v.energy) && 'Energy ' + v.energy + '/5', num(v.stress) && 'Stress ' + v.stress + '/5', num(v.fear) && 'Fearful ' + v.fear + '/5', num(v.anx) && 'Anxious ' + v.anx + '/5'].filter(Boolean).join(' · ');
     if (c === 'water') t = v.cups + ' cup' + (v.cups == 1 ? '' : 's');
     if (c === 'bath') t = [v.kind, v.type, v.note].filter(Boolean).join(' · ');
-    if (c === 'act') t = [v.text, v.minutes && v.minutes + ' min', v.intensity, v.after && '“' + v.after + '”'].filter(Boolean).join(' · ');
+    if (c === 'act') t = [v.text, v.open ? 'doing now · ' + durText(lmNow() - lmOf(e.date, e.min), 1) + ' so far' : num(+v.minutes) && v.minutes ? durText(+v.minutes) : '', v.intensity, v.after && '“' + v.after + '”'].filter(Boolean).join(' · ');
     if (c === 'cycle') t = [v.flow, v.note].filter(Boolean).join(' · ');
     if (c === 'note') t = v.text;
     parts.push({ c, t });
@@ -839,7 +858,7 @@ function renderToday() {
   const past = all().map(tsOf).filter(x => x <= Date.now() + 60000), last = past.length ? Math.max(...past) : null;
   $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><span style="display:flex;gap:14px"><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:700;min-height:36px">Timeline</button><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button></span>' : '';
   renderQuick();
-  renderOngoing();
+  renderTest(); renderDoing(); renderOngoing();
   renderMedsToday();
   renderTodo();
   renderCheckin();
@@ -958,7 +977,7 @@ function renderOngoing() {
     const k = esc(e.id + '|' + i), sv = symNowSev(s), col = sevCol(sv), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s);
     return '<div class="card og" style="border-left-color:' + col + '">'
       + (stale ? '<div class="ogq">Open for ' + durText(now - st, 1) + '. Is it still going?</div>' : '')
-      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">since ' + esc(lmText(st)) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
+      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">since ' + esc(lmText(st)) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + (actsAt(st).length ? ' · started during ' + esc(actsAt(st).join(', ').toLowerCase()) : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
       + '<div class="ogb">' + (stale ? '<button class="chip" data-a="ogYes" data-v="' + k + '">Yes, still going</button><button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ It ended</button>' : '<button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ Ended</button><button class="chip" data-a="ogUp" data-v="' + k + '">Still here · update</button>') + '</div>'
       + '<button class="ogl" data-a="ogEarlier" data-v="' + k + '">Ended earlier? Set the day and time ›</button></div>';
   }).join('');
@@ -969,19 +988,25 @@ function endSym(k, lm) {
   if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet();
   toast(s.name + ' ended · lasted ' + durText(z - st), () => { const r2 = symRef(k); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); });
 }
-let upRef = null, upSev = null, upHelp = [];
-function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upSev = symNowSev(r.s) ?? null; upHelp = [...(r.s.helped || [])]; renderUp(); $('up').hidden = false; }
+let upRef = null, upSev = null, upHelp = [], upWorse = [], upPrev = null, upAuto = false;
+function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upPrev = symNowSev(r.s) ?? null; upSev = upPrev; upHelp = [...(r.s.helped || [])]; upWorse = []; upAuto = false; renderUp(); $('up').hidden = false; }
 function renderUp() {
   const r = symRef(upRef); if (!r) { $('up').hidden = true; return; }
   $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(r.s.name) + ' · how bad now?</b><span style="width:64px"></span></div>'
     + '<p class="msg" style="text-align:center;margin-top:4px">Going for ' + durText(lmNow() - lmOf(r.e.date, r.e.min)) + (num(r.s.sev) ? ' · started at ' + r.s.sev : '') + '</p>'
     + '<div class="scale" style="margin-top:10px">' + TINT.map((c, i) => '<button data-a="upSev" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (upSev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
+    + (() => { const jump = num(upSev) && num(upPrev) && upSev - upPrev >= 2, run = runningActs(); if (jump && !upAuto) { upAuto = true; run.forEach(x => { if (!upWorse.includes(x.name)) upWorse.push(x.name); }); }
+      const opts = [...new Set([...upWorse, ...ctxOpts('worse')])].slice(0, Math.max(10, upWorse.length));
+      return (jump ? '<div class="jump">Up from ' + upPrev + ' to ' + upSev + '. What were you doing?<span>One tap is enough. This is what finds the triggers.</span></div>' : '')
+        + '<p class="fl" style="font-size:13px;margin:12px 0 6px">What made it worse? (optional)</p><div class="chips">' + opts.map(x => '<button class="chip" data-a="upWorse" data-v="' + esc(x) + '" aria-pressed="' + upWorse.includes(x) + '">' + (upWorse.includes(x) ? '✓ ' : '') + esc(x) + '</button>').join('') + '<button class="chip" data-a="upWorseOther" style="border-style:dashed;color:var(--teal)">+ Other</button></div>'
+        + (run.length ? '<p class="msg" style="margin-top:6px;font-size:13px">Doing now: <b>' + esc(run.map(x => x.name + ' · ' + durText(lmNow() - x.st, 1)).join(', ')) + '</b></p>' : ''); })()
     + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Anything helping? (optional)</p><div class="chips">' + ctxOpts('helped').filter(x => x !== 'Nothing helped').map(x => '<button class="chip" data-a="upHelp" data-v="' + esc(x) + '" aria-pressed="' + upHelp.includes(x) + '">' + esc(x) + '</button>').join('') + '</div>'
     + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="upSave" style="flex:1">Save update</button><button class="btn ghost" data-a="upEnd">⏹ It ended</button></div>';
 }
 function saveUp(andEnd) {
   const r = symRef(upRef); if (!r) return; const { e, s } = r;
-  if (num(upSev) || !andEnd) { s.ups = s.ups || []; s.ups.push({ ts: Date.now(), sev: num(upSev) ? upSev : null }); }
+  if (num(upSev) || !andEnd || upWorse.length) { s.ups = s.ups || []; s.ups.push({ ts: Date.now(), sev: num(upSev) ? upSev : null, ...(upWorse.length ? { worse: [...upWorse] } : {}) }); }
+  if (upWorse.length) s.worse = [...new Set([...(s.worse || []), ...upWorse])];
   s.helped = [...upHelp]; if (!s.helped.length) delete s.helped; e.updated = Date.now(); $('up').hidden = true;
   if (andEnd) { endSym(upRef); return; }
   if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + s.name + (num(upSev) ? ' is ' + upSev + ' now' : ' is still going'));
@@ -1007,12 +1032,14 @@ function epHTML() {
   let h = '<div class="card box"><b style="font-size:21px">' + esc(s.name) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
   if (end !== null && end > st) h += '<div class="card box"><h3 style="font-size:15px">How bad, over time</h3>' + epChart(e, s, st, end, open) + '</div>';
   const rows = [[st, 'Started' + (num(s.sev) ? ' · ' + s.sev : '') + (ctxHas(e.ctx) ? ' · ' + ctxText(e.ctx) : '')]];
-  (s.ups || []).forEach(u => { const t = lmFromTs(u.ts); if (open || z === null || t <= z) rows.push([t, num(u.sev) ? 'Still here · ' + u.sev : 'Still going']); });
+  (s.ups || []).forEach(u => { const t = lmFromTs(u.ts); if (open || z === null || t <= z) rows.push([t, (num(u.sev) ? 'Still here · ' + u.sev : 'Still going') + ((u.worse || []).length ? ' · worse with ' + u.worse.join(', ').toLowerCase() : '')]); });
   if (!open && z !== null) rows.push([z, 'Ended']);
   if (end !== null) medsBetween(st, end).forEach(m => rows.push([m.lm, 'Took ' + m.name]));
   rows.sort((a, b) => a[0] - b[0]);
   h += '<div class="card" style="overflow:hidden;margin-bottom:12px">' + rows.map(([t, x], i) => '<div style="display:flex;gap:10px;padding:10px 12px;' + (i ? 'border-top:1px solid var(--line);' : '') + 'font-size:14px"><span style="width:108px;flex:none;color:var(--mut);font-weight:700">' + esc(cap(lmText(t))) + '</span><span style="flex:1;font-weight:600">' + esc(x) + '</span></div>').join('') + '</div>';
   if ((s.helped || []).length) h += '<p class="msg" style="margin:0 4px 12px">Helped: ' + esc(s.helped.join(', ')) + '</p>';
+  if ((s.worse || []).length) h += '<p class="msg" style="margin:0 4px 12px">Made it worse: ' + esc(s.worse.join(', ')) + '</p>';
+  if (actsAt(st).length) h += '<p class="msg" style="margin:0 4px 12px">Started during ' + esc(actsAt(st).join(', ').toLowerCase()) + '.</p>';
   h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ Ended</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
   return h;
 }
@@ -1035,6 +1062,8 @@ function tlChart(R, print) {
   else if (days <= 31) for (let i = 0; i < days; i += 7) { const id = addDays(R.a, i); ax.push('<span style="left:' + P(lmOf(id, 0) + 720) + '%">' + MON[parse(id).getMonth()].slice(0, 3) + ' ' + parse(id).getDate() + '</span>'); if (i) bg.push('<i style="left:' + P(lmOf(id, 0)) + '%;width:1px;background:var(--line)"></i>'); }
   else for (let i = 0; i < 3; i++) { const d = parse(R.a), id = ymd(new Date(d.getFullYear(), d.getMonth() + i, 1)), nx = ymd(new Date(d.getFullYear(), d.getMonth() + i + 1, 1)); ax.push('<span style="left:' + ((+P(lmOf(id, 0)) + +P(lmOf(nx, 0))) / 2) + '%">' + MON[parse(id).getMonth()].slice(0, 3) + '</span>'); if (i) bg.push('<i style="left:' + P(lmOf(id, 0)) + '%;width:1px;background:var(--line2)"></i>'); }
   if (meta.tlSleep !== false && days <= 31) sleepBetween(A, Z).forEach(([a, b]) => bg.push('<i style="left:' + P(a) + '%;width:' + (P(b) - P(a)).toFixed(2) + '%;background:var(--soft)"></i>'));
+  const AC = meta.tlAct !== false ? actList(A, Z) : [];
+  if (AC.length) E.forEach(x => { if (!names.includes(x.s.name)) return; AC.forEach(a => { if (a.st <= x.st && x.st <= a.en + 360) bg.push('<i style="left:' + P(a.st) + '%;width:' + Math.max(0.3, P(x.st) - P(a.st)).toFixed(2) + '%;background:rgba(180,35,24,.08);border-left:1px dashed rgba(180,35,24,.45)"></i>'); }); });
   if (now < Z && now > A) bg.push('<i style="left:' + P(now) + '%;right:0;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--soft) 4px 6px);opacity:.7"></i>');
   if (now >= A && now <= Z) bg.push('<i style="left:' + P(now) + '%;width:2px;background:#B42318"></i>');
   const bar = x => { const c = sevCol(x.peak), l = P(x.st), w = Math.max(0, P(x.en) - l).toFixed(2), lab = x.s.name + ', ' + cap(lmText(x.st)) + ', ' + (x.open ? 'still going' : x.pt ? (x.s.brief ? 'came and went' : 'no end time') : 'lasted ' + durText(x.en - x.st)) + (num(x.peak) ? ', peak ' + x.peak : '');
@@ -1042,19 +1071,23 @@ function tlChart(R, print) {
     return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="' + esc(x.k) + '" aria-pressed="' + (tlSel === x.k) + '" aria-label="' + esc(lab) + '" style="' + st + '"></button>'; };
   let h = '<div class="tlax">' + ax.join('') + '</div><div class="tlg"><div class="tlbg">' + bg.join('') + '</div>'
     + names.map(n => '<div class="tlr"><div class="nm">' + esc(n) + '</div><div class="tr">' + by[n].sort((p, q) => q.en - q.st - (p.en - p.st)).map(bar).join('') + '</div></div>').join('');
+  if (AC.length) { const by2 = {}; AC.forEach(a => (by2[a.key] = by2[a.key] || []).push(a)); const keys = Object.keys(by2).sort((p, q) => by2[q].length - by2[p].length).slice(0, 6);
+    h += '<div style="font-size:11px;font-weight:800;color:#15803D;letter-spacing:.05em;margin:6px 0 0;border-top:1px dashed var(--line);padding-top:6px">ACTIVITIES</div>' + keys.map(k => '<div class="tlr" style="height:34px"><div class="nm" style="color:light-dark(#14532D,#86EFAC)">' + esc(by2[k][0].name) + '</div><div class="tr" style="top:9px;height:16px">' + by2[k].map(a => { const st = 'left:' + P(a.st) + '%;width:' + Math.max(0, P(a.en) - P(a.st)).toFixed(2) + '%;height:16px;min-width:6px;background:' + (a.open ? 'repeating-linear-gradient(90deg,#15803D 0 6px,#15803D80 6px 9px)' : a.int === 'Hard' ? '#14532D' : a.int === 'Moderate' ? '#166534' : '#22A05A');
+      return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="a:' + esc(a.e.id) + '" aria-pressed="' + (tlSel === 'a:' + a.e.id) + '" aria-label="' + esc(a.name + ', ' + cap(lmText(a.st)) + ', ' + (a.open ? 'still going' : durText(a.en - a.st))) + '" style="' + st + '"></button>'; }).join('') + '</div></div>').join(''); }
   if (meta.tlMed !== false) { const md = medsBetween(A, Z); if (md.length) h += '<div class="tlr" style="height:30px;border-top:1px dashed var(--line)"><div class="nm" style="color:#7C3AED">Medicine</div><div class="tr" style="top:4px">' + md.map(m => '<i class="tlmd" style="left:' + P(m.lm) + '%" title="' + esc(m.name) + '"></i>').join('') + '</div></div>'; }
   h += '</div>' + (more > 0 ? '<p class="msg" style="margin-top:6px">+ ' + more + ' more symptom' + (more > 1 ? 's' : '') + ' not shown</p>' : '');
-  h += '<div class="tlleg"><span><i style="background:#D9A21E"></i>1–3</span><span><i style="background:#D9650B"></i>4–6</span><span><i style="background:#B42318"></i>7–10</span><span><i style="border:1.5px dashed #B42318"></i>still going</span><span><i style="border:2px solid #7A8792;border-radius:50%;width:8px"></i>no end time</span>' + (meta.tlSleep !== false && days <= 31 ? '<span><i style="background:var(--soft);border:1px solid var(--line)"></i>asleep</span>' : '') + '</div>';
+  h += '<div class="tlleg"><span><i style="background:#D9A21E"></i>1–3</span><span><i style="background:#D9650B"></i>4–6</span><span><i style="background:#B42318"></i>7–10</span><span><i style="border:1.5px dashed #B42318"></i>still going</span><span><i style="border:2px solid #7A8792;border-radius:50%;width:8px"></i>no end time</span>' + (meta.tlSleep !== false && days <= 31 ? '<span><i style="background:var(--soft);border:1px solid var(--line)"></i>asleep</span>' : '') + (AC.length ? '<span><i style="background:#22A05A"></i>activity</span><span><i style="background:rgba(180,35,24,.15);border-left:1px dashed #B42318"></i>symptom began during or within 6 h</span>' : '') + '</div>';
   return h;
 }
 function tlHTML() {
   const R = tlRange(), t = todayId();
   let h = '<div class="tlz" role="group" aria-label="Zoom">' + [['week', 'Week'], ['month', 'Month'], ['3m', '3 months']].map(([k, l]) => '<button data-a="tlZoom" data-v="' + k + '" aria-pressed="' + (tlZoom === k) + '">' + l + '</button>').join('') + '</div>'
     + '<div class="tln"><button data-a="tlNav" data-v="-1" aria-label="Earlier">‹</button><b style="font-size:16px">' + esc(tlLabel(R)) + '</b><button data-a="tlNav" data-v="1" aria-label="Later" ' + (R.z >= t ? 'disabled' : '') + '>›</button></div>'
-    + '<div class="chips" style="margin-bottom:10px">' + [['tlSleep', 'Sleep'], ['tlMed', 'Medicine']].map(([k, l]) => '<button class="chip" data-a="tlTog" data-v="' + k + '" aria-pressed="' + (meta[k] !== false) + '">' + (meta[k] !== false ? '✓ ' : '') + l + '</button>').join('') + '</div>'
+    + '<div class="chips" style="margin-bottom:10px">' + [['tlAct', 'Activities'], ['tlSleep', 'Sleep'], ['tlMed', 'Medicine']].map(([k, l]) => '<button class="chip" data-a="tlTog" data-v="' + k + '" aria-pressed="' + (meta[k] !== false) + '">' + (meta[k] !== false ? '✓ ' : '') + l + '</button>').join('') + '</div>'
     + '<div class="card tlc">' + tlChart(R) + '</div>';
-  const r = symRef(tlSel);
-  if (r) { const { e, s } = r, st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), pk = symPeak(s);
+  const r = symRef(tlSel), ra = String(tlSel || '').startsWith('a:') && store.entries[tlSel.slice(2)];
+  if (ra) h += actDetailHTML(ra);
+  else if (r) { const { e, s } = r, st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), pk = symPeak(s);
     h += '<button class="card" data-a="ep" data-v="' + esc(tlSel) + '" style="width:100%;text-align:left;margin-top:10px;padding:12px;border:2px solid ' + sevCol(pk) + ';display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;width:100%"><b style="font-size:16px">' + esc(s.name) + (num(pk) ? ' · peak ' + pk : '') + '</b><span style="color:var(--teal);font-weight:800;font-size:14px">Open ›</span></span><span style="font-size:14px;color:var(--mut);font-weight:600">' + esc(cap(lmText(st))) + ' → ' + (open ? 'still going · ' + durText(lmNow() - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted ' + durText(z - st) : 'no end time') + '</span>' + (ctxHas(e.ctx) ? '<span style="font-size:13px;color:var(--mut)">' + esc(ctxText(e.ctx)) + '</span>' : '') + '</button>'; }
   else h += '<p class="msg" style="margin:8px 4px 0">Tap a bar to see that episode.</p>';
   const D = durStats(90).filter(x => x.c >= 2).slice(0, 8);
@@ -1071,6 +1104,175 @@ function rpEpisodes(A) {
   const f = x => { const d = lmDate(x); return parse(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + fmtTime(((x % 1440) + 1440) % 1440); };
   return '<h2>Symptom episodes</h2><div class="tlc" style="border:1px solid #ccc;border-radius:10px;margin-bottom:10px;--lw:110px">' + tlChart(R, true) + '</div><table class="tbl"><thead><tr><th>Symptom</th><th>Started</th><th>Ended</th><th class="n">Lasted</th><th class="n">Peak</th></tr></thead><tbody>'
     + tracked.slice(0, 60).map(x => '<tr><td>' + esc(x.s.name) + '</td><td>' + f(x.st) + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
+}
+
+/* ================= activities: start/stop, what made it worse, what comes before it, tests ================= */
+const actKey = n => (n || '').trim().toLowerCase();
+const actName = e => (e.d?.act?.text || '').trim() || 'Activity';
+function actSpan(e) { if (!has(e, 'act') || !e.d?.act) return null; const a = e.d.act, st = lmOf(e.date, e.min); if (a.open) return [st, Math.max(st, lmNow()), true]; return [st, st + Math.max(1, +a.minutes || 30), false]; }
+function actList(A, Z) { const out = []; all().forEach(e => { const sp = actSpan(e); if (!sp || sp[1] < A || sp[0] > Z || sp[0] > lmNow()) return; const n = actName(e); out.push({ e, name: n, key: actKey(n), st: sp[0], en: sp[1], open: sp[2], int: e.d.act.intensity || '' }); }); return out; }
+function runningActs() { const now = lmNow(); return all().filter(e => has(e, 'act') && e.d?.act?.open && lmOf(e.date, e.min) <= now).map(e => ({ e, name: actName(e), st: lmOf(e.date, e.min), int: e.d.act.intensity || '' })).sort((a, b) => a.st - b.st); }
+function actsAt(lm) { return [...new Set(all().filter(e => { const sp = actSpan(e); return sp && sp[0] <= lm && lm <= sp[1] && actName(e) !== 'Activity'; }).map(actName))]; }
+function actNamesRecent(n) { const A = lmOf(addDays(todayId(), -90), 0), c = {}; all().forEach(e => { if (!has(e, 'act') || lmOf(e.date, e.min) < A) return; const nm = (e.d?.act?.text || '').trim(); if (nm) { const k = actKey(nm); (c[k] = c[k] || { nm, n: 0 }).n++; } }); return Object.values(c).sort((a, b) => b.n - a.n).slice(0, n).map(x => x.nm); }
+function worseHTML(s, i) { const cur = s.worse || [], opts = [...new Set([...cur, ...ctxOpts('worse').slice(0, 9)])];
+  return '<span class="fl" style="font-size:13px">What made it worse? (optional)</span><div class="chips">' + opts.map(o => { const on = cur.includes(o); return '<button class="chip" data-a="tag" data-f="sym.' + i + '.worse" data-v="' + esc(o) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(o) + '</button>'; }).join('') + '<button class="chip" data-a="ctxOther" data-f="worse" data-p="sym.' + i + '.worse" style="border-style:dashed;color:var(--teal)">+ Other</button></div>'; }
+
+// ---- Today: Doing now ----
+function renderDoing() {
+  const el = $('tDoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
+  const R = runningActs(), now = lmNow();
+  if (!R.length && !shownCats().includes('act')) { el.innerHTML = ''; return; }
+  if (!R.length) { el.innerHTML = '<button class="card actst" data-a="actStart"><span class="pl" aria-hidden="true">▶</span><span><b>Start an activity</b><span>Tap Stop later, so the app knows how long it lasted</span></span></button>'; return; }
+  el.innerHTML = '<div class="oghd"><span><i class="live" style="background:#15803D;box-shadow:0 0 0 4px rgba(21,128,61,.18)" aria-hidden="true"></i>Doing now · ' + R.length + '</span><button data-a="actStart">▶ Start another</button></div>' + R.map(x => { const id = esc(x.e.id), d = now - x.st, long = d > 480;
+    return '<div class="card og" style="border-left-color:#15803D">' + (long ? '<div class="ogq">Running for ' + durText(d, 1) + '. Did you forget to stop it?</div>' : '')
+      + '<div class="ogt"><span style="flex:1;min-width:0"><b class="ogn">' + esc(x.name) + '</b><span class="ogd">' + durText(d, 1) + '</span><span class="ogs">since ' + esc(lmText(x.st)) + (x.int ? ' · ' + esc(x.int.toLowerCase()) + ' effort' : '') + '</span></span>' + (ACTI[x.name] ? '<span style="font-size:30px" aria-hidden="true">' + ACTI[x.name] + '</span>' : '') + '</div>'
+      + '<div class="ogb"><button class="chip og1" data-a="actStop" data-v="' + id + '" style="background:#15803D;border-color:#15803D">⏹ Stop</button><button class="chip" data-a="actEarlier" data-v="' + id + '">Stopped earlier…</button></div></div>'; }).join('');
+}
+function actStop(id) {
+  const e = store.entries[id]; if (!e?.d?.act?.open) return; const old = JSON.stringify(e.d.act), st = lmOf(e.date, e.min), m = Math.max(1, lmNow() - st);
+  delete e.d.act.open; e.d.act.minutes = m; e.updated = Date.now(); if (!persist()) return; render();
+  toast('Stopped ' + actName(e) + ' · ' + durText(m), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.act = JSON.parse(old); persist(); render(); });
+}
+// ---- Start an activity sheet ----
+let asSel = '', asInt = '';
+function openAs() { asSel = ''; asInt = ''; renderAs(); $('as').hidden = false; }
+function renderAs() {
+  const L = [...new Set([...actNamesRecent(8), ...ACTS])].slice(0, 8); if (asSel && !L.includes(asSel)) L[7] = asSel;
+  $('asBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="asCancel">Cancel</button><b id="asT" style="font-size:17px">Start an activity</b><span style="width:64px"></span></div>'
+    + '<div class="agrid" style="margin-top:12px">' + L.map(a => '<button data-a="asPick" data-v="' + esc(a) + '" aria-pressed="' + (asSel === a) + '"><span aria-hidden="true">' + (ACTI[a] || '•') + '</span>' + esc(a) + '</button>').join('') + '<button data-a="asOther"><span aria-hidden="true">＋</span>Other</button></div>'
+    + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Effort (optional)</p><div class="seg3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="asGo" style="flex:1;background:#15803D"' + (asSel ? '' : ' disabled') + '>▶ Start now</button><button class="btn ghost" data-a="asDone" style="flex:1">Already done…</button></div>'
+    + '<p class="msg" style="text-align:center;margin-top:8px">' + (asSel ? 'Starts ' + esc(asSel.toLowerCase()) + ' now. Tap Stop on Today when you finish.' : 'Pick one. “Already done…” lets you set the time and length.') + '</p>';
+}
+function asStart() {
+  if (!asSel) return; const id = uid(), t = todayId(), n = asSel;
+  store.entries[id] = { id, date: t, min: nowMin(), cats: ['act'], d: { act: { text: n, minutes: null, intensity: asInt, after: '', open: true } }, created: Date.now(), updated: Date.now() };
+  $('as').hidden = true; if (!persist()) return; cur = t; render(); toast('Started ' + n + '. Tap Stop when you finish.', () => { delete store.entries[id]; persist(); render(); });
+}
+function actDetailHTML(e) {
+  const sp = actSpan(e); if (!sp) return ''; const [st, en, open] = sp, a = e.d.act;
+  const after = []; all().forEach(x => has(x, 'sym') && (x.d.sym || []).forEach(s => { const t = lmOf(x.date, x.min); if (t >= st && t <= en + 360) after.push({ s, t }); }));
+  after.sort((p, q) => p.t - q.t);
+  return '<button class="card" data-a="edit" data-v="' + esc(e.id) + '" style="width:100%;text-align:left;margin-top:10px;padding:12px;border:2px solid #15803D;display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;width:100%"><b style="font-size:16px">' + esc(actName(e)) + ' · ' + durText(en - st) + (open ? ' so far' : '') + '</b><span style="color:var(--teal);font-weight:800;font-size:14px">Edit ›</span></span>'
+    + '<span style="font-size:14px;color:var(--mut);font-weight:600">' + esc(cap(lmText(st))) + ' → ' + (open ? 'still going' : esc(lmText(en))) + (a.intensity ? ' · ' + esc(a.intensity.toLowerCase()) : '') + '</span>'
+    + (after.length ? after.slice(0, 4).map(({ s, t }) => '<span style="font-size:14px;color:light-dark(#8E1B12,#F8B4AC);font-weight:700">' + esc(s.name) + ' started ' + (t <= en ? durText(t - st) + ' in' : durText(t - en) + ' after it ended') + (num(s.sev) ? ' (' + s.sev + (num(symPeak(s)) && symPeak(s) > s.sev ? ' → ' + symPeak(s) : '') + ')' : '') + '</span>').join('') : '<span style="font-size:13px;color:var(--mut)">No symptoms started during it or in the 6 hours after.</span>') + '</button>';
+}
+
+// ---- What comes before a symptom ----
+const WIN = [['during', 'During'], ['after', '0–6 h'], ['next', 'Next day']];
+function actAnalysis(A, sym) {
+  const a0 = lmOf(A.start, 0), z0 = lmOf(A.end, 1440), now = lmNow();
+  const on = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { if (s.name === sym) on.push(lmOf(e.date, e.min)); })); on.sort((a, b) => a - b);
+  const hasOn = (p, q) => { let lo = 0, hi = on.length; while (lo < hi) { const m = (lo + hi) >> 1; if (on[m] < p) lo = m + 1; else hi = m; } return lo < on.length && on[lo] <= q; };
+  const S = {}; actList(a0, z0).forEach(x => { if (x.name === 'Activity' || x.st < a0) return; (S[x.key] = S[x.key] || { name: x.name, ss: [] }).ss.push(x); });
+  const ctl = all().filter(e => { const t = lmOf(e.date, e.min); return t >= a0 && t <= z0 && !has(e, 'act') && !(has(e, 'sym') && (e.d.sym || []).some(s => s.name === sym)); }).map(e => lmOf(e.date, e.min));
+  const worse = {}; all().forEach(e => { if (!has(e, 'sym') || lmOf(e.date, e.min) < a0 || lmOf(e.date, e.min) > z0) return; (e.d.sym || []).forEach(s => { if (s.name === sym) (s.worse || []).forEach(w => { const k = actKey(w); (worse[k] = worse[k] || { name: w, n: 0 }).n++; }); }); });
+  const rows = Object.values(S).filter(x => x.ss.length >= 3).map(x => {
+    const dm = Math.max(15, median(x.ss.map(s => s.en - s.st)));
+    const cells = WIN.map(([k]) => {
+      const fw = s => k === 'during' ? [s.st, s.en] : k === 'after' ? [s.en + 1, s.en + 360] : [s.en + 720, s.en + 2880];
+      const fc = c => k === 'during' ? [c, c + dm] : k === 'after' ? [c + dm + 1, c + dm + 360] : [c + dm + 720, c + dm + 2880];
+      let n = 0, hit = 0; x.ss.forEach(s => { const [p, q] = fw(s); const h1 = hasOn(p, q); if (q > now && !h1) return; n++; if (h1) hit++; });
+      let nb = 0, hb = 0; ctl.forEach(c => { const [p, q] = fc(c); const h1 = hasOn(p, q); if (q > now && !h1) return; nb++; if (h1) hb++; });
+      const rx = n ? hit / n : 0, r0 = nb ? hb / nb : 0, ok = n >= 3 && nb >= 8, ratio = !ok ? null : r0 > 0 ? rx / r0 : rx > 0 ? 9.9 : 1;
+      const lv = ok && hit >= 5 && n >= 6 && ratio >= 2.5 && rx - r0 >= 0.3 ? 'strong' : ok && hit >= 3 && ratio >= 1.8 && rx - r0 >= 0.2 ? 'watch' : '';
+      return { k, n, hit, nb, hb, rx, r0, ratio, lv };
+    });
+    return { name: x.name, key: actKey(x.name), ss: x.ss, cells, worse: worse[actKey(x.name)]?.n || 0 };
+  }).sort((p, q) => Math.max(...q.cells.map(c => c.ratio || 0)) - Math.max(...p.cells.map(c => c.ratio || 0)));
+  const leads = []; rows.forEach(r => r.cells.forEach(c => { if (c.lv) leads.push({ r, c }); })); leads.sort((p, q) => (q.c.lv === 'strong') - (p.c.lv === 'strong') || q.c.ratio - p.c.ratio);
+  const seen = new Set(), top = leads.filter(l => !seen.has(l.r.key) && seen.add(l.r.key));
+  return { sym, onsets: on.filter(t => t >= a0 && t <= z0).length, rows, leads: top, worse: Object.values(worse).sort((p, q) => q.n - p.n), hasOn };
+}
+const winText = (k, n) => k === 'during' ? 'during ' + n : k === 'after' ? 'within 6 hours after ' + n : 'the day after ' + n + ' (12–48 h)';
+function doseHTML(r, c, hasOn) {
+  const fw = s => c.k === 'during' ? [s.st, s.en] : c.k === 'after' ? [s.en + 1, s.en + 360] : [s.en + 720, s.en + 2880];
+  const B = [['< 1 h', 0, 60], ['1–2 h', 60, 120], ['2 h +', 120, 1e9]].map(([t, a, z]) => { const L = r.ss.filter(s => s.en - s.st >= a && s.en - s.st < z), h = L.filter(s => hasOn(...fw(s))).length; return { t, n: L.length, h }; });
+  if (B.filter(b => b.n >= 2).length < 2) return '';
+  return '<p class="msg" style="margin:2px 0 0">By how long it lasted:</p><div style="display:flex;gap:6px;align-items:flex-end;height:74px">' + B.map(b => { const p = b.n ? b.h / b.n : 0; return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="font-size:12px;font-weight:800">' + (b.n ? b.h + ' of ' + b.n : '–') + '</span><div style="width:100%;height:' + Math.max(3, Math.round(p * 44)) + 'px;border-radius:6px 6px 0 0;background:' + (p >= .6 ? '#B42318' : p >= .3 ? '#E97B60' : '#F2C38F') + '"></div><span style="font-size:11px;color:var(--mut);font-weight:700">' + b.t + '</span></div>'; }).join('') + '</div>';
+}
+let insActSym = null;
+function actCardHTML(A) {
+  const syms = Object.entries(A.symCount).filter(([, S]) => S.n >= 3).sort((p, q) => q[1].n - p[1].n).slice(0, 6).map(([n]) => n);
+  const anyAct = all().some(e => has(e, 'act'));
+  let h = '<div class="card box"><h3>Activities and symptoms</h3>';
+  const t = store.tests.find(x => !x.closed); if (t) h += '<button class="chip" data-a="sheet" data-v="test" style="margin-bottom:10px;width:100%;justify-content:space-between"><span>🧪 Test: ' + esc(t.act) + ' → ' + esc(t.sym) + '</span><b>' + esc(testStatus(t)) + ' ›</b></button>';
+  if (!syms.length) return h + '<p class="msg">Once a symptom has been logged 3 times in this period, this shows which activities come before it.' + (anyAct ? '' : ' Use <b>▶ Start an activity</b> on Today so each one has a start and an end.') + '</p></div>';
+  if (!syms.includes(insActSym)) insActSym = syms[0];
+  h += '<div class="chips" style="margin-bottom:6px">' + syms.map(n => '<button class="chip" data-a="insAct" data-v="' + esc(n) + '" aria-pressed="' + (n === insActSym) + '">' + esc(n) + '</button>').join('') + '</div>';
+  const R = actAnalysis(A, insActSym);
+  h += '<p class="msg" style="margin:4px 0 8px">How often ' + esc(insActSym.toLowerCase()) + ' starts around each activity, compared with other times you logged something. ' + R.onsets + ' times in this period.</p>';
+  if (!R.rows.length) h += '<p class="msg">No activity has been logged 3 or more times in this period yet. Use <b>▶ Start an activity</b> on Today.</p>';
+  else {
+    h += '<div class="agd" style="font-size:11px;font-weight:800;color:var(--mut);text-align:center"><span></span>' + WIN.map(([, l]) => '<span>' + l + '</span>').join('') + '</div>'
+      + R.rows.slice(0, 7).map(r => '<div class="agd"><span style="font-size:13px;font-weight:700;overflow-wrap:anywhere">' + esc(r.name) + ' <span style="color:var(--mut);font-weight:600">· ' + r.ss.length + '</span></span>' + r.cells.map(c => { const v = c.ratio, show = v !== null && v >= 1.4 && c.hit >= 2;
+        return '<span class="c" title="' + c.hit + ' of ' + c.n + ' vs ' + c.hb + ' of ' + c.nb + '" style="background:' + (!show ? 'var(--soft)' : v >= 3 ? '#B42318' : v >= 2 ? '#E97B60' : '#FBCF92') + ';color:' + (!show ? 'var(--mut)' : v >= 2 ? '#fff' : '#5A2A00') + '">' + (show ? (v >= 9.9 ? '9×+' : r1(v) + '×') : '–') + '</span>'; }).join('') + '</div>').join('')
+      + '<p class="msg" style="font-size:12px;margin-top:8px">× = how many times more likely than at other times. – = no clear difference, or too few times to say. The number after each activity is how many times it was logged.</p>';
+    R.leads.slice(0, 2).forEach(({ r, c }) => { const strong = c.lv === 'strong', col = strong ? '#B42318' : '#D9A21E';
+      h += '<div class="card lead" style="border-left-color:' + col + ';box-shadow:none"><span class="k" style="color:' + (strong ? 'light-dark(#B42318,#F58A80)' : 'light-dark(#8A6100,#F2C14E)') + '">' + (strong ? 'STRONG LEAD' : 'WORTH WATCHING') + '</span><b style="font-size:15px;line-height:1.3">' + esc(insActSym) + ' started ' + esc(winText(c.k, r.name.toLowerCase())) + ' ' + c.hit + ' of ' + c.n + ' times</b><span class="msg" style="margin:0">vs ' + c.hb + ' of ' + c.nb + ' at other times.' + (strong ? '' : ' Log a few more times to know.') + '</span>' + doseHTML(r, c, R.hasOn)
+        + (r.worse ? '<span style="font-size:13px;color:light-dark(#8E1B12,#F8B4AC);font-weight:700">Marked “made it worse” ' + r.worse + ' time' + (r.worse > 1 ? 's' : '') + '</span>' : '')
+        + '<div style="display:flex;gap:8px;margin-top:2px"><button class="btn" data-a="testNew" data-v="' + esc(r.name + '|' + insActSym) + '" style="flex:1;min-height:42px;font-size:14px">Test it for 3 weeks</button><button class="btn ghost" data-a="tlOpen" style="flex:1;min-height:42px;font-size:14px">See on timeline</button></div></div>'; });
+    if (!R.leads.length) h += '<p class="msg" style="margin-top:8px">No activity stands out yet. That is useful too: it means none of them clearly comes before ' + esc(insActSym.toLowerCase()) + ' so far.</p>';
+  }
+  if (R.worse.length) { const mx = R.worse[0].n; h += '<p class="fl" style="font-size:13px;margin:12px 0 6px">Most often marked “made it worse”</p>' + R.worse.slice(0, 5).map(w => '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px"><span style="width:118px;font-weight:700;overflow-wrap:anywhere">' + esc(w.name) + '</span><div style="flex:1;height:10px;background:var(--soft);border-radius:5px"><div style="width:' + Math.round(w.n / mx * 100) + '%;height:10px;border-radius:5px;background:#B42318"></div></div><b style="width:22px;text-align:right">' + w.n + '</b></div>').join(''); }
+  if (!t) h += '<button class="chip" data-a="sheet" data-v="test" style="margin-top:10px">🧪 Test a suspect…</button>';
+  return h + '</div>';
+}
+
+// ---- Tests: usual days vs break days ----
+function testPlan(n) { for (let k = 0; k < 500; k++) { const p = Array.from({ length: n }, (_, i) => i < Math.ceil(n / 2) ? 'U' : 'B'); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } if (!/UUU|BBB/.test(p.join(''))) return p.join(''); } return Array.from({ length: n }, (_, i) => i % 2 ? 'B' : 'U').join(''); }
+function fisher(a, b, c, d) { const lf = n => { let s = 0; for (let i = 2; i <= n; i++) s += Math.log(i); return s; }, n = a + b + c + d, r1 = a + b, r2 = c + d, c1 = a + c;
+  const p = x => Math.exp(lf(r1) + lf(r2) + lf(c1) + lf(n - c1) - lf(n) - lf(x) - lf(r1 - x) - lf(c1 - x) - lf(r2 - c1 + x)), p0 = p(a); let s = 0;
+  for (let x = Math.max(0, c1 - r2); x <= Math.min(r1, c1); x++) { const px = p(x); if (px <= p0 * (1 + 1e-7)) s += px; } return Math.min(1, s); }
+const testEnd = t => addDays(t.start, t.plan.length - 1);
+function testDays(t) { const today = todayId(), dates = new Set(all().map(e => e.date)), symD = new Set(); all().forEach(e => { if (has(e, 'sym') && (e.d.sym || []).some(s => s.name === t.sym)) symD.add(e.date); });
+  return t.plan.split('').map((k, i) => { const d = addDays(t.start, i), past = d < today || (d === today && symD.has(d)), stopped = t.stopped && d > t.stopped; return { d, k, i, past: past && !stopped, logged: dates.has(d), sym: symD.has(d), skip: !!(t.skip || {})[d], stopped }; }); }
+function testResult(t) { const D = testDays(t).filter(x => x.past && x.logged && !x.skip); const U = D.filter(x => x.k === 'U'), B = D.filter(x => x.k === 'B'), a = U.filter(x => x.sym).length, c = B.filter(x => x.sym).length;
+  const r = { u: U.length, b: B.length, a, c, n: D.length, p: null, verdict: '' };
+  if (r.n < 14 || !r.u || !r.b) { r.verdict = 'Too early to say. After ' + (r.n < 14 ? Math.max(14 - r.n, 1) + ' more counted day' + (14 - r.n === 1 ? '' : 's') : 'a few more days') + ' the app can tell whether the difference is bigger than chance would give.'; return r; }
+  r.p = fisher(a, U.length - a, c, B.length - c); const ru = a / U.length, rb = c / B.length;
+  r.verdict = rb >= ru ? t.sym + ' was not lower on break days. ' + t.act + ' may not be the trigger.' : r.p < 0.05 ? t.sym + ' came much more on usual days. A difference this big would rarely happen by chance (about 1 in ' + Math.max(20, Math.round(1 / r.p)) + ').' : r.p < 0.2 ? 'Leaning towards a link, but not certain. Another 3 weeks would settle it.' : 'No clear difference so far.';
+  return r; }
+function testStatus(t) { const today = todayId(); if (t.stopped) return 'stopped'; if (today > testEnd(t)) return 'finished'; if (today < t.start) return 'starts ' + parse(t.start).toLocaleDateString([], { month: 'short', day: 'numeric' }); return 'day ' + (Math.round((parse(today) - parse(t.start)) / DAY) + 1) + ' of ' + t.plan.length; }
+function renderTest() {
+  const el = $('tTest'), t = store.tests.find(x => !x.closed && !x.stopped), today = todayId();
+  if (!t || cur !== today || today < t.start || today > testEnd(t)) { el.innerHTML = ''; return; }
+  const i = Math.round((parse(today) - parse(t.start)) / DAY), k = t.plan[i], skip = (t.skip || {})[today];
+  el.innerHTML = '<button class="card" data-a="sheet" data-v="test" style="width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;background:' + (k === 'B' ? '#15803D' : '#1D4ED8') + ';border:0;color:#fff;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:800;opacity:.9;letter-spacing:.04em">TEST · ' + esc(t.act.toUpperCase()) + ' · DAY ' + (i + 1) + ' OF ' + t.plan.length + '</span><b style="font-size:20px">' + (skip ? 'Today is not counted' : k === 'B' ? 'Break day' : 'Usual day') + '</b><span style="font-size:14px;font-weight:600;opacity:.95">' + (skip ? 'You marked that you couldn’t follow the plan today.' : k === 'B' ? 'Skip ' + esc(t.act.toLowerCase()) + ' today, or keep it as short as you can.' : 'Do ' + esc(t.act.toLowerCase()) + ' as you normally would.') + ' Keep logging as usual. ›</span></button>';
+}
+function testSetupHTML(pre) {
+  const acts = [...new Set([...actNamesRecent(12), ...ACTS])], syms = [...new Set([...Object.entries(analyze(90).symCount).sort((p, q) => q[1].n - p[1].n).map(([n]) => n), ...store.lists.symptoms])];
+  const [pa, ps] = (pre || '|').split('|');
+  return '<div class="card box"><h3>Test a suspect</h3><p class="msg">For 3 weeks, the app mixes <b>usual days</b> (do it as normal) and <b>break days</b> (skip it or keep it short) in a random order, so a bad week can’t fool the result. Then it compares how often the symptom came on each kind of day.</p>'
+    + '<label class="fl">Activity to test<select id="tsAct">' + acts.map(a => '<option' + (actKey(a) === actKey(pa) ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></label>'
+    + '<label class="fl" style="margin-top:10px">Symptom to watch<select id="tsSym">' + (syms.length ? syms.map(n => '<option' + (n === ps ? ' selected' : '') + '>' + esc(n) + '</option>').join('') : '<option value="">Log a symptom first</option>') + '</select></label>'
+    + '<button class="btn" data-a="testStart" style="width:100%;margin-top:14px"' + (syms.length ? '' : ' disabled') + '>Start the 3-week test tomorrow</button><p class="msg" style="margin-top:8px">Today shows which kind of day it is. You can stop any time.</p></div>';
+}
+let testPre = '';
+function testHTML() {
+  const t = store.tests.find(x => !x.closed); if (!t) return testSetupHTML(testPre);
+  const D = testDays(t), R = testResult(t), today = todayId(), fin = t.stopped || today > testEnd(t);
+  const wd = parse(t.start).getDay();
+  let h = '<div class="card box"><b style="font-size:20px">' + esc(t.act) + ' → ' + esc(t.sym) + '</b><p class="msg" style="margin-top:4px">' + esc(cap(testStatus(t))) + ' · ' + parse(t.start).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' – ' + parse(testEnd(t)).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</p></div>';
+  h += '<div class="card box"><h3>' + (fin ? 'The 3 weeks' : 'Your 3 weeks') + '</h3><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">' + Array.from({ length: 7 }, (_, i) => '<span style="font-size:10px;font-weight:800;color:var(--mut);text-align:center">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][(wd + i) % 7] + '</span>').join('')
+    + D.map(x => '<div class="tday" style="background:' + (x.k === 'U' ? 'light-dark(#DCEBFF,#1E3A5F)' : 'light-dark(#DCF2E3,#17402A)') + ';color:' + (x.past || x.d === today ? 'var(--ink)' : 'var(--mut)') + ';' + (x.d === today ? 'outline:2.5px solid var(--teal);' : '') + (x.skip || x.stopped ? 'opacity:.4;' : '') + '" title="' + (x.k === 'U' ? 'Usual day' : 'Break day') + '">' + parse(x.d).getDate() + '<span style="font-size:12px">' + (x.sym ? '⚡' : x.past && !x.logged ? '·' : '') + '</span></div>').join('') + '</div>'
+    + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;font-weight:700;color:var(--mut)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:light-dark(#DCEBFF,#1E3A5F);vertical-align:middle"></i> Usual day</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:light-dark(#DCF2E3,#17402A);vertical-align:middle"></i> Break day</span><span>⚡ ' + esc(t.sym.toLowerCase()) + '</span><span>· nothing logged (not counted)</span></div></div>';
+  const bar = (l, a, n, c) => '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>' + l + '</span><span>' + (n ? a + ' of ' + n + ' days' : 'no days yet') + '</span></div><div style="height:12px;background:var(--soft);border-radius:6px;margin-top:4px"><div style="width:' + (n ? Math.round(a / n * 100) : 0) + '%;height:12px;border-radius:6px;background:' + c + '"></div></div></div>';
+  h += '<div class="card box"><h3>' + (fin ? 'Result' : 'So far') + '</h3>' + bar('Usual days', R.a, R.u, '#B42318') + bar('Break days', R.c, R.b, '#15803D') + '<p style="margin:12px 0 0;font-size:15px;line-height:1.45;font-weight:600">' + esc(R.verdict) + '</p></div>';
+  if (!fin && today >= t.start) h += '<button class="chip" data-a="testSkip" style="margin:0 0 10px" aria-pressed="' + !!(t.skip || {})[today] + '">' + ((t.skip || {})[today] ? '✓ ' : '') + 'I couldn’t follow today’s plan (don’t count today)</button>';
+  h += '<div style="display:flex;gap:8px">' + (fin ? '<button class="btn" data-a="testClose" style="flex:1">Done · keep the result in my report</button>' : '<button class="btn ghost" data-a="testStop" style="flex:1">Stop the test</button>') + '</div>';
+  return h;
+}
+function rpActs(A) {
+  const syms = Object.entries(A.symCount).filter(([, S]) => S.n >= 3).sort((p, q) => q[1].n - p[1].n).slice(0, 4).map(([n]) => n);
+  const rows = [], W = {}; syms.forEach(sy => { const R = actAnalysis(A, sy); R.leads.forEach(({ r, c }) => rows.push([sy, r.name, c])); R.worse.forEach(w => { const k = actKey(w.name); (W[k] = W[k] || { name: w.name, n: 0 }).n += w.n; }); });
+  const tests = store.tests.filter(t => t.start <= A.end);
+  if (!rows.length && !Object.keys(W).length && !tests.length) return '';
+  let h = '<h2>Activities and symptoms</h2><p class="msg">These are associations from the patient’s own log, not proof of cause. Counts are shown so they can be judged.</p>';
+  if (rows.length) h += '<table class="tbl"><thead><tr><th>Symptom ← activity</th><th>When</th><th class="n">With</th><th class="n">Other times</th></tr></thead><tbody>' + rows.map(([sy, n, c]) => '<tr><td>' + esc(sy) + ' ← ' + esc(n.toLowerCase()) + (c.lv === 'strong' ? ' <b>(strong)</b>' : '') + '</td><td>' + WIN.find(w => w[0] === c.k)[1] + '</td><td class="n">' + c.hit + ' of ' + c.n + '</td><td class="n">' + c.hb + ' of ' + c.nb + '</td></tr>').join('') + '</tbody></table>';
+  const WL = Object.values(W).sort((p, q) => q.n - p.n).slice(0, 6); if (WL.length) h += '<h3 style="font-size:14px;margin:12px 0 4px">Most often marked “made it worse”</h3><p style="margin:0">' + WL.map(w => esc(w.name) + ' (' + w.n + ')').join(' · ') + '</p>';
+  tests.forEach(t => { const R = testResult(t); h += '<h3 style="font-size:14px;margin:12px 0 4px">Test: ' + esc(t.act) + ' → ' + esc(t.sym) + '</h3><p style="margin:0">' + esc(cap(testStatus(t))) + '. Mixed order of usual and break days. ' + t.sym + ' on <b>' + R.a + ' of ' + R.u + '</b> usual days vs <b>' + R.c + ' of ' + R.b + '</b> break days. ' + esc(R.verdict) + '</p>'; });
+  return h;
 }
 
 /* ================= food, supplements and medicines: an "Added" list plus one box to type in ================= */
@@ -1185,7 +1387,7 @@ function analyzeRaw(days) {
       if (has(e, 'food')) { (d.food?.tags || []).forEach(g => addX('tag:' + g, g.toLowerCase(), t)); foodItems(d.food).forEach(it => { const f = it.text.trim().toLowerCase(); if (f) addX('food:' + f, f, t); }); }
       if (has(e, 'med')) medItems(d.med).forEach(it => addX('med:' + it.name.trim().toLowerCase(), it.name.trim(), t));
       if (has(e, 'supp')) suppItems(d.supp).forEach(it => addX('supp:' + it.name.trim().toLowerCase(), it.name.trim(), t));
-      if (has(e, 'act')) addX('act:' + (d.act?.intensity || 'any'), (d.act?.intensity ? d.act.intensity.toLowerCase() + ' ' : '') + 'activity', t);
+      if (has(e, 'act') && (d.act?.text || '').trim()) addX('act:' + actKey(d.act.text), d.act.text.trim().toLowerCase(), t);
     });
     const anchors = es.map(tsOf);
     for (const [name, S] of Object.entries(symCount)) {
@@ -1242,6 +1444,7 @@ function renderIns() {
     h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) : '–') + '</td></tr>').join('') + '</tbody></table><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:800;min-height:40px;font-size:14px;margin-top:4px">See them on the timeline ›</button></div>';
   }
   h += ctxCardHTML(A);
+  h += actCardHTML(A);
   { const S = auraStats(A); if (S.n || S.help.length) h += '<div class="card box"><h3>' + (S.n ? 'Visual migraines' : 'What helped') + '</h3>' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
   if (A.adh.length) h += '<div class="card box"><h3>Medicines on schedule</h3>' + adhTable(A.adh) + '</div>';
   if (vitTable(A.vit)) h += '<div class="card box"><h3>Vitals</h3>' + vitTable(A.vit) + '</div>';
@@ -1283,7 +1486,7 @@ async function sendFile(name, text, type) {
   try { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return 'ok'; } catch (e) { return 'fail'; }
 }
 async function backup() {
-  const body = JSON.stringify({ app: 'daily-health-log', version: 5, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses, places: store.places, routine: store.routine, routineRest: store.routineRest, checks: store.checks, ctxOpts: store.ctxOpts });
+  const body = JSON.stringify({ app: 'daily-health-log', version: 5, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses, places: store.places, routine: store.routine, routineRest: store.routineRest, checks: store.checks, ctxOpts: store.ctxOpts, tests: store.tests });
   const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
   if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); toast('Backup made'); }
   else toast(r === 'cancel' ? 'Backup cancelled' : 'Backup could not be made');
@@ -1300,7 +1503,7 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; store.tests = b.tests || []; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
@@ -1339,7 +1542,7 @@ function csv() {
     if (has(e, 'act')) P('Activity', d.act?.text, d.act?.minutes, [d.act?.intensity, d.act?.after].filter(Boolean).join('; '));
     if (has(e, 'cycle')) P('Cycle', 'Flow', d.cycle?.flow, d.cycle?.note);
     if (has(e, 'note')) P('Note', '', '', d.note?.text);
-    if (has(e, 'sym')) (d.sym || []).forEach(s => { const a = s.aura || {}; if ((a.looks || []).length) P('Aura', s.name + ': looked like', '', a.looks.join('; ')); if (a.side) P('Aura', s.name + ': side', a.side, ''); if (num(a.len) && a.len) P('Aura', s.name + ': aura length (min)', a.len, ''); if (a.head) P('Aura', s.name + ': headache after', a.head, num(a.after) ? 'started ' + a.after + ' min after' : ''); if ((s.helped || []).length) P('What helped', s.name, '', s.helped.join('; ')); });
+    if (has(e, 'sym')) (d.sym || []).forEach(s => { const a = s.aura || {}; if ((a.looks || []).length) P('Aura', s.name + ': looked like', '', a.looks.join('; ')); if (a.side) P('Aura', s.name + ': side', a.side, ''); if (num(a.len) && a.len) P('Aura', s.name + ': aura length (min)', a.len, ''); if (a.head) P('Aura', s.name + ': headache after', a.head, num(a.after) ? 'started ' + a.after + ' min after' : ''); if ((s.helped || []).length) P('What helped', s.name, '', s.helped.join('; ')); if ((s.worse || []).length) P('Made it worse', s.name, '', s.worse.join('; ')); });
     if (ctxHas(e.ctx)) { [['where', 'Where'], ['pos', 'Position'], ['doing', 'Doing']].forEach(([k, l]) => e.ctx[k] && P('Setting', l, e.ctx[k], e.ctx.src && e.ctx.src !== 'you' ? 'pre-filled (' + e.ctx.src + ')' : '')); if ((e.ctx.around || []).length) P('Setting', 'Surroundings', '', e.ctx.around.join('; ')); }
     if (e.wx && num(e.wx.p)) { P('Weather', 'Temperature (F)', r1(e.wx.t), ''); P('Weather', 'Air pressure (hPa)', r1(e.wx.p), 'sea level'); P('Weather', 'Humidity (%)', e.wx.h, ''); P('Weather', 'Conditions', WXC(e.wx.code), ''); }
   });
@@ -1387,7 +1590,7 @@ function renderReport() {
   h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
   const oq = store.questions.filter(x => !x.done);
   if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
-  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) + (S.dur.length > 1 ? ' (longest ' + durText(Math.max(...S.dur)) + ')' : '') : '–') + '</td></tr>').join('') + '</tbody></table>' + rpEpisodes(A) : '<p class="msg">None logged.</p>');
+  h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) + (S.dur.length > 1 ? ' (longest ' + durText(Math.max(...S.dur)) + ')' : '') : '–') + '</td></tr>').join('') + '</tbody></table>' + rpEpisodes(A) + rpActs(A) : '<p class="msg">None logged.</p>');
   if (meta.rpCtx !== false) {
     const syms = ctxSyms(A).slice(0, 4);
     if (syms.length) {
@@ -1413,11 +1616,12 @@ function renderReport() {
 
 /* ================= setting: where, position, doing ================= */
 const CTX = { where: ['Home', 'Work', 'Car', 'Outside', 'Store', 'Gym'], pos: ['Sitting', 'Standing', 'Lying down', 'Walking', 'Driving'], doing: ['Computer', 'Phone', 'Reading', 'Meeting', 'Driving', 'Eating', 'TV', 'Exercise', 'Chores'], around: ['Fluorescent light', 'Sun glare', 'Screen 2+ hours', 'Loud', 'Hot', 'Cold', 'Strong smell', 'Stressful'], helped: ['Dark room', 'Rest my eyes', 'Water', 'Sleep', 'Cold pack', 'Fresh air', 'Caffeine', 'Medicine', 'Nothing helped'], looks: ['Zigzag lines', 'Blind spot', 'Flashing lights', 'Shimmer', 'Blurry', 'Tunnel vision'] };
+CTX.worse = ['Computer work', 'Phone / screen', 'Bright light', 'Noise', 'Bending over', 'Lifting', 'Driving', 'Standing long', 'Sitting long', 'Stress', 'Heat', 'Strong smell', 'Exercise', 'Lack of sleep'];
 const CTXL = { where: 'Where', pos: 'Position', doing: 'Doing', around: 'Surroundings · optional' };
 const CTXK = ['where', 'pos', 'doing'];
 const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isAura = n => /aura|visual|vision|zigzag|ocular/i.test(n || '');
-const ctxOpts = k => { const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
+const ctxOpts = k => { if (k === 'worse') return [...new Set([...runningActs().map(x => x.name), ...actNamesRecent(4), ...CTX.worse, ...(store.ctxOpts.worse || [])])]; const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
 const ctxHas = c => !!(c && (c.where || c.pos || c.doing || (c.around || []).length));
 const whereText = w => ({ Car: 'In the car', Outside: 'Outside' })[w] || 'At ' + w;
 const ctxText = c => ctxHas(c) ? [...new Set([c.where && whereText(c.where), c.pos, c.doing, ...(c.around || [])].filter(Boolean))].join(' · ') : '';
@@ -1827,7 +2031,7 @@ function renderSecs() {
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symDurHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symDurHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
     if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Body area (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
@@ -1873,7 +2077,9 @@ function renderSecs() {
     if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + five('Fearful', 'mood.fear', v.fear) + five('Anxious', 'mood.anx', v.anx) + '</div><p class="msg">1 = very low, 5 = very high</p>';
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
-    if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + '<div class="chips">' + ACTS.map(a => '<button class="chip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + esc(a) + '</button>').join('') + '</div><span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="Less time">−</button><b>' + v.minutes + ' min</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="More time">+</button></div><span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
+    if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + '<div class="chips">' + [...new Set([...actNamesRecent(6), ...ACTS])].slice(0, 12).map(a => '<button class="chip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + (ACTI[a] ? ACTI[a] + ' ' : '') + esc(a) + '</button>').join('') + '</div>'
+      + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['open', '▶', 'Still doing it'], ['done', '✓', 'Finished']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + ((k === 'open') === !!v.open) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
+      + (v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Doing now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
     if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
     if (c === 'note') h += '<label class="fl">Note<textarea rows="3" data-f="note.text">' + esc(v.text) + '</textarea></label>';
     h += '</section>';
@@ -1903,6 +2109,7 @@ function hasData(c) {
 }
 function saveEntry() {
   readWheel(); flushPend();
+  if (draft.d.act) { if (draft.d.act.open) draft.d.act.minutes = null; else if (!num(+draft.d.act.minutes) || +draft.d.act.minutes <= 0) draft.d.act.minutes = 30; else draft.d.act.minutes = +draft.d.act.minutes; }
   { const bad = (draft.d.sym || []).find(x => draft.cats.includes('sym') && num(x.end) && symEndLM(draft, x) < lmOf(draft.date, draft.min)); if (bad) { toast(bad.name + ' ends before it started. Check its end time.'); return; } }
   (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
   const cats = draft.cats.filter(hasData);
@@ -2033,7 +2240,7 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -2041,7 +2248,7 @@ function renderSheet() {
       + sec('Foods & drinks', store.lists.foods.map(x => itemLabel('food', x)), 'foods', 'Type a food, then tap “Save for next time”.')
       + sec('Supplements', store.lists.supps.map(x => itemLabel('supp', x)), 'supps', 'Type a supplement, then tap “Save for next time”.')
       + sec('Medicines', store.lists.meds.map(x => itemLabel('med', x)), 'meds', 'Type a medicine, then tap “Save for next time”.')
-      + [['doing', 'My “Doing” buttons'], ['around', 'My “Surroundings” buttons'], ['helped', 'My “What helped” buttons'], ['looks', 'My “What you saw” buttons'], ['where', 'Older “Where” buttons']].filter(([k]) => store.ctxOpts[k].length).map(([k, t]) => sec(t, store.ctxOpts[k], 'ctx:' + k, '')).join('')
+      + [['doing', 'My “Doing” buttons'], ['around', 'My “Surroundings” buttons'], ['helped', 'My “What helped” buttons'], ['worse', 'My “Made it worse” buttons'], ['looks', 'My “What you saw” buttons'], ['where', 'Older “Where” buttons']].filter(([k]) => store.ctxOpts[k].length).map(([k, t]) => sec(t, store.ctxOpts[k], 'ctx:' + k, '')).join('')
       + '<p class="msg">Places are in My data › My places. Removing an item here does not change entries already saved.</p>';
   }
   if (shMode === 'fav') h = (store.favs.length ? '<div class="card" style="overflow:hidden">' + store.favs.map(f => '<div class="row2"><span class="t"><b>★ ' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span><button class="chip" data-a="favDel" data-v="' + esc(f.id) + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">No favorites yet.</p>') + '<p class="msg">To make one, fill in an entry and tap <b>★ Save as a favorite</b>. Favorites show as buttons on Today, so one tap fills everything in.</p>';
@@ -2058,6 +2265,7 @@ function renderSheet() {
   if (shMode === 'places') h = placesHTML();
   if (shMode === 'week') h = weekHTML();
   if (shMode === 'tl') h = tlHTML();
+  if (shMode === 'test') h = testHTML();
   if (shMode === 'ep') h = epHTML();
   $('lsBody').innerHTML = h;
 }
@@ -2124,7 +2332,7 @@ document.addEventListener('click', async ev => {
     case 'set': { const n = +v; setPath(b.dataset.f, getPath(b.dataset.f) === n ? null : n); renderSecs(); break; }
     case 'sets': setPath(b.dataset.f, getPath(b.dataset.f) === v ? '' : v); renderSecs(); break;
     case 'tag': { const arr = getPath(b.dataset.f) || []; const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); setPath(b.dataset.f, arr); renderSecs(); break; }
-    case 'step': { const f = b.dataset.f, lo = f === 'act.minutes' || f === 'sleep.musicMin' ? 5 : 0; if (f === 'sleep.musicMin' && !num(getPath(f))) setPath(f, 30); setPath(f, Math.max(lo, (+getPath(f) || 0) + +v)); renderSecs(); break; }
+    case 'step': { const f = b.dataset.f, lo = f === 'act.minutes' || f === 'sleep.musicMin' ? 5 : 0; if (f === 'act.minutes' && !num(+getPath(f))) setPath(f, 30); if (f === 'sleep.musicMin' && !num(getPath(f))) setPath(f, 30); setPath(f, Math.max(lo, (+getPath(f) || 0) + +v)); renderSecs(); break; }
     case 'pick': openPicker(); break;
     case 'sleepKind': { const sl = draft.d.sleep; sl.kind = v; if (v === 'nap') { sl.night = draft.date; if (!num(sl.start) || sl.start >= 1080 || sl.start < 360) { sl.start = Math.max(0, draft.min - 60); sl.end = draft.min; } } else { sl.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; } dirty = true; renderSecs(); break; }
     case 'wakeAdd': { const s = draft.d.sleep; s.wakes = s.wakes || []; if (!s.wakes.length) delete s.wake; s.wakes.push({ woke: null, back: null }); dirty = true; renderSecs(); break; }
@@ -2196,7 +2404,7 @@ document.addEventListener('click', async ev => {
     case 'lsClose': $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
     case 'listDel': { const k = b.dataset.c, L = k.startsWith('ctx:') ? store.ctxOpts[k.slice(4)] : store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
-    case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw' }[k] || 'your own';
+    case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw', worse: 'something that made it worse' }[k] || 'your own';
       const n = ((await askText('Add ' + L + '. It stays as a button for next time.', '', { yes: 'Add' })) || '').slice(0, 40); if (!n || !draft) break;
       const ex = ctxOpts(k).find(y => y.toLowerCase() === n.toLowerCase()), val = ex || n; if (!ex) { if (k === 'where') store.places.push({ id: uid(), name: n }); else store.ctxOpts[k].push(n); persist(); }
       if (path) { const arr = getPath(path) || []; if (!arr.includes(val)) arr.push(val); setPath(path, arr); } else { const x = draft.ctx; if (k === 'around') { if (!x.around.includes(val)) x.around.push(val); } else x[k] = val; x.auto = ''; dirty = true; }
@@ -2245,6 +2453,25 @@ document.addEventListener('click', async ev => {
       if (v === 'brief') { delete x.end; delete x.endDate; x.brief = true; }
       if (v === 'ended' && !num(x.end)) { const st = lmOf(draft.date, draft.min), now = lmNow(), z = now > st ? now : st + 60; x.end = z % 1440; x.endDate = lmDate(z); }
       dirty = true; renderSecs(); break; }
+    case 'actStart': openAs(); break;
+    case 'asCancel': $('as').hidden = true; break;
+    case 'asPick': asSel = asSel === v ? '' : v; renderAs(); break;
+    case 'asInt': asInt = asInt === v ? '' : v; renderAs(); break;
+    case 'asOther': { const n = ((await askText('What are you starting?', 'e.g. sewing', { yes: 'OK' })) || '').trim().slice(0, 40); if (n) { asSel = n; renderAs(); } break; }
+    case 'asGo': asStart(); break;
+    case 'asDone': { $('as').hidden = true; const t = todayId(); cur = t; openEditor(null, 'act'); draft.d.act.text = asSel; draft.d.act.intensity = asInt; draft.min = Math.max(0, nowMin() - 30); draft.d.act.minutes = 30; dirty = !!asSel; renderSecs(); setWheel(); break; }
+    case 'actStop': actStop(v); break;
+    case 'actEarlier': { const e = store.entries[v]; if (!e) break; const back = cur; openEditor(e); draft.keepDay = back === todayId(); delete draft.d.act.open; draft.d.act.minutes = Math.max(5, lmNow() - lmOf(draft.date, draft.min)); dirty = true; renderSecs(); break; }
+    case 'actState': { const x = draft.d.act; if (v === 'open') { x.open = true; } else { delete x.open; if (!num(+x.minutes) || !+x.minutes) { const d = lmNow() - lmOf(draft.date, draft.min); x.minutes = d > 0 && d < 1440 ? d : 30; } } dirty = true; renderSecs(); break; }
+    case 'upWorse': { const i = upWorse.indexOf(v); i >= 0 ? upWorse.splice(i, 1) : upWorse.push(v); renderUp(); break; }
+    case 'upWorseOther': { const n = ((await askText('What made it worse?', '', { yes: 'Add' })) || '').trim().slice(0, 40); if (!n) break; const ex = ctxOpts('worse').find(y => y.toLowerCase() === n.toLowerCase()); if (!ex) { store.ctxOpts.worse.push(n); persist(); } const val = ex || n; if (!upWorse.includes(val)) upWorse.push(val); renderUp(); break; }
+    case 'insAct': insActSym = v; renderIns(); break;
+    case 'tlOpen': tlZoom = 'month'; tlEnd = null; tlSel = null; shMode = 'tl'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'testNew': { testPre = v; if (store.tests.some(x => !x.closed)) { toast('Finish or stop the current test first.'); } shMode = 'test'; renderSheet(); $('ls').hidden = false; break; }
+    case 'testStart': { const a = $('tsAct').value, sy = $('tsSym').value; if (!a || !sy) break; store.tests.push({ id: uid(), act: a, sym: sy, start: addDays(todayId(), 1), plan: testPlan(21), skip: {}, created: Date.now() }); testPre = ''; persist(); renderSheet(); render(); toast('Test starts tomorrow. Today will show which kind of day it is.'); break; }
+    case 'testSkip': { const t = store.tests.find(x => !x.closed); if (!t) break; t.skip = t.skip || {}; const d = todayId(); if (t.skip[d]) delete t.skip[d]; else t.skip[d] = 1; persist(); renderSheet(); render(); break; }
+    case 'testStop': { const t = store.tests.find(x => !x.closed); if (!t) break; if (!(await ask('Stop this test? The days so far are kept, and the result shows what they say.', 'Stop test'))) break; t.stopped = todayId(); persist(); renderSheet(); render(); break; }
+    case 'testClose': { const t = store.tests.find(x => !x.closed); if (t) { t.closed = true; persist(); } renderSheet(); render(); break; }
     case 'ogEnd': endSym(v); break;
     case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + r.s.name + ' is still going'); break; }
     case 'ogUp': openUp(v); break;
@@ -2266,7 +2493,7 @@ document.addEventListener('click', async ev => {
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
 $('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
 $('tToday').addEventListener('click', () => { cur = todayId(); render(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('up').hidden) $('up').hidden = true; else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('up').hidden) $('up').hidden = true; else if (!$('as').hidden) $('as').hidden = true; else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (meta.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow(); if ($('ed').hidden) render(); });
 

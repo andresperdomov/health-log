@@ -99,3 +99,13 @@
 - Old entries keep working: same-day end times are converted automatically.
 - Food, supplements and medicines: one box to type in plus an Add button (or return). Added items show in a green "Added" list with ✕ to remove and ☆ to save. Saved buttons show ✓ when already added; tap again to remove. Duplicates are caught. Text left in the box is still saved with the entry.
 - Fixes found while testing: updates logged after a symptom's end are dropped; editing from the Still going section keeps you on Today; clearing an end time goes back to Still going.
+
+## v16 — activities vs symptoms
+- Today: "Start an activity" (▶) with a tile picker and effort. Running activities show under "Doing now" with a live timer, Stop (with Undo) and "Stopped earlier…". Warns after 8 hours. "Already done…" opens the editor with a start time and length. Hidden if Activity is turned off.
+- Activity editor: Still doing it / Finished, length in ±5 and ±30 minute steps, shows start → end. More activity choices (computer work, phone/screen, driving, standing work, lifting…), most-used first.
+- Symptoms: "What made it worse?" buttons in the editor and in "Still here · update". If severity jumps by 2+, a red prompt asks what you were doing and pre-selects whatever is running. Symptom cards and details say "started during …".
+- Timeline: an Activities section under the symptoms (toggle), red shading where a symptom began during or within 6 h of an activity, tap an activity for what followed it.
+- Insights › Activities and symptoms: per symptom, a grid of activity × timing (during, 0–6 h, next day) with how many times more likely vs other logged times; Strong lead / Worth watching cards with counts, a "by how long it lasted" chart and "made it worse" counts; most-often "made it worse" list. The older pattern list now uses activity names instead of effort.
+- Test a suspect: 3 weeks of usual and break days in random order (no 3 in a row), Today banner says which day it is, "couldn't follow today" skips a day, result uses an exact test and plain words. Stop any time; finished tests stay in the report.
+- Doctor report: Activities and symptoms (leads with counts, made-it-worse list, test results), labeled as associations; the timeline strip shows activities.
+- Backups include tests. CSV has a "Made it worse" row.
