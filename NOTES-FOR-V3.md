@@ -109,3 +109,6 @@
 - Test a suspect: 3 weeks of usual and break days in random order (no 3 in a row), Today banner says which day it is, "couldn't follow today" skips a day, result uses an exact test and plain words. Stop any time; finished tests stay in the report.
 - Doctor report: Activities and symptoms (leads with counts, made-it-worse list, test results), labeled as associations; the timeline strip shows activities.
 - Backups include tests. CSV has a "Made it worse" row.
+
+## v17
+- Fix: the "Other" pop-up (and Undo messages) opened behind the Start an activity and Still here · update sheets. Pop-ups and messages now sit on top.
