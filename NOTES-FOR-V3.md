@@ -176,3 +176,12 @@
 - Today groups live items under one "Now · N" heading with a Timeline link.
 - Quick buttons change with the time of day: Woke up, Last night, Going to bed, Meal.
 - Long-press an entry on the day list: Ended now, Update, Stop, Set wake-up time, Log it again, Edit, Delete (with Undo).
+
+## v30 — A day list you can read at a glance
+- Slim rows grouped by part of the day: main fact in bold, details small. Weather shows once per part of the day (with "pressure falling/rising" at 3 hPa or more); each entry keeps its own reading.
+- Day strip from midnight to midnight: sleep, symptom bars colored by worst severity, dots for other entries, a line for now. Tap it to jump to the nearest entry.
+- Filter buttons (All, Symptoms, Food, Meds, Sleep), only for what the day contains. A new entry or another day clears the filter.
+- Symptoms and pain have a colored edge and number; "1 h 45 m later" shows the gap before one. Medicines show how long after a symptom began.
+- Tapping an entry opens its details in place with Edit and Log again (plus Ended now / Set wake-up time when they apply). Hold and swipe still work.
+- Bottom bar is one row with short names; "+ Add entry" is now "+ Add".
+- Fixed: red edge from the hidden swipe buttons; Repeat/Delete ignored when tapped right after a swipe; a swipe interrupted by the phone left the row half open.
