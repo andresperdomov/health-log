@@ -144,3 +144,9 @@
 - Reminders and the medicine schedule copy these details when they log.
 - Doctor report: Current medicines and supplements (form, strength, how, when or as needed, what for, since, side effects) and As-needed use per week.
 - Fixed while testing: refill count could subtract a dose logged in the same minute it was counted; "1 tablets" plural.
+
+## v25
+- Strength box in medicine/supplement details is now full width with a bigger unit picker.
+- Suggestions while typing a medicine, supplement or food: anything logged before, plus a built-in list of common medicines and supplements (generic and brand names, e.g. "adv" finds Ibuprofen). Shown above the box so the keyboard doesn’t cover them. Saved ones keep showing as buttons.
+- New category: Weight & BMI. Weight in lb or kg, height asked once (ft/in or cm), BMI and its category shown as you type, optional body fat and waist, "Last time" with the change. Weight from Vitals counts too. Insights and the doctor report show the latest, change, range and a trend line. CSV includes it.
+- Fixed while testing: re-drawing the form while moving between height boxes could close the keyboard and threw an error; BMI didn’t refresh while typing in kg.
