@@ -155,3 +155,7 @@
 - ✓ Done on a reminder now opens the same entry screen as + Add entry, filled in from the reminder (supplements/medicines with their saved form and dose, food, a finished activity starting 30 min ago, or a note). A banner offers "Use reminder time" or "Now"; the normal time buttons and wheel work too. Saving marks the reminder done; Cancel leaves it due.
 - The ✓ on the reminder shows the time you did it (the entry’s time); tap it to edit. Deleting that entry puts the reminder back to not done.
 - Fixed: editing an entry dropped its link to the reminder; saving a reminder entry on another day no longer leaves Today.
+
+## v27
+- Time and date boxes fit their space and line up left (iPhone was making them wider than the card).
+- After picking a time or date on the wheel, the box is no longer re-focused on touch screens, which made the iPhone open its own picker card as well. Keyboard users still get focus back.

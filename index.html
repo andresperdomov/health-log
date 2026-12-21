@@ -27,6 +27,8 @@ button,a,label,input,select,textarea,summary{touch-action:manipulation}
 .wpc{width:100%;max-width:560px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .wpc .wheel .col:focus-visible{outline:2px solid var(--teal);border-radius:10px}
 input[type=time][readonly],input[type=date][readonly]{cursor:pointer}
+input[type=time],input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
 .lab{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mut);text-transform:uppercase}
@@ -2250,13 +2252,15 @@ function wpRead() {
 function wpClose(val) {
   const inp = wpIn; $('wp').hidden = true; wpIn = null;
   if (inp && val !== undefined) { inp.value = val; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
-  if (inp && document.contains(inp)) inp.focus({ preventScroll: true });
+  // Give focus back only for keyboard users: on iPhone, focusing a time box opens its own picker as well.
+  if (inp && document.contains(inp) && wpKb) inp.focus({ preventScroll: true }); wpKb = false;
 }
+let wpKb = false;
 // Native pickers stay closed (readonly); a tap or Enter opens the looping wheel instead.
 const roPick = () => document.querySelectorAll('input[type=time]:not([readonly]),input[type=date]:not([readonly])').forEach(i => { i.readOnly = true; });
 new MutationObserver(roPick).observe(document.body, { childList: true, subtree: true }); roPick();
-document.addEventListener('click', e => { const inp = e.target.closest && e.target.closest('input[type=time],input[type=date]'); if (!inp) return; e.preventDefault(); openWheelPicker(inp); }, true);
-document.addEventListener('keydown', e => { const inp = e.target; if (inp.matches && inp.matches('input[type=time],input[type=date]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWheelPicker(inp); } }, true);
+document.addEventListener('click', e => { const inp = e.target.closest && e.target.closest('input[type=time],input[type=date]'); if (!inp) return; e.preventDefault(); if (e.detail) inp.blur(); openWheelPicker(inp); }, true);
+document.addEventListener('keydown', e => { const inp = e.target; if (inp.matches && inp.matches('input[type=time],input[type=date]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWheelPicker(inp); wpKb = true; } }, true);
 $('wp').addEventListener('click', e => { if (e.target.id === 'wp') wpClose(); });
 function syncWhen() {
   $('edTime').value = pad(Math.floor(draft.min / 60)) + ':' + pad(draft.min % 60);
