@@ -283,6 +283,9 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 
 <style>
 .ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+html.kb .ov:not([hidden]){top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+html.kb .ovf{display:none}
+html.kb .ovb{padding-bottom:84px}
 .ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
 .ovh h2{font-size:18px;font-weight:800;flex:1;text-align:center}
 .ovh .tl2{min-width:72px;height:44px;font-size:16px;font-weight:600;color:var(--mut)}
@@ -2502,6 +2505,11 @@ load(); buildWheel();
 { const fit = () => { const h = $('dock').offsetHeight + document.querySelector('.tabs').offsetHeight; document.documentElement.style.setProperty('--dockH', Math.max(200, h) + 'px'); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('dock')); setTimeout(fit, 50); }
 if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
 applyLook(); lockNow(); setTab('today'); snapSoon();
+// iPhone: while the keyboard is open, fit full-screen panels into the space above it so the top bar (Save) stays visible,
+// and hide the bottom Save bar that the keyboard toolbar would cover.
+if (window.visualViewport) { const vv = window.visualViewport, R = document.documentElement; let raf = 0;
+  const upd = () => { raf = 0; const kb = window.innerHeight - vv.height > 140; R.classList.toggle('kb', kb); R.style.setProperty('--vvh', vv.height + 'px'); R.style.setProperty('--vvt', Math.max(0, vv.offsetTop) + 'px'); };
+  const q = () => { if (!raf) raf = requestAnimationFrame(upd); }; vv.addEventListener('resize', q); vv.addEventListener('scroll', q); upd(); }
 if (Array.isArray(meta.shown) && meta.shown.length && !meta.vitAdded) { meta.shown.push('vit'); meta.vitAdded = true; saveMeta(); } else if (!meta.vitAdded) { meta.vitAdded = true; saveMeta(); }
 if (!meta.welcomed) { if (all().length) { meta.welcomed = true; saveMeta(); } else openWelcome(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

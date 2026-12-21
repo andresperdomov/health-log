@@ -112,3 +112,6 @@
 
 ## v17
 - Fix: the "Other" pop-up (and Undo messages) opened behind the Start an activity and Still here · update sheets. Pop-ups and messages now sit on top.
+
+## v18
+- iPhone: while the keyboard is open, full-screen panels fit the space above it, so the top bar with Save stays visible; the bottom Save bar hides while typing (the keyboard toolbar covered it) and returns when the keyboard closes.
