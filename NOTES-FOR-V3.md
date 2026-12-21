@@ -185,3 +185,11 @@
 - Tapping an entry opens its details in place with Edit and Log again (plus Ended now / Set wake-up time when they apply). Hold and swipe still work.
 - Bottom bar is one row with short names; "+ Add entry" is now "+ Add".
 - Fixed: red edge from the hidden swipe buttons; Repeat/Delete ignored when tapped right after a swipe; a swipe interrupted by the phone left the row half open.
+
+## v31 — One way to add things, calmer Today
+- + Add opens one half-screen menu (More… is gone). The top row saves in one tap with Undo: usual meal or supplements (same set logged 3+ times in 45 days, right time of day, not yet logged today), water, urine, normal bowel movement, simple favorites. Hold a button for the form; "Change" picks which ones show. Medicines, symptoms and sleep always open a form.
+- Every form is a pop-up with only what was picked; "+ Add something else to this entry" brings the category list back. Time is one small button. Back returns to the menu; tapping outside closes (asks first if something was typed).
+- Short first, More details for the rest: Sleep (night of, lights out, music, wakings; the button lists what is in it), Mood (anxious, fearful), Pain (setting).
+- One Activity form everywhere: Start now / Already done / Later. Edit list opens the favorites and hide settings.
+- Today: "Now" is one card with a row and one button per thing (sleep, due reminders, refills, open symptoms, running activities); tap a row for more. Later reminders and planned activities fold under "Coming up". The four number boxes became one line on the day strip.
+- Fixed: a sleep entry added between noon and 6 PM was guessed as the coming night; it now means last night.

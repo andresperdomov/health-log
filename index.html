@@ -177,24 +177,20 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
 <div id="tNowH"></div>
-<div id="tSleep"></div>
-<div id="tRem"></div>
+<div class="nowc"><div id="tSleep"></div><div id="tRem"></div><div id="tOngoing"></div><div id="tDoing"></div></div>
+<div id="tLater"></div>
 <div id="tMorn"></div>
 <div id="tTest"></div>
-<div id="tDoing"></div>
-<div id="tOngoing"></div>
 <div id="tTodo"></div>
 <div id="tCheck"></div>
 <div id="tMeds"></div>
-<div class="stats" id="tStats"></div>
-<p class="msg" id="tLast" style="margin:10px 4px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"></p>
-<div id="tStrip" style="margin-top:12px"></div>
+<div id="tStrip"></div>
 <div class="tl" id="tList"></div>
 </main>
 
 <div class="dock" id="dock"><div class="wrap">
 <div class="quick" id="quick"></div>
-<button class="add" data-a="new" aria-label="Add entry">+ Add</button>
+<button class="add" data-a="sheet" data-v="add" aria-label="Add entry">+ Add</button>
 </div></div>
 
 <style>
@@ -409,10 +405,23 @@ html.kb .ovb{padding-bottom:84px}
 .dfil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.dfil::-webkit-scrollbar{display:none}.dfil .chip{flex:1 0 auto;min-height:44px;padding:0 9px;justify-content:center;text-align:center;font-size:14px}
 .dfil .chip[aria-pressed=true]{background:var(--tealbg);border-color:#0F766E;color:var(--teal)}
 .ent{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.nowc{background:var(--card);border:1.5px solid #0F766E;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.nowc:not(:has(.nr)){display:none}
+.nowc>div{margin-top:-1px}
+.nr{display:flex;align-items:center;gap:8px;padding-right:12px;border-top:1px solid var(--line)}
+.nrm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 0 8px 12px;min-height:60px}
+.nrm>span:last-child{flex:1;min-width:0}.nrm b{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}.nrm .s{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px;line-height:1.3}
+.nrm .s.w{color:light-dark(#B42318,#F58A80);font-weight:800}
+.nrb{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:#0F766E;color:#fff;font-weight:800;font-size:14px}
+.nrx{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}.nrx .chip{min-height:44px;flex:1 1 auto}
+.later{margin-bottom:12px}.later .mrow{border-radius:16px}
+.later.on{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.later.on .mrow{border:0;border-radius:0}
+.dscard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 12px 7px}
+.dscard .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:700;line-height:1.3}
+.dscard .dh span{padding:6px 0;min-width:0;overflow-wrap:anywhere}.dscard .dh button{flex:none;min-height:44px;color:var(--teal);font-weight:800;font-size:14px}
+.dscard .dstrip{border:0;border-radius:0;padding:0;background:none}
 .nowh{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:15px;font-weight:800}
 .nowh button{color:var(--teal);font-weight:800;font-size:14px;min-height:36px}
-#tOngoing .oghd{display:none}
-.nowon #tDoing .oghd>span{visibility:hidden}
 .qkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .qkg button{height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#1F2A37}
 .qkg button span{font-size:10px;font-weight:700}
@@ -421,7 +430,48 @@ html.kb .ovb{padding-bottom:84px}
 .qko b{display:block;font-size:16px}.qko span.s{display:block;font-size:12px;color:var(--mut);font-weight:600}
 .qko[aria-pressed=true]{border-color:#0F766E;background:var(--tealbg)}
 .dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line2)}.dots i.on{background:#0F766E}.dots i.cur{width:22px;background:#0F766E}
-#ed.qmode .qmh{display:none}
+#ed:not(.gridon) .qmh{display:none}
+.ov.half{background:rgba(10,15,14,.55);justify-content:flex-end;padding-top:calc(28px + env(safe-area-inset-top));overscroll-behavior:contain}
+html:has(.ov.half:not([hidden])){overflow:hidden}
+.half>.ovh,.half>.ovb,.half>.ovf{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
+.half>.ovh{background:var(--bg);border-bottom:0;border-top:1px solid var(--line2);border-radius:24px 24px 0 0;padding:10px 12px 4px}
+.half>.ovb{flex:0 1 auto;background:var(--bg)}
+.half>.ovb>.wrap{padding-top:8px;padding-bottom:16px}
+.half>.ovf{background:var(--bg);border-top:0;padding-top:8px}
+html.kb .ov.half:not([hidden]){padding-top:6px}
+html.kb .half>.ovb>.wrap{padding-bottom:0}
+.rb{width:44px;height:44px;border-radius:22px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink)}
+.rb svg{width:20px;height:20px}
+.half .tl2.rb{min-width:44px;height:44px}
+#ed .kbsave{display:none;min-width:64px}
+html.kb #ed .kbsave{display:block}html.kb #ed .rb.x{display:none}
+#ls:not(.half) .x,#ls.half .tl2,#ls.half .lsp{display:none}#ls:not(.half) .lsp2,#ed .none{display:none}
+.lsp2{width:44px;flex:none}
+#ed .when:not(.open){align-self:center;padding:0 6px 0 14px;border-radius:23px;box-shadow:none}
+#ed .when:not(.open) .cic,#ed .when:not(.open) .qt{display:none}
+#ed .when:not(.open) #edWhenT{font-size:15px !important}
+#ed .when:not(.open) #whenBtn{border:0 !important;background:none;min-height:44px;padding:0 8px}
+#ed.notime .when{display:none}
+#ed.one .sec>h3{display:none}
+#edElse{width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px}
+.half .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.half .tile{font-size:12.5px;min-height:78px;border-width:1.5px}
+.qrw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qbt{display:flex;align-items:center;gap:7px;min-height:62px;padding:8px 7px;border-radius:14px;border:1.5px solid #0F766E;background:var(--tealbg);text-align:left;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.qbt>span:last-child{min-width:0}.qbt b,.qbt i{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qbt b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}.qbt i{font-size:12px;color:var(--mut);font-weight:600;margin-top:1px;white-space:nowrap}
+.mlab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:2px 4px -2px}
+.mlab span span{color:var(--mut);font-weight:600}.mlab button{color:var(--teal);font-weight:800;font-size:14px;min-height:36px}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;font-weight:700;font-size:15px}
+.mrow>span:first-child{flex:1;min-width:0}.mrow .s{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px}
+.mrow>span:last-child{color:var(--teal);font-size:18px}
+.r5{display:flex;flex-direction:column;gap:6px}.r5>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:800}.r5 span{font-size:12.5px;font-weight:600;color:var(--mut)}
+.r5>div:last-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.r5 button{height:48px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);font-size:17px;font-weight:800}
+.r5 button[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
+.p11{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.p11 button{height:52px;border-radius:12px;font-size:19px;font-weight:800;color:#1F2A37}.p11 button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w3 .chip{min-height:46px;border-radius:12px;padding:0 4px;text-align:center}
+.w3 .chip[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
+#as .wpc,#qk .wpc{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
 .amo{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-top:1px solid var(--line);font-size:16px;font-weight:700;width:100%;text-align:left}
 .amo:first-child{border-top:0}
 .ctxq{border-color:#0F766E !important;background:var(--tealbg) !important}
@@ -490,8 +540,8 @@ html.kb .ovb{padding-bottom:84px}
 @media print{body>*:not(#rp){display:none!important}#rp{position:static!important;background:#fff}#rp .ovh,#rp .ovf{display:none!important}#rp .ovb{overflow:visible}}
 </style>
 
-<div class="ov" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
-<div class="ovh"><button class="tl2" data-a="edCancel">Cancel</button><h2 id="edT">New entry</h2><button class="tr2" data-a="edSave">Save</button></div>
+<div class="ov half" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
+<div class="ovh"><button class="rb" data-a="edCancel" id="edBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="edT">New entry</h2><button class="tr2 kbsave" data-a="edSave">Save</button><button class="rb x" data-a="edX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="ovb"><div class="wrap">
 <div class="card when">
 <div style="display:flex;align-items:center;gap:10px"><span class="cic" style="background:#0F766E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span style="flex:1"><b id="edWhenT" style="font-size:22px">9:47 AM</b><span id="edWhenD" style="font-size:14px;color:var(--mut);font-weight:600"> · Today</span></span><button class="chip" data-a="whenToggle" id="whenBtn" aria-expanded="false" aria-controls="whenMore" style="border:1.5px solid var(--teal);color:var(--teal)">Change</button></div>
@@ -505,13 +555,13 @@ html.kb .ovb{padding-bottom:84px}
 </div>
 <div class="qt"><button data-a="tNow">Now</button><button data-a="tAdd" data-v="-15">−15 min</button><button data-a="tAdd" data-v="-30">−30 min</button><button data-a="tAdd" data-v="-60">−1 hr</button></div>
 </div>
-<div class="qmh"><div class="lab" style="margin-bottom:6px">What are you logging? <span style="text-transform:none;font-weight:600;letter-spacing:0">Pick any</span></div><div id="edCats"></div></div>
+<div class="qmh"><div class="lab" style="margin-bottom:6px">What else goes in this entry?</div><div id="edCats"></div></div>
 <div id="edSecs" style="display:flex;flex-direction:column;gap:12px"></div>
-<button class="btn ghost" data-a="favSave">★ Save as a favorite</button>
+<button data-a="favSave" style="min-height:44px;color:var(--teal);font-weight:800;font-size:15px">★ Save as a favorite</button>
 <button class="btn ghost" data-a="again" id="edAgain" hidden>Log this again now</button>
 <button class="btn danger" data-a="edDelete" id="edDel" hidden>Delete this entry</button>
 </div></div>
-<div class="ovf"><button class="btn" data-a="edSave" id="edSaveBig">Save entry</button></div>
+<div class="ovf"><button class="btn" data-a="edSave" id="edSaveBig">Save</button><button data-a="qmOff" id="edElse">+ Add something else to this entry</button></div>
 </div>
 
 <div class="ov" id="sp" hidden role="dialog" aria-modal="true" aria-labelledby="spT" style="z-index:30">
@@ -530,7 +580,7 @@ html.kb .ovb{padding-bottom:84px}
 </div>
 
 <div class="ov" id="ls" hidden role="dialog" aria-modal="true" aria-labelledby="lsT" style="z-index:30">
-<div class="ovh"><button class="tl2" data-a="lsClose">Done</button><h2 id="lsT">My own symptoms</h2><span style="min-width:72px"></span></div>
+<div class="ovh"><span class="lsp2"></span><button class="tl2" data-a="lsClose">Done</button><h2 id="lsT">My own symptoms</h2><span class="lsp" style="min-width:72px"></span><button class="rb x" data-a="lsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="ovb"><div class="wrap" id="lsBody"></div></div>
 </div>
 
@@ -543,7 +593,7 @@ html.kb .ovb{padding-bottom:84px}
 <div class="wp" id="qk" hidden role="dialog" aria-modal="true" aria-labelledby="qkT" style="z-index:65"><div class="wpc" id="qkBody"></div><input type="time" id="qkTime" data-clear="" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" aria-label="Time" tabindex="-1"></div>
 <div class="wp" id="wk" hidden role="dialog" aria-modal="true" aria-labelledby="wkT" style="z-index:65"><div class="wpc" id="wkBody"></div><input type="time" id="wkTime" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" aria-label="Wake-up time" tabindex="-1"></div>
 <div class="wp" id="am" hidden role="dialog" aria-modal="true" aria-label="Entry actions" style="z-index:66"><div class="wpc" id="amBody" style="padding:8px 12px 18px"></div></div>
-<div class="wp" id="as" hidden role="dialog" aria-modal="true" aria-labelledby="asT"><div class="wpc" id="asBody"></div></div>
+<div class="wp" id="as" hidden role="dialog" aria-modal="true" aria-labelledby="asT" style="z-index:65"><div class="wpc" id="asBody"></div></div>
 <div class="wp" id="up" hidden role="dialog" aria-modal="true" aria-labelledby="upT"><div class="wpc" id="upBody"></div></div>
 <div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><p id="dlgT"></p><input class="in" id="dlgIn" hidden autocomplete="off" aria-label="Your answer"><div style="display:flex;gap:8px"><button class="btn ghost" id="dlgNo" style="flex:1">Cancel</button><button class="btn" id="dlgYes" style="flex:1">OK</button></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -794,6 +844,8 @@ function sleepBar(s) {
   h += '<div style="display:flex;gap:12px;font-size:12px;color:var(--mut);margin-top:2px">' + (off ? '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#AEB8C2"></i> Falling asleep</span>' : '') + '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4F46E5"></i> Asleep</span>' + ((s.wakes || []).length ? '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#F2B35E"></i> Awake</span>' : '') + '</div>';
   return h;
 }
+// What is inside More details, so nothing filled in for you is saved unseen.
+const sleepMore = v => [num(v.lights) ? 'Lights out ' + fmtTime(v.lights) : 'Lights out not set', v.music ? 'music ' + (v.musicMin || 30) + ' min' : 'no music', wakeCount(v) ? 'woke ' + (wakeCount(v) === 1 ? 'once' : wakeCount(v) + ' times') : 'no night wakings'].join(' · ');
 function sleepInfoHTML(pe) {
   const s = pe.d.sleep, iss = sleepIssues(pe);
   return sleepBar(s) + '<div style="background:var(--tealbg);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;margin-top:8px">' + (sleepLine(s) || (num(s.start) && sleepKind(s) === 'night' ? 'Not up yet? Leave “woke up” empty. Tap ☀️ Woke up on Today in the morning.' : 'Set when you fell asleep and woke up')) + '</div>'
@@ -1002,8 +1054,9 @@ function renderQuick() {
     if (!os && (m >= 1170 || m < 180) && sh.includes('sleep')) x.push('<button class="chip ctxq" data-a="bedNow">🛏 Going to bed</button>');
     if (((m >= 360 && m < 570) || (m >= 690 && m < 840) || (m >= 1020 && m < 1230)) && sh.includes('food')) x.push('<button class="chip ctxq" data-a="new" data-c="food">🍽 Meal</button>');
   }
-  const xs = x.join(''), c = sh.filter(k => !xs.includes('data-c="' + k + '"') && !(k === 'sleep' && /bedNow|wkOpen/.test(xs))).slice(0, Math.max(1, 3 - store.favs.length)).map(k => '<button class="chip" data-a="new" data-c="' + k + '" aria-label="Add ' + esc(CNAME[k].toLowerCase()) + '" style="display:flex;align-items:center;gap:6px">' + cic(k, 22) + esc(QNAME[k] || CNAME[k]) + '</button>');
-  $('quick').innerHTML = '<div class="qs">' + x.join('') + f.join('') + c.join('') + '<button class="chip" data-a="sheet" data-v="add">More…</button></div>';
+  const xs = x.join(''), pick = sh.filter(k => !xs.includes('data-c="' + k + '"') && !(k === 'sleep' && /bedNow|wkOpen/.test(xs))), top = pick.slice(0, Math.max(1, 3 - store.favs.length)); if (pick.includes('act') && !top.includes('act')) top.splice(1, 0, 'act');
+  const c = top.map(k => '<button class="chip" data-a="new" data-c="' + k + '" aria-label="Add ' + esc(CNAME[k].toLowerCase()) + '" style="display:flex;align-items:center;gap:6px">' + cic(k, 22) + esc(QNAME[k] || CNAME[k]) + '</button>');
+  $('quick').innerHTML = '<div class="qs">' + x.join('') + f.join('') + c.join('') + '</div>';
 }
 /* ================= the day list ================= */
 let dOpen = null, dFil = 'all', dDay = null, dIds = new Set();
@@ -1067,6 +1120,11 @@ function dayStrip(es) {
     + dots.map(({ e, c, up }) => '<i style="left:clamp(0px,calc(' + pc(lmOf(e.date, e.min)) + '% - 5px),calc(100% - 11px));bottom:' + (up ? 13 : 2) + 'px;width:11px;height:11px;border-radius:50%;border:1.5px solid light-dark(#fff,#E6ECEA);background:' + (CCOL[c] || '#64748B') + '"></i>').join('')
     + (cur === todayId() ? '<i style="left:calc(' + pc(now) + '% - 1px);width:2.5px;top:0;bottom:0;background:light-dark(#B45309,#F59E0B)"></i>' : '')
     + '</span><span class="hr" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>12 AM</span></span></button>'; }
+// The day in one line: only what was logged.
+function daySum(es) { const sl = dayStats(addDays(cur, -1)).sleep, st = dayStats(cur), now = lmNow(), out = []; if (sl) out.push('Slept ' + hrs(sl));
+  const S = {}; episodes(lmOf(cur, 0), lmOf(cur, 1439)).forEach(x => { if (x.st > now) return; const p = num(x.peak) ? x.peak : -1; if (!(x.s.name in S) || p > S[x.s.name]) S[x.s.name] = p; }); es.forEach(e => { if (has(e, 'pain') && num(e.d.pain?.v)) S.pain = Math.max(S.pain ?? -1, e.d.pain.v); });
+  const L = Object.entries(S).sort((a, b) => b[1] - a[1]); L.slice(0, 2).forEach(([n, p]) => out.push((n === 'pain' ? n : n.toLowerCase()) + (p >= 0 ? ' ' + p : ''))); if (L.length > 2) out.push('+' + (L.length - 2) + ' more'); if (!L.length && es.length) out.push('no symptoms');
+  if (st.water) out.push(r1(st.water) + ' cup' + (st.water === 1 ? '' : 's') + ' water'); if (st.mood !== null) out.push('mood ' + r1(st.mood) + '/5'); return cap(out.join(' · ')); }
 function renderDay() {
   const es = byDate(cur), t = todayId(), ids = new Set(es.map(e => e.id)); openSw = null;
   // A new entry must never be hidden by a filter, and each day starts unfiltered.
@@ -1074,7 +1132,7 @@ function renderDay() {
   dDay = cur; dIds = ids; if (dOpen && !ids.has(dOpen)) dOpen = null;
   const kinds = DFIL.filter(([, , c]) => es.some(e => c.some(k => has(e, k)))), F = kinds.find(k => k[0] === dFil); if (!F) dFil = 'all';
   const vis = F ? es.filter(e => F[2].some(k => has(e, k))) : es; if (dOpen && !vis.some(e => e.id === dOpen)) dOpen = null;
-  $('tStrip').innerHTML = dayStrip(es) + (es.length > 2 && kinds.length > 1 ? '<div class="dfil" role="group" aria-label="Show" style="margin-top:10px">' + [['all', 'All'], ...kinds].map(([k, l]) => '<button class="chip" data-a="dFil" data-v="' + k + '" aria-pressed="' + (dFil === k) + '">' + l + '</button>').join('') + '</div>' : '');
+  const any = all().length > 0; $('tStrip').innerHTML = (any && cur <= t ? '<div class="dscard"><div class="dh"><span>' + esc(daySum(es) || 'Nothing logged' + (cur === t ? ' yet today' : '')) + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' + dayStrip(es) + '</div>' : '') + (es.length > 2 && kinds.length > 1 ? '<div class="dfil" role="group" aria-label="Show" style="margin-top:10px">' + [['all', 'All'], ...kinds].map(([k, l]) => '<button class="chip" data-a="dFil" data-v="' + k + '" aria-pressed="' + (dFil === k) + '">' + l + '</button>').join('') + '</div>' : '');
   const G = [['Night', 0, 360], ['Morning', 360, 720], ['Afternoon', 720, 1080], ['Evening', 1080, 1440]];
   const gapOf = e => { if (F || !(has(e, 'sym') || has(e, 'pain')) || (e.d.sym || []).some(s => s.wake)) return ''; const p = es.slice(0, es.indexOf(e)).filter(x => !isPlan(x)).pop(); if (!p) return ''; const m = e.min - p.min; return m >= 45 ? '<div class="dgap">' + durText(m) + ' later</div>' : ''; };
   $('tList').innerHTML = es.length ? G.map(([n, a, z]) => { const g = vis.filter(e => e.min >= a && e.min < z); return g.length ? '<section><div class="dgh"><h2>' + n + '</h2><span>' + esc(groupWx(es.filter(e => e.min >= a && e.min < z), es.filter(e => e.min < a))) + '</span></div><div class="dgc">' + g.map(e => gapOf(e) + dayRow(e)).join('') + '</div></section>' : ''; }).join('')
@@ -1098,13 +1156,9 @@ function renderToday() {
   for (let i = 0; i < 7; i++) { const id = addDays(mon0, i), dd = parse(id), hasD = dates.has(id), sc = hasD ? dayStats(id).score : null; w += '<button class="d' + (id === cur ? ' on' : '') + (id === t ? ' today' : '') + '" data-a="day" data-v="' + id + '" aria-label="' + WD[dd.getDay()] + ' ' + MON[dd.getMonth()] + ' ' + dd.getDate() + (sc === null ? '' : ', pain ' + r1(sc)) + '"><span>' + 'MTWTFSS'[i] + '</span><b>' + dd.getDate() + '</b><i' + (hasD ? ' style="background:' + dotCol(sc) + ';box-shadow:0 0 0 1.5px ' + (id === cur ? '#0F766E' : 'rgba(255,255,255,.9)') + '"' : '') + '></i></button>'; }
   w += '<button class="ar" data-a="wk" data-v="7" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
   $('week').innerHTML = w;
-  const s = dayStats(cur);
-  $('tStats').innerHTML = [[s.worst === null ? '–' : s.worst, 'Worst today'], (() => { const ln = dayStats(addDays(cur, -1)).sleep; return [ln ? hrs(ln) : '–', 'Last night']; })(), [s.water || '–', 'Water'], [s.mood === null ? '–' : r1(s.mood) + '/5', 'Mood']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
   renderDay();
-  const past = all().map(tsOf).filter(x => x <= Date.now() + 60000), last = past.length ? Math.max(...past) : null;
-  $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><span style="display:flex;gap:14px"><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:700;min-height:36px">Timeline</button><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button></span>' : '';
   renderQuick();
-  renderSleepNow(); renderRem(); renderMorn(); renderTest(); renderDoing(); renderOngoing(); renderNowH();
+  renderSleepNow(); renderRem(); renderMorn(); renderTest(); renderDoing(); renderOngoing(); renderNowH(); renderLater();
   renderMedsToday();
   renderTodo();
   renderCheckin();
@@ -1215,18 +1269,17 @@ function renderTodo() {
 
 /* ================= symptoms that last: ongoing strip, updates, episode, timeline ================= */
 function sparkSVG(s, col, w = 92, h = 34) { const v = [s.sev, ...(s.ups || []).map(x => x.sev)].filter(num); if (v.length < 2) return ''; const n = v.length - 1, X = i => 4 + i * (w - 8) / n, Y = x => h - 4 - x * (h - 8) / 10; return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" style="flex:none"><polyline points="' + v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(n).toFixed(1) + '" cy="' + Y(v[n]).toFixed(1) + '" r="3.5" fill="' + col + '"/></svg>'; }
+// One row in the "Now" card: tap it for everything else you can do.
+let nowOpen = '';
+function nowRow(k, icon, title, sub, btn, more, warn) { const on = nowOpen === k;
+  return '<div class="nr"><button class="nrm" data-a="nowX" data-v="' + esc(k) + '" aria-expanded="' + on + '">' + icon + '<span><b>' + title + '</b><span class="s' + (warn ? ' w' : '') + '">' + sub + '</span></span></button>' + btn + '</div>' + (on && more ? '<div class="nrx">' + more + '</div>' : ''); }
+const nowBtn = (a, v, l, col) => '<button class="nrb" data-a="' + a + '" data-v="' + v + '"' + (col ? ' style="background:' + col + '"' : '') + '>' + l + '</button>', nowChip = (a, v, l) => '<button class="chip" data-a="' + a + '" data-v="' + v + '">' + l + '</button>';
 function renderOngoing() {
   const el = $('tOngoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
-  const L = openSyms(); if (!L.length) { el.innerHTML = ''; return; }
   const now = lmNow();
-  el.innerHTML = '<div class="oghd"><span><i class="live" aria-hidden="true"></i>Still going · ' + L.length + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' + L.map(({ e, s, i }) => {
-    const k = esc(e.id + '|' + i), sv = symNowSev(s), col = sevCol(sv), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s);
-    return '<div class="card og" style="border-left-color:' + col + '">'
-      + (stale ? '<div class="ogq">Open for ' + durText(now - st, 1) + '. Is it still going?</div>' : '')
-      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">' + (s.wake === 'with' ? 'since you woke ' + esc(lmText(st).replace(/^today /, 'at ')) : 'since ' + esc(lmText(st))) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + (actsAt(st).length ? ' · started during ' + esc(actsAt(st).join(', ').toLowerCase()) : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
-      + '<div class="ogb">' + (stale ? '<button class="chip" data-a="ogYes" data-v="' + k + '">Yes, still going</button><button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ It ended</button>' : '<button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ Ended</button><button class="chip" data-a="ogUp" data-v="' + k + '">Still here · update</button>') + '</div>'
-      + '<button class="ogl" data-a="ogEarlier" data-v="' + k + '">Ended earlier? Set the day and time ›</button></div>';
-  }).join('');
+  el.innerHTML = openSyms().map(({ e, s, i }) => { const k = esc(e.id + '|' + i), sv = symNowSev(s), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s), d = durText(now - st, 1);
+    return nowRow('s' + e.id + '|' + i, cic('sym', 28), esc(s.name) + (num(sv) ? ' · <span style="color:' + sevTxt(sv) + '">' + sv + '</span>' : ''), stale ? 'Open for ' + d + '. Is it still going?' : now - st < 1 ? 'Just started' : 'Going for ' + d + (num(pk) && pk !== sv ? ' · peak ' + pk : ''), nowBtn('ogEnd', k, 'Ended'),
+      (stale ? nowChip('ogYes', k, 'Yes, still going') : '') + nowChip('ogUp', k, 'Update how bad') + nowChip('ogEarlier', k, 'Ended earlier…') + nowChip('ep', k, 'Details'), stale); }).join('');
 }
 function endSym(k, lm) {
   const r = symRef(k); if (!r) return; const { e, s } = r, st = lmOf(e.date, e.min), old = JSON.stringify(s);
@@ -1383,32 +1436,41 @@ function worseHTML(s, i) { const cur = s.worse || [], opts = [...new Set([...cur
 // ---- Today: Doing now ----
 function renderDoing() {
   const el = $('tDoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
-  const R = runningActs(), now = lmNow();
-  const up = all().filter(e => has(e, 'act') && e.d?.act?.open && lmOf(e.date, e.min) > now && lmOf(e.date, e.min) < now + 7 * 1440).sort((a, b) => lmOf(a.date, a.min) - lmOf(b.date, b.min));
-  const upH = up.length ? '<div class="card" style="padding:4px 14px;margin-bottom:10px"><div class="todoh" style="padding-top:8px"><span>COMING UP · ' + up.length + '</span></div>' + up.slice(0, 5).map(e => '<button class="rmr" data-a="edit" data-v="' + esc(e.id) + '" style="width:100%;text-align:left"><span style="font-size:22px" aria-hidden="true">' + (ACTI[actName(e)] || '🗓') + '</span><span class="t"><b>' + esc(actName(e)) + '</b><span>' + esc(cap(lmText(lmOf(e.date, e.min)))) + (+e.d.act.minutes ? ' · about ' + durText(+e.d.act.minutes) : '') + '</span></span><span aria-hidden="true" style="color:var(--mut)">›</span></button>').join('') + (up.length > 5 ? '<p class="msg">+ ' + (up.length - 5) + ' more</p>' : '') + '</div>' : '';
-  if (!R.length && !shownCats().includes('act')) { el.innerHTML = upH; return; }
-  if (!R.length) { el.innerHTML = upH + '<button class="card actst" data-a="actStart"><span class="pl" aria-hidden="true">▶</span><span><b>Start or plan an activity</b><span>Tap Stop later, so the app knows how long it lasted</span></span></button>'; return; }
-  el.innerHTML = '<div class="oghd"><span><i class="live" style="background:#15803D;box-shadow:0 0 0 4px rgba(21,128,61,.18)" aria-hidden="true"></i>Doing now · ' + R.length + '</span><button data-a="actStart">▶ Start another</button></div>' + R.map(x => { const id = esc(x.e.id), d = now - x.st, long = d > 480;
-    return '<div class="card og" style="border-left-color:#15803D">' + (long ? '<div class="ogq">Running for ' + durText(d, 1) + '. Did you forget to stop it?</div>' : '')
-      + '<div class="ogt"><span style="flex:1;min-width:0"><b class="ogn">' + esc(x.name) + '</b><span class="ogd">' + durText(d, 1) + '</span><span class="ogs">since ' + esc(lmText(x.st)) + (x.int ? ' · ' + esc(x.int.toLowerCase()) + ' effort' : '') + (x.e.d.act.plan && +x.e.d.act.minutes ? ' · planned ' + durText(+x.e.d.act.minutes) : '') + '</span></span>' + (ACTI[x.name] ? '<span style="font-size:30px" aria-hidden="true">' + ACTI[x.name] + '</span>' : '') + '</div>'
-      + '<div class="ogb"><button class="chip og1" data-a="actStop" data-v="' + id + '" style="background:#15803D;border-color:#15803D">⏹ Stop</button><button class="chip" data-a="actEarlier" data-v="' + id + '">Stopped earlier…</button></div>' + (x.e.d.act.plan ? '<button class="ogl" data-a="actSkip" data-v="' + id + '">Planned · didn’t do it? Remove it ›</button>' : '') + '</div>'; }).join('') + upH;
+  const now = lmNow();
+  el.innerHTML = runningActs().map(x => { const id = esc(x.e.id), d = now - x.st, long = d > 480, pl = x.e.d.act.plan;
+    return nowRow('a' + x.e.id, cic('act', 28), esc(x.name), long ? 'Running for ' + durText(d, 1) + '. Forgot to stop it?' : d < 1 ? 'Just started' : durText(d, 1) + ' so far' + (pl && +x.e.d.act.minutes ? ' · planned ' + durText(+x.e.d.act.minutes) : ''), nowBtn('actStop', id, 'Stop', '#15803D'),
+      nowChip('actEarlier', id, 'Stopped earlier…') + nowChip('edit', id, 'Edit') + (pl ? nowChip('actSkip', id, 'Didn’t do it') : ''), long); }).join('');
 }
+const upActs = () => { const now = lmNow(); return all().filter(e => has(e, 'act') && e.d?.act?.open && lmOf(e.date, e.min) > now && lmOf(e.date, e.min) < now + 7 * 1440).sort((a, b) => lmOf(a.date, a.min) - lmOf(b.date, b.min)); };
 function actStop(id) {
   const e = store.entries[id]; if (!e?.d?.act?.open) return; const old = JSON.stringify(e.d.act), st = lmOf(e.date, e.min), m = Math.max(1, lmNow() - st);
   delete e.d.act.open; delete e.d.act.plan; e.d.act.minutes = m; e.updated = Date.now(); if (!persist()) return; render();
   toast('Stopped ' + actName(e) + ' · ' + durText(m), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.act = JSON.parse(old); persist(); render(); });
 }
 // ---- Start an activity sheet ----
-let asSel = '', asInt = '';
-function openAs() { asSel = ''; asInt = ''; renderAs(); $('as').hidden = false; }
+let asSel = '', asInt = '', asWhen = 'now', asMin = 30, asEnd = 0, asAt = 0;
+function openAs() { hideToast(); fromMenu = false; asSel = ''; asInt = ''; asWhen = 'now'; asMin = 30; asEnd = nowMin(); asAt = lmNow() + 60 - (lmNow() % 15); renderAs(); $('as').hidden = false; }
+const asEndLM = () => lmOf(todayId(), asEnd) - (asEnd > nowMin() ? 1440 : 0), hmv = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
 function renderAs() {
   const L = actChoices(8).slice(0, Math.max(8, actPref().pin.length)); if (asSel && !L.includes(asSel)) L[L.length - 1] = asSel;
-  $('asBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="asCancel">Cancel</button><b id="asT" style="font-size:17px">Start an activity</b><span style="width:64px"></span></div>'
-    + '<div class="agrid" style="margin-top:12px">' + L.map(a => '<button data-a="asPick" data-v="' + esc(a) + '" aria-pressed="' + (asSel === a) + '"><span aria-hidden="true">' + (ACTI[a] || (actPinned(a) ? '★' : '•')) + '</span><span style="font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(a) + '</span></button>').join('') + '<button data-a="asOther"><span aria-hidden="true">＋</span>Other</button></div>'
-    + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Effort (optional)</p><div class="seg3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>'
-    + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="asGo" style="flex:1;background:#15803D"' + (asSel ? '' : ' disabled') + '>▶ Start now</button><button class="btn ghost" data-a="asDone" style="flex:1">Already done…</button></div><button class="btn ghost" data-a="asPlan" style="width:100%;margin-top:8px">🗓 Plan it for later…</button>'
-    + '<p class="msg" style="text-align:center;margin-top:8px">' + (asSel ? 'Starts ' + esc(asSel.toLowerCase()) + ' now. Tap Stop on Today when you finish.' : 'Pick one. “Already done…” lets you set the time and length.') + '</p>';
+  const nm = asSel.toLowerCase(), go = !asSel ? 'Pick an activity' : asWhen === 'now' ? 'Start ' + nm : asWhen === 'done' ? 'Save ' + nm + ' · ' + durText(asMin) : 'Plan ' + nm, at = ((asAt % 1440) + 1440) % 1440;
+  const st = (d, l) => '<button data-a="asStep" data-v="' + d + '" aria-label="' + Math.abs(d) + ' minutes ' + (d < 0 ? 'less' : 'more') + '" style="font-size:15px">' + l + '</button>';
+  $('asBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + (fromMenu ? '<button class="rb" data-a="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : '<span style="width:44px"></span>') + '<b id="asT" style="font-size:18px">Activity</b><button class="rb" data-a="asCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    + '<div class="mlab" style="margin-top:8px"><span>What are you doing?</span><button data-a="asEdit">Edit list</button></div><div class="agrid" style="margin-top:4px">' + L.map(a => '<button data-a="asPick" data-v="' + esc(a) + '" aria-pressed="' + (asSel === a) + '"><span aria-hidden="true">' + (ACTI[a] || (actPinned(a) ? '★' : '•')) + '</span><span style="font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(a) + '</span></button>').join('') + '<button data-a="asOther"><span aria-hidden="true">＋</span>Other</button></div>'
+    + '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">When?</p><div class="seg3">' + [['now', 'Start now'], ['done', 'Already done'], ['later', 'Later']].map(([k, l]) => '<button data-a="asWhen" data-v="' + k + '" aria-pressed="' + (asWhen === k) + '">' + l + '</button>').join('') + '</div>'
+    + (asWhen === 'done' ? '<div class="step" style="margin-top:10px">' + st(-30, '−30') + st(-5, '−5') + '<b>' + durText(asMin) + '</b>' + st(5, '+5') + st(30, '+30') + '</div><label class="fl" style="margin-top:8px">Ended at<input class="in" type="time" id="asEndT" value="' + hmv(asEnd) + '"></label><p class="msg" style="margin-top:6px">' + esc(cap(lmText(asEndLM() - asMin))) + ' → ' + esc(lmText(asEndLM())) + '</p>' : '')
+    + (asWhen === 'later' ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:10px"><label class="fl">Day<input class="in" type="date" id="asDay" value="' + esc(lmDate(asAt)) + '"></label><label class="fl">Time<input class="in" type="time" id="asTime" value="' + hmv(at) + '"></label></div><p class="msg" style="margin-top:6px">It shows under Coming up on Today, then under Now when it’s time.</p>' : '')
+    + '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">Effort <span style="color:var(--mut)">optional</span></p><div class="seg3">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>'
+    + '<button class="btn" data-a="asGo" style="width:100%;height:54px;margin-top:14px;background:#15803D"' + (asSel ? '' : ' disabled') + '>' + esc(go) + '</button><button data-a="asMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details or something else ›</button>';
 }
+$('as').addEventListener('change', e => { const v = e.target.value; if (!v) return; const [h, m] = v.split(':').map(Number); if (e.target.id === 'asEndT') asEnd = h * 60 + (m || 0); else if (e.target.id === 'asTime') asAt = lmOf(lmDate(asAt), h * 60 + (m || 0)); else if (e.target.id === 'asDay') asAt = lmOf(v, ((asAt % 1440) + 1440) % 1440); renderAs(); });
+// The answers so far, as an entry: running, finished or planned.
+function asDraft() { const st = asWhen === 'done' ? asEndLM() - asMin : asWhen === 'later' ? asAt : lmNow(); return { date: lmDate(st), min: ((st % 1440) + 1440) % 1440, act: { text: asSel, intensity: asInt, after: '', minutes: asWhen === 'done' ? asMin : null, ...(asWhen === 'done' ? {} : { open: true }), ...(asWhen === 'later' ? { plan: true } : {}) } }; }
+function asGo() {
+  if (!asSel) return; if (asWhen === 'now') return asStart(); const x = asDraft(); if (asWhen === 'later' && asAt <= lmNow()) { toast('That time has already passed. Pick a later one.'); return; }
+  const id = uid(), n = asSel; store.entries[id] = { id, date: x.date, min: x.min, cats: ['act'], d: { act: x.act }, created: Date.now(), updated: Date.now() }; $('as').hidden = true; if (!persist()) return; render(); if (asWhen === 'done') addWeather(id);
+  toast((asWhen === 'done' ? 'Saved ' + n + ' · ' + durText(asMin) : 'Planned ' + n + ' · ' + lmText(asAt)), () => { delete store.entries[id]; persist(); render(); }); }
+function asMore() { const x = asDraft(); $('as').hidden = true; openEditor(null, 'act'); draft.d.act = { ...draft.d.act, ...x.act }; draft.date = x.date; draft.min = x.min; draft.keepDay = true; dirty = !!asSel; renderSecs(); setWheel(); syncWhen(); }
 function asStart() {
   if (!asSel) return; const id = uid(), t = todayId(), n = asSel;
   store.entries[id] = { id, date: t, min: nowMin(), cats: ['act'], d: { act: { text: n, minutes: null, intensity: asInt, after: '', open: true } }, created: Date.now(), updated: Date.now() };
@@ -1552,20 +1614,24 @@ function remsDue() {
   store.rems.forEach(r => { if (remOn(r, t)) out.push({ r, d: t }); else if (r.rep === 'once' && !r.off && r.date < t && !remIsDone(remKey(r, r.date))) out.push({ r, d: r.date, late: true }); });
   return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || a.r.time - b.r.time);
 }
+// Reminders still to do today: due ones show under Now, the rest wait under Coming up.
+function remSplit() { const now = nowMin(), due = [], later = []; remsDue().forEach(x => { const st0 = store.remLog[remKey(x.r, x.d)] || {}, st = st0.st === 'done' && st0.eid && !store.entries[st0.eid] ? {} : st0; if (st.st === 'done' || st.st === 'skip') return; const sn = st.st === 'snooze' && st.until > Date.now(); (!sn && (x.late || x.r.time <= now) ? due : later).push({ ...x, sn: sn ? st.until : 0 }); }); return { due, later }; }
+const remIcon = r => r.log?.cat && r.log.cat !== 'note' ? cic(r.log.cat, 28) : '<span class="cic" style="background:#0F766E;width:28px;height:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></span>';
+const tsMin = ts => new Date(ts).getHours() * 60 + new Date(ts).getMinutes();
+function remRow({ r, d, late, sn }, due) { const k = esc(remKey(r, d)), lt = remLogText(r);
+  return nowRow('r' + remKey(r, d), remIcon(r), esc(r.text), (late ? 'From ' + esc(parse(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' : '') + (due ? 'Due ' : '') + fmtTime(r.time) + (sn ? ' · snoozed until ' + fmtTime(tsMin(sn)) : '') + (lt ? ' · ' + esc(lt) : ''), nowBtn('remDone', k, 'Done'), (due ? nowChip('remLater', k, 'Later, in an hour') : '') + '<button class="chip" data-a="sheet" data-v="rem">Edit reminders</button>', due && nowMin() - r.time > 60); }
 function renderRem() {
-  const el = $('tRem'), t = todayId(); if (cur !== t) { el.innerHTML = ''; return; }
-  const L = remsDue(), RF = refillsDue(); if (!L.length && !RF.length) { el.innerHTML = ''; return; }
-  const now = nowMin(), isDone = x => { const st = store.remLog[remKey(x.r, x.d)] || {}; return st.st === 'done' && !(st.eid && !store.entries[st.eid]); }, done = L.filter(isDone).length;
-  let h = '<div class="card todo"><div class="todoh"><span>REMINDERS' + (L.length ? ' · ' + done + ' OF ' + L.length + ' DONE' : '') + '</span><button data-a="sheet" data-v="rem">Edit</button></div>';
-  RF.forEach(({ c, k, i, x, left, days }) => { const cnt = cntWord(x, left);
-    h += '<div class="rmr"><span style="width:30px;text-align:center;font-size:22px" aria-hidden="true">🛒</span><span class="t"><b>Refill ' + esc(x.name) + '</b><span style="color:light-dark(#B45309,#F5B455);font-weight:800">' + (left <= 0 ? 'Out, by the log' : fq(left) + ' ' + cnt + ' left' + (days !== null ? ' · about ' + Math.max(0, Math.floor(days)) + ' day' + (Math.floor(days) === 1 ? '' : 's') : '')) + '</span></span><button class="chip rmdone" data-a="refilled" data-v="' + k + '|' + i + '">Refilled</button><button class="chip" data-a="refillLater" data-v="' + c + ':' + esc(x.name) + '">Later</button></div>'; });
-  L.forEach(({ r, d, late }) => { const k = esc(remKey(r, d)), st0 = store.remLog[remKey(r, d)] || {}, st = st0.st === 'done' && st0.eid && !store.entries[st0.eid] ? {} : st0, due = late || (r.time <= now), sn = st.st === 'snooze' && st.until > Date.now();
-    h += '<div class="rmr"><span style="font-size:22px;width:30px;text-align:center" aria-hidden="true">' + (r.log?.cat && r.log.cat !== 'note' ? cic(r.log.cat, 26) : '🔔') + '</span><span class="t"><b>' + esc(r.text) + '</b><span><span style="' + (due && !st.st ? 'color:light-dark(#B42318,#F58A80);font-weight:800' : '') + '">' + (late ? 'From ' + esc(parse(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' : due && !st.st ? 'Due · ' : '') + fmtTime(r.time) + '</span>' + (sn ? ' · snoozed until ' + fmtTime(new Date(st.until).getHours() * 60 + new Date(st.until).getMinutes()) : '') + (remLogText(r) && !st.st ? ' · ' + esc(remLogText(r)) : '') + '</span></span>';
-    if (st.st === 'done') { const ee = st.eid && store.entries[st.eid]; h += '<button class="chip" data-a="' + (ee ? 'edit' : 'remUndo') + '" data-v="' + esc(ee ? st.eid : remKey(r, d)) + '" aria-label="Done at ' + (ee ? fmtTime(ee.min) : '') + '. Tap to change" style="background:var(--tealbg);border-color:var(--tealbg);color:var(--teal)">✓ ' + (ee ? (ee.date !== todayId() ? esc(parse(ee.date).toLocaleDateString([], { month: 'short', day: 'numeric' })) + ' ' : '') + fmtTime(ee.min) : fmtTime(new Date(st.ts).getHours() * 60 + new Date(st.ts).getMinutes())) + '</button>'; }
-    else if (st.st === 'skip') h += '<span class="msg">Skipped</span><button class="chip" data-a="remUndo" data-v="' + k + '">Undo</button>';
-    else h += '<button class="chip rmdone" data-a="remDone" data-v="' + k + '">✓ Done</button><button class="chip" data-a="remLater" data-v="' + k + '" aria-label="Remind me in an hour">Later</button>';
-    h += '</div>'; });
-  el.innerHTML = h + '</div>';
+  const el = $('tRem'); if (cur !== todayId()) { el.innerHTML = ''; return; }
+  el.innerHTML = remSplit().due.map(x => remRow(x, true)).join('')
+    + refillsDue().map(({ c, k, i, x, left, days }) => nowRow('f' + c + ':' + x.name, cic(c, 28), 'Refill ' + esc(x.name), left <= 0 ? 'Out, by the log' : fq(left) + ' ' + cntWord(x, left) + ' left' + (days !== null ? ' · about ' + Math.max(0, Math.floor(days)) + ' day' + (Math.floor(days) === 1 ? '' : 's') : ''), nowBtn('refilled', k + '|' + i, 'Refilled'), nowChip('refillLater', c + ':' + esc(x.name), 'Remind me later'))).join('');
+}
+let laterOpen = false;
+function renderLater() {
+  const el = $('tLater'); if (cur !== todayId()) { el.innerHTML = ''; return; }
+  const R = remSplit().later, A = upActs(), n = R.length + A.length; if (!n) { el.innerHTML = ''; return; }
+  const f = [...R.map(x => ({ t: x.sn ? lmOf(todayId(), tsMin(x.sn)) : lmOf(x.d, x.r.time), n: x.r.text })), ...A.map(e => ({ t: lmOf(e.date, e.min), n: actName(e) }))].sort((a, b) => a.t - b.t)[0];
+  el.innerHTML = '<div class="later' + (laterOpen ? ' on' : '') + '"><button class="mrow" data-a="laterX" aria-expanded="' + laterOpen + '"><span>Coming up · ' + n + (laterOpen ? '' : '<span class="s">' + esc(f.n) + ', ' + esc(lmText(f.t).replace(/^today /, '')) + '</span>') + '</span><span aria-hidden="true">' + (laterOpen ? '▴' : '▾') + '</span></button>'
+    + (laterOpen ? R.map(x => remRow(x, false)).join('') + A.map(e => nowRow('u' + e.id, cic('act', 28), esc(actName(e)), esc(cap(lmText(lmOf(e.date, e.min)))) + (+e.d.act.minutes ? ' · about ' + durText(+e.d.act.minutes) : ''), '<button class="chip" data-a="edit" data-v="' + esc(e.id) + '" style="min-height:44px">Edit</button>', nowChip('actSkip', esc(e.id), 'Remove it'))).join('') : '') + '</div>';
 }
 // Done opens the same entry screen as + Add, filled in from the reminder. Change the time or details, then Save.
 // The reminder counts as done once that entry is saved (and stops counting if the entry is deleted).
@@ -1670,17 +1736,13 @@ function rpMedList(A) {
   return h;
 }
 
-function renderNowH() { const el = $('tNowH'); if (cur !== todayId()) { el.innerHTML = ''; document.body.classList.remove('nowon'); return; }
-  const n = (openSleep() ? 1 : 0) + remsDue().filter(x => { const st = store.remLog[remKey(x.r, x.d)] || {}; return !st.st || st.st === 'snooze'; }).length + refillsDue().length + ($('tMorn').innerHTML ? 1 : 0) + ($('tTest').innerHTML ? 1 : 0) + runningActs().length + openSyms().length;
-  document.body.classList.toggle('nowon', n > 0);
-  el.innerHTML = n ? '<div class="nowh"><span><i class="live" aria-hidden="true"></i>Now · ' + n + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' : ''; }
+function renderNowH() { const n = cur === todayId() ? document.querySelectorAll('.nowc .nr').length : 0; $('tNowH').innerHTML = n ? '<div class="nowh"><span><i class="live" aria-hidden="true"></i>Now · ' + n + '</span></div>' : ''; }
 /* ================= sleep logged without a wake-up time ================= */
 const sleepStartLM = e => { const s = e.d.sleep, n = nightOf(e); return dayNo(n) * 1440 + (sleepKind(s) === 'nap' || s.start >= 720 ? s.start : s.start + 1440); };
 function openSleep() { const now = lmNow(); return all().filter(e => has(e, 'sleep') && sleepKind(e.d.sleep) === 'night' && num(e.d.sleep.start) && !num(e.d.sleep.end)).map(e => ({ e, st: sleepStartLM(e) })).filter(x => x.st - now <= 90 && now - x.st < 1200).sort((a, b) => b.st - a.st)[0] || null; }
 function renderSleepNow() {
-  const el = $('tSleep'), o = cur === todayId() ? openSleep() : null; if (!o) { el.innerHTML = ''; return; }
-  const m = nowMin(), morning = m >= 240 && m < 720, id = esc(o.e.id);
-  el.innerHTML = '<div class="card og" style="border-left-color:#4F46E5"><div class="ogt"><span style="font-size:26px" aria-hidden="true">🌙</span><span style="flex:1;min-width:0"><b class="ogn">Asleep since ' + esc(lmText(o.st).replace(/^(today|yesterday) /, '')) + '</b><span class="ogs" style="font-size:13px">' + (morning ? 'Good morning. When did you wake up?' : 'Tap when you wake up for the day.') + '</span></span></div><div class="ogb"><button class="chip og1" data-a="wkNow" data-v="' + id + '">☀️ Just now</button><button class="chip" data-a="wkOpen" data-v="' + id + '">Earlier…</button></div></div>';
+  const o = cur === todayId() ? openSleep() : null, id = o && esc(o.e.id);
+  $('tSleep').innerHTML = o ? nowRow('z' + o.e.id, cic('sleep', 28), 'Asleep since ' + esc(lmText(o.st).replace(/^(today|yesterday) /, '')), nowMin() >= 240 && nowMin() < 720 ? 'Good morning. Are you up?' : 'Tap Woke up when you’re up for the day', nowBtn('wkOpen', id, 'Woke up'), nowChip('edit', id, 'Edit this sleep')) : '';
 }
 let wkId = null, wkMin = null;
 function wkEnd(id, endMin) { const e = store.entries[id]; if (!e) return; const s = e.d.sleep, old = JSON.stringify(s); s.end = endMin; delete s._auto; e.updated = Date.now();
@@ -1705,7 +1767,7 @@ $('wkTime').addEventListener('change', e => { const [h, m] = (e.target.value || 
 /* ================= guided pop-up for new symptoms ================= */
 let qk = null;
 const SEVL = ['none', '', '', 'mild', '', '', 'moderate', '', '', 'severe', 'worst'];
-function qkStart(opts = {}) { qk = { syms: [], i: 0, step: 'pick', how: opts.wake ? 'with' : 'now', state: 'open', date: todayId(), min: nowMin(), endMin: null, endDate: null };
+function qkStart(opts = {}) { fromMenu = false; qk = { syms: [], i: 0, step: 'pick', how: opts.wake ? 'with' : 'now', state: 'open', date: todayId(), min: nowMin(), endMin: null, endDate: null };
   if (opts.wake) { const lw = lastWakeLM(); if (lw !== null) { qk.date = lmDate(lw); qk.min = ((lw % 1440) + 1440) % 1440; } }
   spSel = new Set(); prefEd.sym = false; $('spQ').value = ''; renderPicker(); $('sp').hidden = false; }
 function qkDots(k) { const n = qk.syms.length + 1, cur = k === 'start' ? n - 1 : qk.i; return '<div class="dots" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<i class="' + (i === cur ? 'cur' : i < cur ? 'on' : '') + '"></i>').join('') + '</div>'; }
@@ -1816,7 +1878,7 @@ function startDrag(t, e) { drag = { t, grid: t.parentElement, x: e.clientX, y: e
 function endDrag() { clearTimeout(lpT); lpP = null; if (!drag) return; const { t, grid } = drag; drag = null; if (grid.dataset.always) grid.classList.remove('arr'); t.classList.remove('drag'); t.style.transform = ''; arrSave(grid); if ($('ed').hidden) render(); }
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
-document.addEventListener('click', e => { if (eatClick) { eatClick = false; if (e.target.closest('.tile,.ent')) { e.preventDefault(); e.stopPropagation(); } } }, true);
+document.addEventListener('click', e => { if (eatClick) { eatClick = false; if (e.target.closest('.tile,.ent,.qbt,.ov.half')) { e.preventDefault(); e.stopPropagation(); } } }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('.tiles[data-arr]')) e.preventDefault(); });
 
 /* ================= food, supplements and medicines: an "Added" list plus one box to type in ================= */
@@ -2522,24 +2584,37 @@ function syncWhen() {
   $('edTime').value = pad(Math.floor(draft.min / 60)) + ':' + pad(draft.min % 60);
   $('edDate').value = draft.date;
   const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
-  $('edSaveBig').textContent = 'Save entry · ' + fmtTime(draft.min);
-  $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + $('edDateL').firstChild.textContent;
+  $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + (draft.date === t && draft.min === nowMin() ? 'Now' : $('edDateL').firstChild.textContent);
   if ((draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none') && !draft.id) { const r = routineCtx(draft.date, draft.min); if (r ? r.name !== draft.ctx.why : draft.ctx.auto === 'routine') { draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; if (needsCtx()) renderSecs(); } }
-  const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = draft.min < 720 ? addDays(draft.date, -1) : draft.date; if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
+  const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = guessNight(); if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
+// The entry form is a pop-up that shows only what was picked. The category grid appears when adding something else.
+let edGrid = false, edDet = new Set(), fromMenu = false, edKind = 'new', edFav = '';
+function edMode() {
+  const C = draft.cats, names = CATS.filter(c => C.includes(c[0])).map(c => c[1]), nm = names.length > 2 ? names.length + ' things' : names.join(' + ') || 'New entry', ed = $('ed');
+  ed.classList.toggle('gridon', edGrid || !C.length); ed.classList.toggle('one', C.length === 1 && C[0] !== 'sym'); ed.classList.toggle('notime', C.length === 1 && C[0] === 'sleep' && !edDet.has('sleep'));
+  $('edT').textContent = edKind === 'edit' ? 'Edit ' + (nm === 'New entry' ? 'entry' : nm.charAt(0).toLowerCase() + nm.slice(1)) : edKind === 'copy' ? 'Again: ' + nm.charAt(0).toLowerCase() + nm.slice(1) : edKind === 'fav' ? '★ ' + edFav : nm;
+  $('edBack').classList.toggle('none', !fromMenu); $('edElse').hidden = !C.length; $('edElse').textContent = edGrid ? 'Hide the list' : '+ Add something else to this entry';
+}
+const detBtn = (k, sum) => '<button class="mrow" data-a="edDet" data-v="' + k + '" aria-expanded="' + edDet.has(k) + '"><span>' + (edDet.has(k) ? 'Fewer details' : 'More details') + (edDet.has(k) ? '' : '<span class="s">' + esc(sum) + '</span>') + '</span><span aria-hidden="true">' + (edDet.has(k) ? '▴' : '▾') + '</span></button>';
+const r5 = (label, f, v, lo, hi) => '<div class="r5"><div>' + label + '<span>1 ' + lo + ' · 5 ' + hi + '</span></div><div>' + [1, 2, 3, 4, 5].map(i => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" aria-pressed="' + (v === i) + '" aria-label="' + label + ' ' + i + '">' + i + '</button>').join('') + '</div></div>';
+// Body areas used most for pain, then common ones.
+function painAreas(sel) { const n = {}; all().forEach(e => { const a = has(e, 'pain') && e.d.pain?.area; if (a) n[a] = (n[a] || 0) + 1; }); const L = [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'Head', 'Neck', 'Shoulders', 'Lower back', 'Stomach', 'Knees', 'Hips', 'Hands', 'Upper back'])].slice(0, 9); if (sel && !L.includes(sel)) L[L.length - 1] = sel; return L; }
+// One way in for every category, wherever the button is.
+function newOf(c) { if (c === 'sym') return qkStart(); if (c === 'act' && cur === todayId()) return openAs(); openEditor(null, c); }
 function openEditor(e, cat, fav) {
-  $('ed').classList.remove('qmode');
+  hideToast(); edGrid = false; edDet = new Set(); fromMenu = false; edKind = e ? 'edit' : fav ? 'fav' : 'new'; edFav = fav ? fav.name : '';
   arranging = false; prefEd = {}; wtHtEdit = false; symUpForm = null;
   if (e) draft = JSON.parse(JSON.stringify(e));
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
-  dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
+  dirty = !!fav; $('edDel').hidden = !e; $('edAgain').hidden = !e;
   ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); pend = {}; bkFlash = {}; bkOpen = {};
   (draft.d.sym || []).forEach(s => { if (num(s.end) && !s.endDate) s.endDate = lmDate(symEndLM(draft, s)); });
   if (cat === 'sym' && !e) defaults('sym');
   if (e && e.ctx) draft.ctx = { ...ctxCopy(e.ctx), auto: '' }; else delete draft.ctx;
   $('ed').hidden = false; $('ed').querySelector('.ovb').scrollTop = 0;
-  edMore = false; $('whenMore').hidden = true; $('whenBtn').setAttribute('aria-expanded', 'false'); $('whenBtn').textContent = 'Change';
+  edMore = false; $('whenMore').hidden = true; document.querySelector('#ed .when').classList.remove('open'); $('whenBtn').setAttribute('aria-expanded', 'false'); $('whenBtn').textContent = 'Change';
   renderCats(); renderSecs(); syncWhen();
   if (cat === 'sym' && !e) openPicker();
 }
@@ -2561,11 +2636,31 @@ function wpGuess(inp) {
   else if (f === 'sleep.end') m = usualSleep('end') ?? 300;
   return hm(((m ?? nowMin()) % 1440 + 1440) % 1440);
 }
+// Which night a new sleep entry is about: last night until 6 PM, tonight after that.
+const guessNight = () => draft.min < 1080 ? addDays(draft.date, -1) : draft.date;
 function defaults(c) {
   const d = draft.d;
-  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { items: [], tags: [] }, supp: { items: [] }, med: { items: [] }, sleep: (() => { const m = draft.min, morning = m < 720; const bed = m >= 1080 || m < 240; return { kind: 'night', night: morning ? addDays(draft.date, -1) : draft.date, lights: bed ? m : usualSleep('lights') ?? 1260, start: bed ? (m + 20) % 1440 : usualSleep('start') ?? ((usualSleep('lights') ?? 1260) + 30) % 1440, end: bed ? null : morning && m >= 240 ? m : usualSleep('end') ?? 300, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, wt: { unit: wUnit() }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
+  if (!d[c]) d[c] = { sym: [], pain: { v: null, area: '' }, food: { items: [], tags: [] }, supp: { items: [] }, med: { items: [] }, sleep: (() => { const m = draft.min, morning = m < 720; const bed = m >= 1080 || m < 240; return { kind: 'night', night: guessNight(), lights: bed ? m : usualSleep('lights') ?? 1260, start: bed ? (m + 20) % 1440 : usualSleep('start') ?? ((usualSleep('lights') ?? 1260) + 30) % 1440, end: bed ? null : morning && m >= 240 ? m : usualSleep('end') ?? 300, music: true, musicMin: 30, quality: null, wakes: [], _auto: true, _autoN: true }; })(), wake: { level: null, note: '' }, vit: {}, wt: { unit: wUnit() }, mood: {}, water: { cups: 1 }, bath: { kind: '', type: '', note: '' }, act: { text: '', minutes: 30, intensity: '', after: '' }, cycle: { flow: '', note: '' }, note: { text: '' } }[c];
 }
 let edMore = false;
+// ---- One-tap saves: things logged often enough to be safe to repeat as they are ----
+const MEALS = [['Breakfast', 240, 630], ['Lunch', 630, 930], ['Dinner', 990, 1290]];
+function usualSet(c, keep) { const A = addDays(todayId(), -45), n = {}; all().forEach(e => { if (!has(e, c) || e.date < A || !keep(e)) return; const I = ITEMS(c, e.d[c]); if (!I.length) return; const k = I.map(x => (x.text || x.name).trim().toLowerCase()).sort().join('|'); (n[k] = n[k] || { n: 0, e }).n++; if (tsOf(e) > tsOf(n[k].e)) n[k].e = e; }); return Object.values(n).filter(x => x.n >= 3).sort((a, b) => b.n - a.n)[0] || null; }
+function quickLogs(every) {
+  const out = [], sh = shownCats(), t = todayId(), m = nowMin(), off = meta.qkOff || {}, A = addDays(t, -30), cnt = f => all().filter(e => e.date >= A && f(e)).length, cp = x => JSON.parse(JSON.stringify(x));
+  if (sh.includes('food')) MEALS.forEach(([n, a, z]) => { const inS = e => e.min >= a && e.min < z, u = usualSet('food', inS); if (!u || (!every && (m < a || m >= z || all().some(e => e.date === t && has(e, 'food') && inS(e))))) return; const I = foodItems(u.e.d.food); out.push({ k: 'meal' + n, c: 'food', n, s: 'the usual', d: I.map(x => x.text).join(', '), w: 1e6, cats: ['food'], v: { food: { items: cp(I), tags: [...(u.e.d.food.tags || [])] } } }); });
+  if (sh.includes('supp')) { const u = usualSet('supp', () => true); if (u && (every || !all().some(e => e.date === t && has(e, 'supp')))) { const I = suppItems(u.e.d.supp); out.push({ k: 'supp', c: 'supp', n: I.length > 1 ? 'Supps' : I[0].name, s: 'the usual', d: I.map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', '), w: 9e5, cats: ['supp'], v: { supp: { items: cp(I) } } }); } }
+  if (sh.includes('water')) out.push({ k: 'water', c: 'water', n: 'Water', s: '1 cup', w: 1 + cnt(e => has(e, 'water')), cats: ['water'], v: { water: { cups: 1 } } });
+  if (sh.includes('bath')) { out.push({ k: 'urine', c: 'bath', n: 'Urine', s: 'now', w: .5 + cnt(e => has(e, 'bath') && e.d.bath?.kind === 'Urine'), cats: ['bath'], v: { bath: { kind: 'Urine', type: '', note: '' } } }); out.push({ k: 'bm', c: 'bath', n: 'Bowel', s: 'normal', d: 'Bowel movement, normal', w: .4 + cnt(e => has(e, 'bath') && e.d.bath?.type === 'Normal'), cats: ['bath'], v: { bath: { kind: 'Bowel movement', type: 'Normal', note: '' } } }); }
+  store.favs.forEach(f => { if (!f.cats.length || f.cats.some(c => ['med', 'sym', 'pain', 'sleep', 'act', 'vit', 'wt', 'mood', 'wake'].includes(c))) return; out.push({ k: 'fav' + f.id, c: f.cats[0], n: f.name, s: 'favorite', w: 1e3, cats: [...f.cats], v: cp(f.d) }); });
+  out.sort((a, b) => b.w - a.w); return every ? out : out.filter(q => !off[q.k]); }
+function quickSave(k) { const q = quickLogs(true).find(x => x.k === k); if (!q) return; $('ls').hidden = true; cur = todayId(); const before = new Set(Object.keys(store.entries));
+  openEditor(null); draft.cats = [...q.cats]; draft.d = q.v; saveEntry(); if (!$('ed').hidden) return; const id = Object.keys(store.entries).find(x => !before.has(x)); if (!id) return;
+  toast(q.n + (q.s && !['now', 'favorite'].includes(q.s) ? ' · ' + q.s : '') + ' saved at ' + fmtTime(store.entries[id].min), () => { delete store.entries[id]; persist(); render(); }); }
+function quickOpen(k) { const q = quickLogs(true).find(x => x.k === k); if (!q) return; $('ls').hidden = true; openEditor(null); draft.cats = [...q.cats]; draft.d = q.v; ['food', 'supp'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); dirty = true; renderCats(); fromMenu = true; renderSecs(); }
+{ let t = 0, p = null; document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.qbt'); if (!b) return; p = { x: e.clientX, y: e.clientY }; clearTimeout(t); t = setTimeout(() => { if (!p) return; p = null; eatClick = true; setTimeout(() => eatClick = false, 700); quickOpen(b.dataset.v); }, 520); });
+  document.addEventListener('pointermove', e => { if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) { clearTimeout(t); p = null; } }); ['pointerup', 'pointercancel', 'scroll'].forEach(k => document.addEventListener(k, () => { clearTimeout(t); p = null; }, true));
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.qbt')) e.preventDefault(); }); }
 function renderCats() {
   const sh = shownCats(), list = ordCats().filter(c => (c !== 'cycle' && (edMore || sh.includes(c))) || draft.cats.includes(c));
   const hidden = CATS.map(c => c[0]).filter(c => c !== 'cycle' && !list.includes(c)).length;
@@ -2586,14 +2681,15 @@ function suggestions() {
 }
 function renderSecs() {
   const d = draft.d, S = suggestions(); let h = remBanner(), ctxDone = false;
-  if ($('ed').classList.contains('qmode')) h += '<button class="chip" data-a="qmOff" style="align-self:flex-start;margin-bottom:8px">＋ Add something else to this entry</button>';
+  edMode();
   if (needsCtx() && !draft.ctx) ctxPrefill();
   const dl = (id, set) => '<datalist id="' + id + '">' + [...set].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('') + '</datalist>';
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
     if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symWakeHTML(s, i) + symDurHTML(s, i) + symChangesHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
-    if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Body area (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
+    if (c === 'pain') h += '<span class="fl" style="display:block;font-size:14px;color:var(--ink)">Where?</span><div class="w3">' + painAreas(v.area).map(a => '<button class="chip" data-a="painAt" data-v="' + esc(a) + '" aria-pressed="' + (v.area === a) + '">' + esc(a) + '</button>').join('') + '</div><select data-f="pain.area" aria-label="Another body area">' + opt(AREAS, painAreas(v.area).includes(v.area) ? '' : v.area, 'Somewhere else…') + '</select>'
+      + '<span class="fl" style="display:block;font-size:14px;color:var(--ink)">How bad? <span style="color:var(--mut)">0 none · 10 worst</span></span><div class="p11">' + TINT.map((t, i) => '<button data-a="set" data-f="pain.v" data-v="' + i + '" style="background:' + t + '" aria-pressed="' + (v.v === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
       const inp = (i, f, val, ph, label, list) => '<input class="in" data-f="' + c + '.items.' + i + '.' + f + '" value="' + esc(val || '') + '"' + (list ? ' list="' + list + '"' : '') + ' placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '" autocomplete="off">';
@@ -2608,25 +2704,19 @@ function renderSecs() {
       if (c === 'food') h += '<span class="fl" style="font-size:13px">Tags for this meal (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
       if (c === 'med') h += '<span class="fl" style="font-size:13px">Did ' + (many ? 'they' : 'it') + ' help? (or answer later on Today)</span>' + seg('med.relief.effect', v.relief?.effect, ['Better', 'Same', 'Worse']);
     }
-    if (c === 'sleep') { const W = v.wakes || [], k = sleepKind(v);
-      h += '<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['night', 'Night sleep'], ['nap', 'Nap']].map(([x, l]) => '<button data-a="sleepKind" data-v="' + x + '" aria-pressed="' + (k === x) + '">' + l + '</button>').join('') + '</div>';
-      if (k === 'night') {
-        const nd = v.night || (draft.min < 720 ? addDays(draft.date, -1) : draft.date);
-        h += '<label class="fl">Night of (counts toward this day)<input class="in" type="date" data-f="sleep.night" value="' + esc(nd) + '"></label>'
-          + '<p class="msg" style="margin-top:-4px">' + nightLabel(nd) + ' night → ' + nightLabel(addDays(nd, 1)) + ' morning</p>'
-          + '<div class="lab" style="margin-top:4px">1 · Going to bed</div>'
+    if (c === 'sleep') { const W = v.wakes || [], k = sleepKind(v), nd = v.night || (guessNight());
+      h += '<div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['night', 'Night sleep'], ['nap', 'Nap']].map(([x, l]) => '<button data-a="sleepKind" data-v="' + x + '" aria-pressed="' + (k === x) + '">' + l + '</button>').join('') + '</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Fell asleep') + timeIn('sleep.end', v.end, 'Woke up') + '</div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="msg" style="margin:0">' + (k === 'nap' ? 'Counts toward the day, separately from night sleep.' : nightLabel(nd) + ' night → ' + nightLabel(addDays(nd, 1)) + ' morning') + '</span>' + (k === 'night' ? '<button class="chip" data-a="notUp" aria-pressed="' + !num(v.end) + '" style="flex:none;min-height:40px">Not up yet</button>' : '') + '</div>'
+        + '<div id="sleepInfo">' + sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: v } }) + '</div>'
+        + r5('How well did you sleep?', 'sleep.quality', v.quality, 'badly', 'great');
+      if (k === 'night') h += detBtn('sleep', sleepMore(v)) + (edDet.has('sleep') ? '<label class="fl">Night of (counts toward this day)<input class="in" type="date" data-f="sleep.night" value="' + esc(nd) + '"></label>'
           + timeIn('sleep.lights', v.lights, 'Lights out')
           + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="sleep.music" data-bool="1" ' + (v.music ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Relaxing music to fall asleep</label>'
           + (v.music ? '<div class="step"><button data-a="step" data-f="sleep.musicMin" data-v="-5" aria-label="5 minutes less">−</button><b>' + (v.musicMin || 30) + ' min of music</b><button data-a="step" data-f="sleep.musicMin" data-v="5" aria-label="5 minutes more">+</button></div>' : '')
-          + timeIn('sleep.start', v.start, 'Fell asleep')
-          + '<div class="lab" style="margin-top:4px">2 · During the night</div>'
+          + '<div class="lab" style="margin-top:4px">During the night</div>'
           + (W.length ? W.map((w, i) => '<div class="symr"><div class="hd" style="font-size:15px">Wake-up ' + (i + 1) + '<button data-a="wakeDel" data-v="' + i + '">Remove</button></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.wakes.' + i + '.woke', w.woke, 'Woke at') + timeIn('sleep.wakes.' + i + '.back', w.back, 'Back asleep') + '</div></div>').join('') : (v.wake ? '<p class="msg">Woke ' + v.wake + ' time' + (v.wake > 1 ? 's' : '') + ' (times not recorded)</p>' : '<p class="msg">Slept through? Leave this empty.</p>'))
-          + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>'
-          + '<div class="lab" style="margin-top:4px">3 · Getting up</div>'
-          + timeIn('sleep.end', v.end, 'Woke up for the day');
-      } else h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Fell asleep') + timeIn('sleep.end', v.end, 'Woke up') + '</div><p class="msg">Naps count toward the day they happen, separately from night sleep.</p>';
-      h += '<div id="sleepInfo">' + sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: v } }) + '</div>'
-        + '<div class="five">' + five('Quality', 'sleep.quality', v.quality) + '</div>'; }
+          + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>' : ''); }
     if (c === 'vit') {
       const ni = (k, l, u) => '<label class="fl">' + l + '<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="vit.' + k + '" data-num="1" value="' + (num(v[k]) ? v[k] : '') + '"><span class="msg" style="min-width:42px">' + u + '</span></span></label>';
       h += '<button class="btn ghost" data-a="vitPaste" style="width:100%">Paste from Apple Health</button><button data-a="sheet" data-v="health" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">How to set up Apple Health / Apple Watch ›</button>'
@@ -2645,18 +2735,18 @@ function renderSecs() {
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="fl">Body fat (optional)<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="wt.fat" data-num="1" value="' + (num(v.fat) ? v.fat : '') + '"><span class="msg">%</span></span></label><label class="fl">Waist (optional)<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="wt.waist" data-num="1" value="' + (num(v.waist) ? v.waist : '') + '"><span class="msg">' + (u === 'kg' ? 'cm' : 'in') + '</span></span></label></div>';
     }
     if (c === 'wake') h += '<button class="chip" data-a="wakeSym" style="align-self:flex-start;margin-bottom:4px">🛏 Woke up with a symptom? Add it</button><span class="fl" style="font-size:13px">How did you feel after waking up?</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">' + REST.map((l, i) => '<button data-a="set" data-f="wake.level" data-v="' + (i + 1) + '" aria-pressed="' + (v.level === i + 1) + '" style="min-height:64px;border-radius:12px;border:1.5px solid ' + (v.level === i + 1 ? '#0F766E' : 'var(--line2)') + ';background:' + (v.level === i + 1 ? '#0F766E' : 'var(--card)') + ';color:' + (v.level === i + 1 ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px"><b style="font-size:18px">' + (i + 1) + '</b><span style="font-size:11px;font-weight:700;line-height:1.15;text-align:center">' + l + '</span></button>').join('') + '</div>' + txt('wake.note', v.note, 'Anything else? (optional)', null, 'e.g. groggy, stiff, woke with headache');
-    if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + five('Fearful', 'mood.fear', v.fear) + five('Anxious', 'mood.anx', v.anx) + '</div><p class="msg">1 = very low, 5 = very high</p>';
+    if (c === 'mood') { const xt = [num(v.fear) && 'Fearful ' + v.fear, num(v.anx) && 'Anxious ' + v.anx].filter(Boolean); h += r5('Mood', 'mood.mood', v.mood, 'low', 'great') + r5('Energy', 'mood.energy', v.energy, 'low', 'high') + r5('Stress', 'mood.stress', v.stress, 'calm', 'very stressed') + detBtn('mood', xt.length ? xt.join(' · ') : 'Anxious, fearful') + (edDet.has('mood') ? r5('Anxious', 'mood.anx', v.anx, 'not at all', 'very') + r5('Fearful', 'mood.fear', v.fear, 'not at all', 'very') : ''); }
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
     if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + (prefEd.act ? prefEditHTML('act', [...actNamesRecent(40), ...ACTS], ACTI) : '<div class="chips">' + actChoices(10).map(a => '<button class="chip achip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + (actPinned(a) ? '★ ' : '') + (ACTI[a] ? ACTI[a] + ' ' : '') + '<span class="an">' + esc(a) + '</span></button>').join('') + prefBtn('act') + '</div>')
       + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['plan', '🗓', 'Planned'], ['open', '▶', 'Still doing it'], ['done', '✓', 'Finished']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + (k === (v.plan ? 'plan' : v.open ? 'open' : 'done')) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
-      + (v.plan ? (lmOf(draft.date, draft.min) > lmNow() ? '<p class="msg" style="margin-top:-2px">Set the day and time at the top. It shows under <b>Coming up</b> on Today, then moves to <b>Doing now</b> at ' + esc(lmText(lmOf(draft.date, draft.min))) + '.</p>' : '<p class="msg" style="margin-top:-2px;color:#B45309;font-weight:700">That time has already passed. Change the time at the top, or it will show under Doing now straight away.</p>')
+      + (v.plan ? (lmOf(draft.date, draft.min) > lmNow() ? '<p class="msg" style="margin-top:-2px">Set the day and time at the top. It shows under <b>Coming up</b> on Today, then moves to <b>Now</b> at ' + esc(lmText(lmOf(draft.date, draft.min))) + '.</p>' : '<p class="msg" style="margin-top:-2px;color:#B45309;font-weight:700">That time has already passed. Change the time at the top, or it will show under Now straight away.</p>')
         + '<span class="fl" style="font-size:13px">About how long? (optional)</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + (+v.minutes ? durText(+v.minutes) : '–') + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div>'
-      : v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Doing now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
+      : v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
     if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
     if (c === 'note') h += '<label class="fl">Note<textarea rows="3" data-f="note.text">' + esc(v.text) + '</textarea></label>';
     h += '</section>';
-    if ((c === 'sym' || c === 'pain') && !ctxDone) { ctxDone = true; h += ctxSecHTML(); }
+    if ((c === 'sym' || c === 'pain') && !ctxDone) { ctxDone = true; if (c === 'pain') { h += detBtn('ctx', ctxHas(draft.ctx) ? ctxText(draft.ctx) : 'Where you were and what you were doing'); if (edDet.has('ctx')) h += ctxSecHTML(); } else h += ctxSecHTML(); }
   }
   $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
 }
@@ -2712,7 +2802,7 @@ function saveEntry() {
   (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
   const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Add something before saving'); return; }
-  const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; delete d.sleep._autoN; } }
+  const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = guessNight(); delete d.sleep._autoN; } }
   (d.sym || []).forEach(x => { if (!isAura(x.name)) delete x.aura; else if (x.aura) { if (x.aura.head !== 'Strong' && x.aura.head !== 'Mild') delete x.aura.after; Object.keys(x.aura).forEach(k => { const v2 = x.aura[k]; if (v2 === '' || v2 === null || v2 === 0 && k === 'len' || (Array.isArray(v2) && !v2.length)) delete x.aura[k]; }); if (!Object.keys(x.aura).length) delete x.aura; } if (x.helped && !x.helped.length) delete x.helped; });
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
@@ -2738,7 +2828,7 @@ async function saveFav() {
 }
 function logAgain() {
   draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx; if (ctxHas(draft.ctx)) draft.ctx = { ...ctxCopy(draft.ctx), auto: 'last' };
-  $('edT').textContent = 'New entry (copy)'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); $('ed').querySelector('.ovb').scrollTop = 0; toast('Copied. Check the time, then Save.');
+  edKind = 'copy'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); $('ed').querySelector('.ovb').scrollTop = 0; toast('Copied. Check the time, then Save.');
 }
 
 /* ================= weather ================= */
@@ -2843,7 +2933,7 @@ $('vToday').addEventListener('touchcancel', () => { const s = swS; swS = null; i
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { item: 'Details', btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { item: 'Details', btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Reminders', add: cur === todayId() ? 'Add' : 'Add to ' + parse(cur).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), quick: 'One-tap saves', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b>' + (kind === 'supps' || kind === 'meds' ? (() => { const x = store.lists[kind][i], c = kind === 'supps' ? 'supp' : 'med', l = stockLeft(c, x), t = [itTags(x), l !== null ? fq(Math.max(0, l)) + ' left' : '', x.stop ? 'stopped' : ''].filter(Boolean).join(' · '); return t ? '<span>' + esc(t) + '</span>' : ''; })() : '') + '</span>' + (kind === 'supps' || kind === 'meds' ? '<button class="chip" data-a="itEdit" data-c="' + kind + '" data-v="' + i + '">Edit</button>' : '') + '<button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -2858,8 +2948,16 @@ function renderSheet() {
   if (shMode === 'q') h = '<div style="display:flex;gap:8px"><input class="in" id="qIn" placeholder="e.g. Is it safe to take ibuprofen daily?" autocomplete="off" aria-label="New question"><button class="btn" data-a="qAdd">Add</button></div>'
     + (store.questions.length ? '<div class="card" style="overflow:hidden">' + store.questions.map(q => '<div class="qrow"><input type="checkbox" data-q="' + esc(q.id) + '" ' + (q.done ? 'checked' : '') + ' aria-label="Asked"><span style="flex:1;' + (q.done ? 'text-decoration:line-through;color:var(--mut)' : '') + '">' + esc(q.text) + '</span><button class="chip" data-a="qDel" data-v="' + esc(q.id) + '">Remove</button></div>').join('') + '</div>' : '')
     + '<p class="msg">Questions that are not ticked are printed at the top of the doctor report. Tick them once they are answered.</p>';
+  $('ls').classList.toggle('half', shMode === 'add');
   if (shMode === 'rem') h = remHTML();
-  if (shMode === 'add') h = arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + shownCats().map(c => '<button class="tile" data-a="newFrom" data-v="' + c + '" data-k="' + c + '">' + cic(c, 34) + '<span>' + esc(CNAME[c]) + '</span></button>').join('') + '</div>' + (store.favs.length ? '<div class="lab" style="margin:8px 4px 0">Favorites</div><div class="card" style="overflow:hidden">' + store.favs.map(f => '<button class="row2" data-a="newFav" data-v="' + esc(f.id) + '"><span class="cic" style="background:#B45309">' + ico('star') + '</span><span class="t"><b>' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span></button>').join('') + '</div>' : '') + '<button class="btn ghost" data-a="sheet" data-v="cats">Choose which categories show</button>';
+  if (shMode === 'add') { const Q = cur === todayId() && !arranging ? quickLogs().slice(0, 3) : [];
+    h = (Q.length ? '<div class="mlab"><span>Tap to save right away <span>· hold for details</span></span><button data-a="sheet" data-v="quick">Change</button></div><div class="qrw">' + Q.map(q => '<button class="qbt" data-a="qSave" data-v="' + esc(q.k) + '">' + cic(q.c, 26) + '<span><b>' + esc(q.n) + '</b><i>' + esc(q.s) + '</i></span></button>').join('') + '</div><div class="mlab"><span>Open a form</span></div>' : '')
+      + arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + shownCats().map(c => '<button class="tile" data-a="newFrom" data-v="' + c + '" data-k="' + c + '">' + cic(c, 32) + '<span>' + esc(QNAME[c] || CNAME[c]) + '</span></button>').join('') + '</div>'
+      + (store.favs.length ? '<div class="lab" style="margin:8px 4px 0">Favorites</div><div class="card" style="overflow:hidden">' + store.favs.map(f => '<button class="row2" data-a="newFav" data-v="' + esc(f.id) + '"><span class="cic" style="background:#B45309">' + ico('star') + '</span><span class="t"><b>' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span></button>').join('') + '</div>' : '')
+      + '<button class="mrow" data-a="sheet" data-v="rem"><span>Reminders</span><span aria-hidden="true">›</span></button><button data-a="sheet" data-v="cats" style="min-height:44px;color:var(--teal);font-weight:800;font-size:15px">Arrange or hide buttons</button>'; }
+  if (shMode === 'quick') { const A = quickLogs(true), off = meta.qkOff || {};
+    h = '<p class="msg" style="font-size:15px">These save with one tap, at the current time, with Undo. The first three that are on show at the top of <b>+ Add</b>. Medicines, symptoms and sleep always open a form, so nothing important is saved by accident.</p>'
+      + (A.length ? '<div class="card" style="overflow:hidden">' + A.map(q => '<div class="row2">' + cic(q.c) + '<span class="t"><b>' + esc(q.n) + '</b><span>' + esc(q.d || q.s) + '</span></span><button class="sw" role="switch" data-a="qkOff" data-v="' + esc(q.k) + '" aria-checked="' + !off[q.k] + '" aria-label="' + esc(q.n) + '"></button></div>').join('') + '</div>' : '') + '<p class="msg">A usual meal or set of supplements appears here after you log the same one 3 times. Favorites show here too.</p>'; }
   if (shMode === 'cats') h = '<p class="msg" style="color:var(--ink);font-size:16px">Only these show when you add an entry. Hidden ones stay one tap away under “More categories”.</p>' + pickHTML();
   if (shMode === 'look') h = lookHTML();
   if (shMode === 'pat') h = patHTML();
@@ -2878,7 +2976,12 @@ function renderSheet() {
 $('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); renderSheet(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
 $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-a=qAdd]').click(); } });
 
-async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
+async function closeEditor(back) { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; if (back && fromMenu) openMenu(); }
+const hideToast = () => { $('toast').hidden = true; undoFn = null; };
+function openMenu() { hideToast(); arranging = false; fromMenu = false; shMode = 'add'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; }
+// Tapping outside a half-screen pop-up closes it.
+['ed', 'ls'].forEach(k => $(k).addEventListener('click', e => { if (e.target !== $(k) || !$(k).classList.contains('half') || Date.now() - halfAt < 350) return; k === 'ed' ? closeEditor() : document.querySelector('#ls .x').click(); }));
+let halfAt = 0; new MutationObserver(L => { if (L.some(m => !m.target.hidden)) halfAt = Date.now(); }).observe($('ed'), { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(() => { if (!$('ls').hidden) halfAt = Date.now(); }).observe($('ls'), { attributes: true, attributeFilter: ['hidden'] });
 
 $('ed').addEventListener('change', e => { const uf = e.target.dataset?.uf; if (uf && symUpForm) { if (uf === 'date') symUpForm.date = e.target.value || symUpForm.date; else { const [h2, m2] = (e.target.value || '').split(':').map(Number); if (num(h2)) symUpForm.min = h2 * 60 + (m2 || 0); } return; }
   const hk = e.target.dataset?.ht; if (hk && draft) { let cm = null; if (hk === 'cm') cm = +e.target.value; else { const ft = +($('edSecs').querySelector('[data-ht=ft]')?.value || 0), inch = +($('edSecs').querySelector('[data-ht=in]')?.value || 0); cm = (ft * 12 + inch) * 2.54; } if (cm > 80 && cm < 260) { store.profile.heightCm = Math.round(cm * 10) / 10; persist(); wtLive(); } return; }
@@ -2887,7 +2990,7 @@ $('ed').addEventListener('input', e => {
   if (e.target.dataset?.it) return;
   const pd = e.target.dataset?.pend; if (pd && draft) { const [c, k] = pd.split('|'); (pend[c] = pend[c] || {})[k] = e.target.value; dirty = true; if (k !== 'dose' && $('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); if ($('bkSug_' + c)) $('bkSug_' + c).innerHTML = sugHTML(c); if (k !== 'dose' && e.target.value.trim()) bkStatus(c, 'Not in the list yet · tap Add'); return; }
   const f = e.target.dataset.f; if (!f || !draft) return;
-  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') delete sl._auto; if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); } return; }
+  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') { delete sl._auto; if (!draft.id && !edDet.has('sleep') && num(sl.lights) && num(sl.start) && span(sl.lights, sl.start) > 720) { sl.lights = null; } } if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); if (/^sleep\.(start|end)$/.test(f)) { if (num(sl.start) && num(sl.end) && sleepIssues({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }).some(x => /Lights|Wake-up/i.test(x))) edDet.add('sleep'); renderSecs(); } } return; }
   if (e.target.dataset.bool) { setPath(f, e.target.checked); if (f === 'sleep.music') renderSecs(); return; }
   if (e.target.dataset.num) { setPath(f, e.target.value === '' ? null : +e.target.value); if (f === 'wt.w') wtLive(); return; }
   setPath(f, e.target.value);
@@ -2937,30 +3040,36 @@ document.addEventListener('click', async ev => {
     case 'wk': cur = addDays(cur, +v); render(); break;
     case 'mon': { const [y, m] = mon.split('-').map(Number), d = new Date(y, m - 1 + +v, 1); mon = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); break; }
     case 'rng': range = +v; render(); break;
-    case 'new': { const c = b.dataset.c; if (c === 'sym') { qkStart(); break; } openEditor(null, c); if (['food', 'supp', 'med'].includes(c)) { $('ed').classList.add('qmode'); renderSecs(); setTimeout(() => document.querySelector('[data-pend^="' + c + '|"]')?.focus({ preventScroll: true }), 80); } break; }
+    case 'new': { const c = b.dataset.c; newOf(c); if (['food', 'supp', 'med'].includes(c)) setTimeout(() => document.querySelector('[data-pend^="' + c + '|"]')?.focus({ preventScroll: true }), 80); break; }
     case 'bedNow': { cur = todayId(); openEditor(null, 'sleep'); break; }
     case 'edit': openEditor(store.entries[v]); break;
     case 'entTog': { dOpen = dOpen === v ? null : v; const y0 = b.getBoundingClientRect().top; renderDay(); const el = dayEl(v)?.querySelector('.ent'); if (el) { scrollBy(0, el.getBoundingClientRect().top - y0); if (!ev.detail) el.focus({ preventScroll: true }); } break; }
     case 'dFil': dFil = v; renderDay(); if (!ev.detail) document.querySelector('#tStrip [data-a=dFil][data-v="' + v + '"]')?.focus({ preventScroll: true }); break;
     case 'dsTap': dayJump(ev); break;
-    case 'edCancel': closeEditor(); break;
+    case 'edCancel': closeEditor(true); break;
+    case 'edX': closeEditor(); break;
+    case 'nowX': nowOpen = nowOpen === v ? '' : v; renderToday(); if (!ev.detail) [...document.querySelectorAll('[data-a=nowX]')].find(x => x.dataset.v === v)?.focus({ preventScroll: true }); break;
+    case 'laterX': laterOpen = !laterOpen; renderLater(); if (!ev.detail) document.querySelector('[data-a=laterX]')?.focus({ preventScroll: true }); break;
+    case 'edDet': edDet.has(v) ? edDet.delete(v) : edDet.add(v); renderSecs(); break;
+    case 'painAt': { const p = draft.d.pain; p.area = p.area === v ? '' : v; dirty = true; renderSecs(); break; }
+    case 'notUp': { const x = draft.d.sleep; x.end = num(x.end) ? null : usualSleep('end') ?? nowMin(); delete x._auto; dirty = true; renderSecs(); break; }
     case 'edSave': saveEntry(); break;
     case 'edDelete': { const old = store.entries[draft.id]; delete store.entries[draft.id]; persist(); $('ed').hidden = true; draft = null; render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
     case 'tNow': draft.min = nowMin(); draft.date = todayId(); dirty = true; setWheel(); break;
     case 'tAdd': { let m = draft.min + +v; if (m < 0) { m += 1440; draft.date = addDays(draft.date, -1); } draft.min = m; dirty = true; setWheel(); break; }
-    case 'cat': { if (arranging) break; const i = draft.cats.indexOf(v); if (i >= 0) draft.cats.splice(i, 1); else { draft.cats.push(v); dirty = true; } renderCats(); renderSecs(); if (v === 'sym' && i < 0 && !(draft.d.sym || []).length) openPicker(); break; }
+    case 'cat': { if (arranging) break; const i = draft.cats.indexOf(v); if (i >= 0) draft.cats.splice(i, 1); else { draft.cats.push(v); dirty = true; edGrid = false; } renderCats(); renderSecs(); if (i < 0) [...document.querySelectorAll('#edSecs .sec')].find(x => x.getAttribute('aria-label') === CNAME[v])?.scrollIntoView({ block: 'nearest' }); if (v === 'sym' && i < 0 && !(draft.d.sym || []).length) openPicker(); break; }
     case 'set': { const n = +v; setPath(b.dataset.f, getPath(b.dataset.f) === n ? null : n); renderSecs(); break; }
     case 'sets': setPath(b.dataset.f, getPath(b.dataset.f) === v ? '' : v); renderSecs(); break;
     case 'tag': { const arr = getPath(b.dataset.f) || []; const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); setPath(b.dataset.f, arr); renderSecs(); break; }
     case 'step': { const f = b.dataset.f, lo = f === 'act.minutes' || f === 'sleep.musicMin' ? 5 : 0; if (f === 'act.minutes' && !num(+getPath(f))) setPath(f, 30); if (f === 'sleep.musicMin' && !num(getPath(f))) setPath(f, 30); setPath(f, Math.max(lo, (+getPath(f) || 0) + +v)); renderSecs(); break; }
     case 'pick': openPicker(); break;
-    case 'sleepKind': { const sl = draft.d.sleep; sl.kind = v; if (v === 'nap') { sl.night = draft.date; if (!num(sl.start) || sl.start >= 1080 || sl.start < 360) { sl.start = Math.max(0, draft.min - 60); sl.end = draft.min; } } else { sl.night = draft.min < 720 ? addDays(draft.date, -1) : draft.date; } dirty = true; renderSecs(); break; }
+    case 'sleepKind': { const sl = draft.d.sleep; sl.kind = v; if (v === 'nap') { sl.night = draft.date; if (!num(sl.start) || sl.start >= 1080 || sl.start < 360) { sl.start = Math.max(0, draft.min - 60); sl.end = draft.min; } } else { sl.night = guessNight(); } dirty = true; renderSecs(); break; }
     case 'wakeAdd': { const s = draft.d.sleep; s.wakes = s.wakes || []; if (!s.wakes.length) delete s.wake; s.wakes.push({ woke: null, back: null }); dirty = true; renderSecs(); break; }
     case 'wakeDel': draft.d.sleep.wakes.splice(+v, 1); dirty = true; renderSecs(); break;
     case 'symDel': draft.d.sym.splice(+v, 1); dirty = true; renderSecs(); break;
     case 'spT': spSel.has(v) ? spSel.delete(v) : spSel.add(v); renderPicker(); break;
     case 'spNew': { const q = $('spQ').value.trim(); if (q && !store.lists.symptoms.some(s => s.toLowerCase() === q.toLowerCase())) { store.lists.symptoms.push(q); persist(); } spSel.add(store.lists.symptoms.find(s => s.toLowerCase() === q.toLowerCase()) || q); $('spQ').value = ''; renderPicker(); break; }
-    case 'spClose': $('sp').hidden = true; if (qk && qk.step === 'pick') qk = null; break;
+    case 'spClose': $('sp').hidden = true; if (qk && qk.step === 'pick') { qk = null; if (fromMenu) openMenu(); } break;
     case 'spAdd': if (qk && qk.step === 'pick') { if (!spSel.size) { toast('Pick at least one symptom'); break; } qk.syms = [...spSel].map(n => ({ name: n, sev: null })); qk.step = 'sev'; qk.i = 0; $('sp').hidden = true; renderQk(); break; }
     if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '', open: true, ...(draft.wakeWith ? { wake: 'with' } : {}) })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
     case 'installOk': meta.installSeen = true; saveMeta(); banners(); break;
@@ -2975,7 +3084,7 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } if (v === 'add') hideToast(); shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -2986,7 +3095,7 @@ document.addEventListener('click', async ev => {
     case 'followOpen': followOpen = !followOpen; renderTodo(); break;
     case 'todoHide': todoHide = true; renderTodo(); toast('Hidden until the app is opened again'); break;
     case 'tipOk': meta.tipSeen = true; saveMeta(); renderToday(); break;
-    case 'whenToggle': { const m = $('whenMore'), open = m.hidden; m.hidden = !open; b.setAttribute('aria-expanded', open); b.textContent = open ? 'Done' : 'Change'; if (open) requestAnimationFrame(setWheel); break; }
+    case 'whenToggle': { const m = $('whenMore'), open = m.hidden; m.hidden = !open; m.closest('.when').classList.toggle('open', open); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Done' : 'Change'; if (open) requestAnimationFrame(setWheel); break; }
     case 'catMore': edMore = true; renderCats(); break;
     case 'catPick': { if (pickSel.has(v)) { if (pickSel.size === 1) { toast('Keep at least one category'); break; } pickSel.delete(v); } else pickSel.add(v); if (!$('wel').hidden) renderWelcome(); else { meta.shown = CATS.map(c => c[0]).filter(c => pickSel.has(c)); saveMeta(); renderSheet(); } break; }
     case 'welNext': if (welStep === 2) { meta.shown = CATS.map(c => c[0]).filter(c => pickSel.has(c)); saveMeta(); } welStep++; renderWelcome(); break;
@@ -3013,8 +3122,10 @@ document.addEventListener('click', async ev => {
     case 'vitPaste': { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { $('vitBox').hidden = false; $('vitTxt').focus(); break; } const got = parseVitals(txt), n = Object.keys(got).length; if (!n) { toast('No readings found on the clipboard. Run the shortcut first.'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'vitParse': { const got = parseVitals($('vitTxt').value), n = Object.keys(got).length; if (!n) { toast('No readings found in that text'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'undo': { const f = undoFn; undoFn = null; $('toast').hidden = true; if (f) { f(); toast('Undone'); } break; }
-    case 'newFrom': if (arranging) break; $('ls').hidden = true; if (v === 'sym') { qkStart(); break; } openEditor(null, v); if (['food', 'supp', 'med'].includes(v)) { $('ed').classList.add('qmode'); renderSecs(); } break;
-    case 'newFav': { $('ls').hidden = true; const f = store.favs.find(x => x.id === v); if (f) openEditor(null, null, f); break; }
+    case 'newFrom': if (arranging) break; $('ls').hidden = true; newOf(v); fromMenu = true; if (!$('ed').hidden) edMode(); if (!$('as').hidden) renderAs(); break;
+    case 'qSave': quickSave(v); break;
+    case 'qkOff': meta.qkOff = meta.qkOff || {}; if (meta.qkOff[v]) delete meta.qkOff[v]; else meta.qkOff[v] = 1; saveMeta(); renderSheet(); break;
+    case 'newFav': { $('ls').hidden = true; const f = store.favs.find(x => x.id === v); if (f) { openEditor(null, null, f); fromMenu = true; edMode(); } break; }
     case 'relief': { const e = store.entries[followId]; if (e) { e.d.med.relief = { effect: v, pain: fPain, at: Date.now() }; persist(); toast('Noted: ' + v.toLowerCase()); fPain = null; renderToday(); } break; }
     case 'fSkip': { const e = store.entries[followId]; if (e) { e.d.med.noFollow = true; persist(); renderToday(); } break; }
     case 'wx': if (meta.weather) { meta.weather = false; saveMeta(); render(); } else { try { meta.loc = await getPos(); meta.weather = true; saveMeta(); toast('Weather will be added to new entries'); } catch (e) { toast('Location permission was not given'); } render(); } break;
@@ -3103,9 +3214,8 @@ document.addEventListener('click', async ev => {
     case 'prefShow': { const k = b.dataset.k, p = pref(k); p.hide = p.hide.filter(x => actKey(x) !== actKey(v)); persist(); prefRerender(k); break; }
     case 'actStart': openAs(); break;
     case 'actSkip': { const e = store.entries[v]; if (!e) break; const copy = JSON.parse(JSON.stringify(e)); delete store.entries[v]; persist(); render(); toast('Removed ' + actName(copy), () => { store.entries[v] = copy; persist(); render(); }); break; }
-    case 'asPlan': { $('as').hidden = true; cur = todayId(); openEditor(null, 'act'); draft.d.act.text = asSel; draft.d.act.intensity = asInt; draft.d.act.open = true; draft.d.act.plan = true; draft.d.act.minutes = null; const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; dirty = true; renderSecs(); setWheel(); if (typeof syncWhen === 'function') syncWhen(); break; }
     case 'remDone': remDone(v); break;
-    case 'qmOff': $('ed').classList.remove('qmode'); renderSecs(); break;
+    case 'qmOff': edGrid = !edGrid; renderCats(); renderSecs(); $('ed').querySelector('.ovb').scrollTop = 0; break;
     case 'qkSev': { const s = qk?.syms[qk.i]; if (!s) break; s.sev = +v; renderQk(); setTimeout(() => { if (qk && qk.step === 'sev') qkNext(); }, 160); break; }
     case 'qkSkip': if (qk) qkNext(); break;
     case 'qkBack': { if (!qk) break; if (qk.step === 'start') { qk.step = 'sev'; qk.i = qk.syms.length - 1; } else if (qk.i > 0) qk.i--; else { qk.step = 'pick'; $('qk').hidden = true; spSel = new Set(qk.syms.map(x => x.name)); renderPicker(); $('sp').hidden = false; break; } renderQk(); break; }
@@ -3167,11 +3277,15 @@ document.addEventListener('click', async ev => {
     case 'rmDelOld': store.rems = store.rems.filter(x => x.id !== v); persist(); renderSheet(); break;
     case 'rmOnOff': { const r = store.rems.find(x => x.id === v); if (!r) break; if (r.off) delete r.off; else r.off = true; persist(); renderSheet(); render(); break; }
     case 'asCancel': $('as').hidden = true; break;
+    case 'asEdit': $('as').hidden = true; btnOpen = 'act'; shMode = 'btns'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'asBack': $('as').hidden = true; openMenu(); break;
+    case 'asWhen': asWhen = v; renderAs(); break;
+    case 'asStep': asMin = Math.max(5, Math.min(1440, asMin + +v)); renderAs(); break;
+    case 'asMore': asMore(); break;
     case 'asPick': asSel = asSel === v ? '' : v; renderAs(); break;
     case 'asInt': asInt = asInt === v ? '' : v; renderAs(); break;
     case 'asOther': { const n = ((await askText('What are you starting?', 'e.g. sewing', { yes: 'OK' })) || '').trim().slice(0, 40); if (n) { asSel = n; renderAs(); } break; }
-    case 'asGo': asStart(); break;
-    case 'asDone': { $('as').hidden = true; const t = todayId(); cur = t; openEditor(null, 'act'); draft.d.act.text = asSel; draft.d.act.intensity = asInt; draft.min = Math.max(0, nowMin() - 30); draft.d.act.minutes = 30; dirty = !!asSel; renderSecs(); setWheel(); break; }
+    case 'asGo': asGo(); break;
     case 'actStop': actStop(v); break;
     case 'actEarlier': { const e = store.entries[v]; if (!e) break; const back = cur; openEditor(e); draft.keepDay = back === todayId(); delete draft.d.act.open; draft.d.act.minutes = Math.max(5, lmNow() - lmOf(draft.date, draft.min)); dirty = true; renderSecs(); break; }
     case 'actState': { const x = draft.d.act; if (v === 'plan') { x.open = true; x.plan = true; if (lmOf(draft.date, draft.min) <= lmNow()) { const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; if (typeof setWheel === 'function') setWheel(); if (typeof syncWhen === 'function') syncWhen(); } } else if (v === 'open') { x.open = true; delete x.plan; } else { delete x.plan; delete x.open; if (!num(+x.minutes) || !+x.minutes) { const d = lmNow() - lmOf(draft.date, draft.min); x.minutes = d > 0 && d < 1440 ? d : 30; } } dirty = true; renderSecs(); break; }
