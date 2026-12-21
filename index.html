@@ -367,6 +367,11 @@ html.kb .ovb{padding-bottom:84px}
 .lead{border-left:5px solid;padding:11px 12px;display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .lead .k{font-size:11px;font-weight:800;letter-spacing:.05em}
 .tday{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1.1}
+.itp{background:var(--card);border:1.5px solid light-dark(#B7DDD7,#2B5A54);border-top:0;border-radius:0 0 12px 12px;margin:-8px 0 2px;padding:12px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.itp .fl{font-size:13px}
+.itp .chips{gap:6px}.itp .chip{min-height:38px;font-size:13px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);font-size:20px;font-weight:800}.qty b{min-width:44px;text-align:center;font-size:18px}
+.bkt{font-size:12px;font-weight:700;color:var(--mut);display:block}
 .rmr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .rmr:first-of-type{border-top:0}
 .rmr .t{flex:1;min-width:0}.rmr .t b{display:block;font-size:16px;overflow-wrap:anywhere}.rmr .t span{display:block;font-size:13px;color:var(--mut);font-weight:600}
@@ -782,8 +787,33 @@ function medItems(v) { if (!v) return []; if (Array.isArray(v.items)) return v.i
 function ITEMS(c, v) { return c === 'food' ? foodItems(v) : c === 'supp' ? suppItems(v) : medItems(v); }
 const BLANK = { food: () => ({ text: '' }), supp: () => ({ name: '', dose: '' }), med: () => ({ name: '', dose: '', withFood: false }) };
 // Turn an entry's food/supplement/medicine into the list form for editing.
-function normItems(c, v) { const items = ITEMS(c, v).map(x => ({ ...BLANK[c](), ...x })); v.items = items; delete v.text; delete v.name; delete v.dose; delete v.withFood; if (c === 'food') v.tags = v.tags || []; return v; }
+function normItems(c, v) { const items = ITEMS(c, v).map(x => { const it = { ...BLANK[c](), ...x }; if (c !== 'food') { if (!it.str && !it.form && it.dose) { const p = parseDose(it.dose); if (p) Object.assign(it, p); } if (!it.timing && it.withFood) it.timing = 'food'; } return it; }); v.items = items; delete v.text; delete v.name; delete v.dose; delete v.withFood; if (c === 'food') v.tags = v.tags || []; return v; }
 const medNames = v => medItems(v).map(x => x.name.trim()).join(' + ');
+// ---- Supplement and medicine details: form, how many, strength, how and when taken ----
+const FORMS = [['tablet', 'Tablet', '⚪'], ['capsule', 'Capsule', '💊'], ['softgel', 'Softgel', '🟡'], ['gummy', 'Gummy', '🍬'], ['liquid', 'Liquid', '🥄'], ['powder', 'Powder', '🧂'], ['drops', 'Drops', '💧'], ['spray', 'Spray', '💨'], ['patch', 'Patch', '🩹'], ['cream', 'Cream', '🧴'], ['inhaler', 'Inhaler', '🌬️'], ['injection', 'Injection', '💉']];
+const FORMW = { tablet: ['tablet', 'tablets'], capsule: ['capsule', 'capsules'], softgel: ['softgel', 'softgels'], gummy: ['gummy', 'gummies'], liquid: ['dose', 'doses'], powder: ['scoop', 'scoops'], drops: ['drop', 'drops'], spray: ['spray', 'sprays'], patch: ['patch', 'patches'], cream: ['application', 'applications'], inhaler: ['puff', 'puffs'], injection: ['injection', 'injections'] };
+const COUNTABLE = ['tablet', 'capsule', 'softgel', 'gummy', 'patch'];
+const cntWord = (x, n) => COUNTABLE.includes(x.form) ? formWord(x.form, n === 1 ? 1 : 2) : n === 1 ? 'dose' : 'doses';
+const UNITS = ['mg', 'mcg', 'g', 'IU', 'ml', '%', 'units'];
+const ROUTES = ['By mouth', 'Under the tongue', 'On the skin', 'Inhaled', 'In the eye', 'In the ear', 'In the nose', 'Injected'];
+const TIMING = [['food', 'With food'], ['empty', 'Empty stomach'], ['bed', 'Before bed']];
+const fq = q => { q = +q; if (!q) return ''; const w = Math.floor(q), f = q - w; return (w || '') + (Math.abs(f - .5) < .01 ? '½' : Math.abs(f - .25) < .01 ? '¼' : f > .01 ? (w ? '.' : '0.') + String(Math.round(f * 100)).replace(/0$/, '') : '') || '0'; };
+const formWord = (f, q) => { const w = FORMW[f]; if (!w) return ''; return (q > 1 ? w[1] : w[0]); };
+// "2 capsules × 500 mg (= 1000 mg)". Falls back to the older free-text dose.
+function doseText(it) { if (!it) return ''; const q = +it.qty || (it.form ? 1 : 0), st = (it.str ?? '') !== '' && num(+it.str) ? +it.str : null, u = it.unit || '';
+  const a = it.form ? fq(q) + ' ' + formWord(it.form, q) : q > 1 ? fq(q) + '×' : '', b = st !== null ? st + (u === '%' ? '%' : ' ' + u).trimEnd() : '';
+  if (!a && !b) return (it.dose || '').trim(); return [a, b].filter(Boolean).join(it.form ? ' × ' : ' ') + (q > 1 && st !== null && u && u !== '%' ? ' (= ' + +(q * st).toFixed(3) + ' ' + u + ')' : ''); }
+const DETAIL = ['form', 'qty', 'str', 'unit', 'route', 'timing', 'prn'];
+function parseDose(t) { const m = String(t || '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg|ug|g|iu|ml|%|units?)$/i); if (!m) return null; const u = m[2].toLowerCase(); return { str: m[1].replace(',', '.'), unit: u === 'iu' ? 'IU' : u === 'µg' || u === 'ug' ? 'mcg' : u.startsWith('unit') ? 'units' : u }; }
+const savedOf = (c, n) => store.lists[c === 'supp' ? 'supps' : 'meds'].find(x => x.name.trim().toLowerCase() === String(n || '').trim().toLowerCase());
+const itTags = it => [it.prn ? 'as needed' : '', it.timing ? (TIMING.find(t => t[0] === it.timing) || [, ''])[1].toLowerCase() : it.withFood ? 'with food' : '', it.route && it.route !== 'By mouth' ? it.route.toLowerCase() : ''].filter(Boolean).join(' · ');
+// Pills left: the count entered at the last refill, minus what was logged since then.
+function stockLeft(c, x) { if (!num(+x.stock) || x.stock === '' || x.stock == null) return null; const since = x.stockAt || 0, key = x.name.trim().toLowerCase(); let used = 0;
+  all().forEach(e => { if (!has(e, c) || (e.created || 0) <= since) return; ITEMS(c, e.d[c]).forEach(it => { if (it.name.trim().toLowerCase() === key) used += +it.qty || 1; }); }); return Math.round((+x.stock - used) * 100) / 100; }
+function perDay(c, x) { const key = x.name.trim().toLowerCase(), sch = c === 'med' ? store.meds.find(m => !m.stopped && m.name.trim().toLowerCase() === key) : null; if (sch) return sch.times.length * (+x.qty || 1);
+  const A = lmOf(addDays(todayId(), -13), 0); let used = 0; all().forEach(e => { if (!has(e, c) || lmOf(e.date, e.min) < A) return; ITEMS(c, e.d[c]).forEach(it => { if (it.name.trim().toLowerCase() === key) used += +it.qty || 1; }); }); return used / 14; }
+function refillsDue() { const out = [], sn = meta.refillSnooze || {}; [['supp', 'supps'], ['med', 'meds']].forEach(([c, k]) => store.lists[k].forEach((x, i) => { if (x.stop) return; const left = stockLeft(c, x); if (left === null) return; const pd = perDay(c, x), days = pd > 0 ? left / pd : null, lim = num(+x.refillDays) && x.refillDays !== '' ? +x.refillDays : 7;
+  if ((left <= 0 || (days !== null && days <= lim)) && !(sn[c + ':' + x.name] > Date.now())) out.push({ c, k, i, x, left, days }); })); return out; }
 // ---- How long symptoms last. Times are "local minutes" (day number × 1440 + minute), so days and nights line up.
 const lmOf = (date, m) => dayNo(date) * 1440 + m;
 const lmNow = () => lmOf(todayId(), nowMin());
@@ -1335,9 +1365,11 @@ function remsDue() {
 }
 function renderRem() {
   const el = $('tRem'), t = todayId(); if (cur !== t) { el.innerHTML = ''; return; }
-  const L = remsDue(); if (!L.length) { el.innerHTML = ''; return; }
+  const L = remsDue(), RF = refillsDue(); if (!L.length && !RF.length) { el.innerHTML = ''; return; }
   const now = nowMin(), done = L.filter(x => (store.remLog[remKey(x.r, x.d)] || {}).st === 'done').length;
-  let h = '<div class="card todo"><div class="todoh"><span>REMINDERS · ' + done + ' OF ' + L.length + ' DONE</span><button data-a="sheet" data-v="rem">Edit</button></div>';
+  let h = '<div class="card todo"><div class="todoh"><span>REMINDERS' + (L.length ? ' · ' + done + ' OF ' + L.length + ' DONE' : '') + '</span><button data-a="sheet" data-v="rem">Edit</button></div>';
+  RF.forEach(({ c, k, i, x, left, days }) => { const cnt = cntWord(x, left);
+    h += '<div class="rmr"><span style="width:30px;text-align:center;font-size:22px" aria-hidden="true">🛒</span><span class="t"><b>Refill ' + esc(x.name) + '</b><span style="color:light-dark(#B45309,#F5B455);font-weight:800">' + (left <= 0 ? 'Out, by the log' : fq(left) + ' ' + cnt + ' left' + (days !== null ? ' · about ' + Math.max(0, Math.floor(days)) + ' day' + (Math.floor(days) === 1 ? '' : 's') : '')) + '</span></span><button class="chip rmdone" data-a="refilled" data-v="' + k + '|' + i + '">Refilled</button><button class="chip" data-a="refillLater" data-v="' + c + ':' + esc(x.name) + '">Later</button></div>'; });
   L.forEach(({ r, d, late }) => { const k = esc(remKey(r, d)), st = store.remLog[remKey(r, d)] || {}, due = late || (r.time <= now), sn = st.st === 'snooze' && st.until > Date.now();
     h += '<div class="rmr"><span style="font-size:22px;width:30px;text-align:center" aria-hidden="true">' + (r.log?.cat && r.log.cat !== 'note' ? cic(r.log.cat, 26) : '🔔') + '</span><span class="t"><b>' + esc(r.text) + '</b><span><span style="' + (due && !st.st ? 'color:light-dark(#B42318,#F58A80);font-weight:800' : '') + '">' + (late ? 'From ' + esc(parse(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' : due && !st.st ? 'Due · ' : '') + fmtTime(r.time) + '</span>' + (sn ? ' · snoozed until ' + fmtTime(new Date(st.until).getHours() * 60 + new Date(st.until).getMinutes()) : '') + (remLogText(r) && !st.st ? ' · ' + esc(remLogText(r)) : '') + '</span></span>';
     if (st.st === 'done') h += '<button class="chip" data-a="' + (st.eid && store.entries[st.eid] ? 'edit' : 'remUndo') + '" data-v="' + esc(st.eid && store.entries[st.eid] ? st.eid : remKey(r, d)) + '" style="background:var(--tealbg);border-color:var(--tealbg);color:var(--teal)">✓ ' + fmtTime(new Date(st.ts).getHours() * 60 + new Date(st.ts).getMinutes()) + '</button>';
@@ -1351,7 +1383,7 @@ function remDone(k) {
   const [rid, d] = k.split('|'), r = store.rems.find(x => x.id === rid); if (!r) return; const L = r.log || {}, t = todayId(), id = uid(); let eid = null, msg = '';
   const base = { id, date: t, min: nowMin(), created: Date.now(), updated: Date.now() };
   const findSaved = (k2, f, n) => store.lists[k2].find(y => y[f].toLowerCase() === n.toLowerCase());
-  if (L.cat === 'supp' || L.cat === 'med') { const items = (L.items || []).map(n => { const sv = findSaved(L.cat === 'supp' ? 'supps' : 'meds', 'name', n) || {}; return L.cat === 'supp' ? { name: n, dose: sv.dose || '' } : { name: n, dose: sv.dose || '', withFood: !!sv.withFood }; });
+  if (L.cat === 'supp' || L.cat === 'med') { const items = (L.items || []).map(n => { const sv = findSaved(L.cat === 'supp' ? 'supps' : 'meds', 'name', n) || {}, it = L.cat === 'supp' ? { name: n, dose: sv.dose || '' } : { name: n, dose: sv.dose || '', withFood: !!sv.withFood }; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; });
     if (items.length) { store.entries[id] = { ...base, cats: [L.cat], d: { [L.cat]: { items, ...(L.cat === 'med' ? { noFollow: true } : {}) } } }; eid = id; msg = ' · logged ' + items.map(x => x.name).join(', '); } }
   else if (L.cat === 'food' && (L.items || []).length) { store.entries[id] = { ...base, cats: ['food'], d: { food: { items: L.items.map(n => ({ text: n })), tags: [] } } }; eid = id; msg = ' · logged ' + L.items.join(', '); }
   else if (L.cat === 'act') { const n = (L.act || '').trim() || 'Activity'; store.entries[id] = { ...base, cats: ['act'], d: { act: { text: n, minutes: null, intensity: '', after: '', open: true } } }; eid = id; msg = ' · started ' + n; }
@@ -1390,6 +1422,64 @@ function remsHTML() {
 }
 // Re-draw Today once a minute while it's on screen, so planned activities and reminders appear on time.
 setInterval(() => { if (!document.hidden && $('ed').hidden && $('ls').hidden && $('up').hidden && $('as').hidden && (!$('wp') || $('wp').hidden) && !drag && !arranging) render(); }, 60000);
+
+/* ================= supplement & medicine details ================= */
+function itemPanel(c, i) {
+  const it = draft.d[c].items[i], sv = savedOf(c, it.name), q = +it.qty || 1, P = c + '|' + i;
+  const same = sv && DETAIL.every(k => String(sv[k] ?? '') === String(it[k] ?? ''));
+  return '<div class="itp">'
+    + '<span class="fl">Form</span><div class="chips">' + FORMS.map(([k, l, ic]) => '<button class="chip" data-a="itForm" data-v="' + P + '|' + k + '" aria-pressed="' + (it.form === k) + '">' + ic + ' ' + l + '</button>').join('') + '</div>'
+    + '<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end"><div><span class="fl">How many</span><div class="qty"><button data-a="itQty" data-v="' + P + '|-1" aria-label="Fewer">−</button><b>' + fq(q) + '</b><button data-a="itQty" data-v="' + P + '|1" aria-label="More">+</button></div></div>'
+    + '<div><span class="fl">Strength of one (optional)</span><div style="display:flex;gap:6px"><input class="in" data-it="' + P + '|str" inputmode="decimal" value="' + esc(it.str ?? '') + '" placeholder="e.g. 500" aria-label="Strength" style="min-width:0;flex:1"><select class="in" data-it="' + P + '|unit" aria-label="Unit" style="flex:0 0 84px">' + ['', ...UNITS].map(u => '<option' + ((it.unit || '') === u ? ' selected' : '') + ' value="' + u + '">' + (u || 'unit') + '</option>').join('') + '</select></div></div></div>'
+    + (it.dose && !it.form && !it.str ? '<p class="msg" style="margin:0">Written before: “' + esc(it.dose) + '”</p>' : '')
+    + '<span class="fl">When</span><div class="chips">' + TIMING.map(([k, l]) => '<button class="chip" data-a="itTiming" data-v="' + P + '|' + k + '" aria-pressed="' + (it.timing === k) + '">' + l + '</button>').join('') + '<button class="chip" data-a="itPrn" data-v="' + P + '" aria-pressed="' + !!it.prn + '">As needed</button></div>'
+    + '<label class="fl">How it’s taken<select class="in" data-it="' + P + '|route">' + ROUTES.map(r => '<option' + ((it.route || 'By mouth') === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></label>'
+    + '<p class="msg" style="margin:0"><b style="color:var(--ink)">' + esc(doseText(it) || 'No dose set') + '</b></p>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (sv ? (same ? '<span class="msg" style="flex:1;align-self:center">★ Saved like this</span>' : '<button class="chip" data-a="itSaveList" data-v="' + P + '" style="flex:1">★ Update the saved one</button>') : '<button class="chip" data-a="itSaveList" data-v="' + P + '" style="flex:1">☆ Save for next time</button>') + '<button class="chip" data-a="itAll" data-v="' + P + '">More details ›</button></div></div>';
+}
+// Full details of a saved supplement or medicine (from My saved lists, or "More details").
+let itRef = null;
+function itemSheetHTML() {
+  const L = store.lists[itRef.k], x = L[itRef.i]; if (!x) return '<p class="msg">This item was removed.</p>';
+  const c = itRef.k === 'supps' ? 'supp' : 'med', left = stockLeft(c, x), pd = perDay(c, x), cnt = cntWord(x, left === null ? 2 : left);
+  const inp = (id, l, v, ph, t) => '<label class="fl">' + l + '<input class="in" id="' + id + '" ' + (t ? 'type="' + t + '"' : '') + ' value="' + esc(v ?? '') + '" placeholder="' + esc(ph || '') + '" autocomplete="off"' + (t === 'number' ? ' inputmode="decimal"' : '') + '></label>';
+  return '<div class="card box" style="display:flex;flex-direction:column;gap:10px">' + inp('ifName', 'Name', x.name, '')
+    + '<span class="fl" style="font-size:13px">Form</span><div class="chips">' + FORMS.map(([k, l, ic]) => '<button class="chip" data-a="ifForm" data-v="' + k + '" aria-pressed="' + (x.form === k) + '">' + ic + ' ' + l + '</button>').join('') + '</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' + inp('ifQty', 'Usual amount', x.qty || '', '1', 'number') + inp('ifStr', 'Strength', x.str ?? '', 'e.g. 500', 'number') + '<label class="fl">Unit<select class="in" id="ifUnit">' + ['', ...UNITS].map(u => '<option value="' + u + '"' + ((x.unit || '') === u ? ' selected' : '') + '>' + (u || '–') + '</option>').join('') + '</select></label></div>'
+    + '<span class="fl" style="font-size:13px">When</span><div class="chips">' + TIMING.map(([k, l]) => '<button class="chip" data-a="ifTiming" data-v="' + k + '" aria-pressed="' + (x.timing === k) + '">' + l + '</button>').join('') + '<button class="chip" data-a="ifPrn" aria-pressed="' + !!x.prn + '">As needed</button></div>'
+    + '<label class="fl">How it’s taken<select class="in" id="ifRoute">' + ROUTES.map(r => '<option' + ((x.route || 'By mouth') === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></label>'
+    + inp('ifWhy', 'What it’s for (optional)', x.why, 'e.g. migraine prevention') + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + inp('ifBrand', 'Brand', x.brand, '') + inp('ifRx', 'Prescribed by', x.rx, '') + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + inp('ifStart', 'Started', x.start, '', 'date') + inp('ifStop', 'Stopped', x.stop, '', 'date') + '</div>'
+    + inp('ifSide', 'Side effects noticed (optional)', x.side, 'e.g. upset stomach') + '</div>'
+    + '<div class="card box" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><h3 style="margin:0">Running out</h3><p class="msg" style="margin:0">Count what is in the bottle once. Each time you log it, the app takes it off, and a refill reminder shows at the top of Today when about ' + (x.refillDays || 7) + ' days are left.</p>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + inp('ifStock', 'How many ' + cnt + ' now', left !== null ? left : '', 'e.g. 60', 'number') + inp('ifRefill', 'Remind me with … days left', x.refillDays || '', '7', 'number') + '</div>'
+    + (left !== null ? '<p class="msg" style="margin:0"><b style="color:var(--ink)">' + fq(Math.max(0, left)) + ' ' + cnt + ' left</b>' + (pd > 0 ? ' · about ' + Math.max(0, Math.floor(left / pd)) + ' days at ' + r1(pd) + ' a day' : '') + '</p>' : '') + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" data-a="ifDel" style="color:#B42318">Remove</button><button class="btn" data-a="ifSave" style="flex:1">Save</button></div><p class="msg" style="margin-top:8px">Changes here are used next time you log it. Past entries are not changed.</p>';
+}
+function readItemSheet() { const x = store.lists[itRef.k][itRef.i]; if (!x || !$('ifName')) return x; const v = id => $(id).value.trim();
+  const nm = v('ifName'); if (nm) x.name = nm.slice(0, 60); ['why', 'brand', 'rx', 'side'].forEach(k => { const val = v('if' + k[0].toUpperCase() + k.slice(1)); if (val) x[k] = val.slice(0, 120); else delete x[k]; });
+  const q = parseFloat(v('ifQty')); if (q > 0) x.qty = q; else delete x.qty; const st = v('ifStr'); if (st !== '' && num(+st)) x.str = st; else delete x.str; x.unit = $('ifUnit').value; if (!x.unit) delete x.unit; x.route = $('ifRoute').value; if (x.route === 'By mouth') delete x.route;
+  ['start', 'stop'].forEach(k => { const val = v('if' + k[0].toUpperCase() + k.slice(1)); if (val) x[k] = val; else delete x[k]; });
+  const c = itRef.k === 'supps' ? 'supp' : 'med', stock = v('ifStock'), rd = v('ifRefill'), old = stockLeft(c, x);
+  if (stock === '') { delete x.stock; delete x.stockAt; } else if (num(+stock) && +stock !== old) { x.stock = +stock; x.stockAt = Date.now(); } delete x.stockSince;
+  if (rd !== '' && num(+rd)) x.refillDays = Math.max(0, Math.round(+rd)); else delete x.refillDays;
+  const t = doseText(x); if (t) x.dose = t; if (c === 'med') x.withFood = x.timing === 'food'; return x; }
+function rpMedList(A) {
+  const rows = [], seen = new Set();
+  [['med', 'meds'], ['supp', 'supps']].forEach(([c, k]) => store.lists[k].forEach(x => { if (x.stop && x.stop < A.start) return; const key = x.name.trim().toLowerCase(), sch = c === 'med' ? store.meds.find(m => !m.stopped && m.name.trim().toLowerCase() === key) : null;
+    let n = 0; all().forEach(e => { if (has(e, c) && e.date >= A.start && e.date <= A.end && ITEMS(c, e.d[c]).some(it => it.name.trim().toLowerCase() === key)) n++; });
+    if (!n && !sch && !x.prn && !x.start) return; seen.add(key);
+    rows.push([x.name + (x.brand ? ' (' + x.brand + ')' : ''), [x.form ? (FORMS.find(f => f[0] === x.form) || [, ''])[1] : '', x.str ? x.str + ' ' + (x.unit || '') : (!x.form && x.dose ? x.dose : '')].filter(Boolean).join(', '), [x.qty || x.form ? fq(+x.qty || 1) + ' ' + (formWord(x.form, +x.qty || 1) || '') : '', x.route && x.route !== 'By mouth' ? x.route.toLowerCase() : '', x.timing ? TIMING.find(t => t[0] === x.timing)[1].toLowerCase() : ''].filter(Boolean).join(', '), x.prn ? 'as needed · used ' + n + '×' : sch ? sch.times.map(fmtTime).join(', ') : n + '× in this period', [x.why, x.rx ? 'by ' + x.rx : ''].filter(Boolean).join(', '), [x.start ? 'since ' + x.start : '', x.stop ? 'stopped ' + x.stop : '', x.side ? 'side effects: ' + x.side : ''].filter(Boolean).join('; ')]); }));
+  store.meds.filter(m => !m.stopped && !seen.has(m.name.trim().toLowerCase())).forEach(m => { seen.add(m.name.trim().toLowerCase()); rows.push([m.name, m.dose || '', m.withFood ? 'with food' : '', m.times.map(fmtTime).join(', '), '', '']); });
+  const extra = {}; ['med', 'supp'].forEach(c => all().forEach(e => { if (!has(e, c) || e.date < A.start || e.date > A.end) return; ITEMS(c, e.d[c]).forEach(it => { const k = it.name.trim().toLowerCase(); if (seen.has(k)) return; const x = extra[k] = extra[k] || { it, n: 0, c }; x.n++; if ((e.date + e.min) > (x.last || '')) { x.last = e.date + e.min; x.it = it; } }); }));
+  Object.values(extra).forEach(({ it, n, c }) => rows.push([it.name + (c === 'supp' ? ' (supplement)' : ''), [it.form ? (FORMS.find(f => f[0] === it.form) || [, ''])[1] : '', it.str ? it.str + ' ' + (it.unit || '') : (!it.form && it.dose ? it.dose : '')].filter(Boolean).join(', '), itTags(it), (it.prn ? 'as needed · ' : '') + n + '× in this period', '', '']));
+  if (!rows.length) return '';
+  let h = '<h2>Current medicines and supplements</h2><table class="tbl"><thead><tr><th>Name</th><th>Form & strength</th><th>How</th><th>When</th><th>For</th><th>Notes</th></tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  const prn = [...store.lists.meds.map(x => ['med', x]), ...store.lists.supps.map(x => ['supp', x])].filter(([, x]) => x.prn);
+  if (prn.length) { const wk = Math.max(1, Math.round((parse(A.end) - parse(A.start)) / DAY / 7));
+    h += '<h3 style="font-size:14px;margin:12px 0 4px">As-needed use</h3><p style="margin:0">' + prn.map(([c, x]) => { const key = x.name.trim().toLowerCase(); let n = 0; all().forEach(e => { if (has(e, c) && e.date >= A.start && e.date <= A.end) ITEMS(c, e.d[c]).forEach(it => { if (it.name.trim().toLowerCase() === key) n++; }); }); return esc(x.name) + ': ' + n + ' time' + (n === 1 ? '' : 's') + ' (about ' + r1(n / wk) + ' a week)'; }).join(' · ') + '</p>'; }
+  return h;
+}
 
 /* ================= arrange category tiles: long-press, then drag (like the iPhone Home Screen) ================= */
 let arranging = false, lpT = 0, lpP = null, drag = null, eatClick = false;
@@ -1437,16 +1527,17 @@ document.addEventListener('click', e => { if (eatClick) { eatClick = false; if (
 document.addEventListener('contextmenu', e => { if (e.target.closest('.tiles[data-arr]')) e.preventDefault(); });
 
 /* ================= food, supplements and medicines: an "Added" list plus one box to type in ================= */
-let pend = {}, bkFlash = {};
+let pend = {}, bkFlash = {}, bkOpen = {};
 const NOUN = { food: 'food or drink', supp: 'supplement', med: 'medicine' };
 function bkListHTML(c) {
   const [k, f] = LK[c], L = draft.d[c].items, fl = bkFlash[c]; bkFlash[c] = null;
   if (!L.length) return '<p class="msg">Nothing added yet. Type below and tap <b>Add</b>, or tap a saved one.</p>';
   return '<div class="bkh">Added · ' + L.length + '</div><div class="bk">' + L.map((x, i) => { const nm = x[f], saved = store.lists[k].some(y => y[f].toLowerCase() === nm.trim().toLowerCase());
-    return '<div class="bki' + (fl === i ? ' flash' : '') + '"><span class="bkc" aria-hidden="true">✓</span><span class="bkn">' + esc(nm) + (x.dose ? ' <span class="bkd">' + esc(x.dose) + '</span>' : '') + '</span>'
-      + (c === 'med' ? '<button class="chip bkw" data-a="bkFood" data-v="' + i + '" aria-pressed="' + !!x.withFood + '">' + (x.withFood ? '✓ ' : '') + 'With food</button>' : '')
+    const op = c !== 'food' && bkOpen[c] === i, dt = c !== 'food' ? doseText(x) : '';
+    return '<div class="bki' + (fl === i ? ' flash' : '') + '"' + (op ? ' style="border-radius:12px 12px 0 0"' : '') + '><span class="bkc" aria-hidden="true">' + (c !== 'food' && x.form ? (FORMS.find(f => f[0] === x.form) || [, , '✓'])[2] : '✓') + '</span>'
+      + (c === 'food' ? '<span class="bkn">' + esc(nm) + '</span>' : '<button class="bkn" data-a="bkOpen" data-c="' + c + '" data-v="' + i + '" aria-expanded="' + op + '" style="text-align:left">' + esc(nm) + (dt ? ' <span class="bkd">' + esc(dt) + '</span>' : '') + (itTags(x) ? '<span class="bkt">' + esc(itTags(x)) + '</span>' : '') + '<span class="bkt" style="color:var(--teal)">' + (op ? 'Close details ▴' : 'Form, dose & timing ▾') + '</span></button>')
       + '<button class="bks" data-a="bkSave" data-c="' + c + '" data-v="' + i + '" aria-label="' + (saved ? esc(nm) + ' is saved for next time' : 'Save ' + esc(nm) + ' for next time') + '"' + (saved ? ' disabled' : '') + '>' + (saved ? '★' : '☆') + '</button>'
-      + '<button class="bkx" data-a="bkDel" data-c="' + c + '" data-v="' + i + '" aria-label="Remove ' + esc(nm) + '">✕</button></div>'; }).join('') + '</div>';
+      + '<button class="bkx" data-a="bkDel" data-c="' + c + '" data-v="' + i + '" aria-label="Remove ' + esc(nm) + '">✕</button></div>' + (c !== 'food' && bkOpen[c] === i ? itemPanel(c, i) : ''); }).join('') + '</div>';
 }
 function savedHTML(c) {
   const [k, f] = LK[c], L = store.lists[k], items = draft.d[c]?.items || [], q = ((pend[c] || {})[f] || '').trim().toLowerCase();
@@ -1466,7 +1557,8 @@ function bkPush(c, src) {
   const j = items.findIndex(y => (y[f] || '').trim().toLowerCase() === nm.toLowerCase()); if (j >= 0) { bkFlash[c] = j; return 'dup'; }
   const sv = store.lists[k].find(y => y[f].toLowerCase() === nm.toLowerCase());
   const it = c === 'food' ? { text: nm } : c === 'supp' ? { name: nm, dose: (src.dose || '').trim() || sv?.dose || '' } : { name: nm, dose: (src.dose || '').trim() || sv?.dose || '', withFood: src.withFood ?? !!sv?.withFood };
-  items.push(it); bkFlash[c] = items.length - 1; dirty = true;
+  if (c !== 'food') { DETAIL.forEach(k => { const val = src[k] ?? sv?.[k]; if (val !== undefined && val !== '' && val !== null) it[k] = val; }); if (!it.str && !it.form && it.dose) { const p = parseDose(it.dose); if (p) Object.assign(it, p); } if (!it.timing && it.withFood) it.timing = 'food'; }
+  items.push(it); if (c !== 'food' && !sv) bkOpen[c] = items.length - 1; bkFlash[c] = items.length - 1; dirty = true;
   if (c === 'food' && sv?.tags?.length) { const before = (draft.d.food.tags || []).length; draft.d.food.tags = [...new Set([...(draft.d.food.tags || []), ...sv.tags])]; if (draft.d.food.tags.length !== before) bkRefresh = true; }
   return 'added';
 }
@@ -1763,6 +1855,7 @@ function renderReport() {
   }
   { const S = auraStats(A); if (S.n) h += '<h2>Visual migraines</h2>' + auraHTMLs(S, '<h3 style="margin:12px 0 4px">What helped</h3>'); else if (S.help.length) h += '<h2>What helped</h2>' + auraHTMLs(S, ''); }
   const md = Object.entries(A.meds).sort((a, b) => b[1] - a[1]);
+  h += rpMedList(A);
   h += '<h2>Medicines and supplements</h2>' + (md.length ? '<table class="tbl"><thead><tr><th>Name</th><th class="n">Times taken</th></tr></thead><tbody>' + md.map(([n, c]) => '<tr><td>' + esc(n) + '</td><td class="n">' + c + '</td></tr>').join('') + '</tbody></table>' : '<p class="msg">None logged.</p>');
   if (A.adh.length) h += '<h2>Medicine schedule</h2>' + adhTable(A.adh);
   if (vitTable(A.vit)) h += '<h2>Vitals</h2>' + vitTable(A.vit);
@@ -2137,7 +2230,7 @@ function openEditor(e, cat, fav) {
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
   dirty = !!fav; $('edT').textContent = e ? 'Edit entry' : fav ? '★ ' + fav.name : 'New entry'; $('edDel').hidden = !e; $('edAgain').hidden = !e;
-  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); pend = {}; bkFlash = {};
+  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); pend = {}; bkFlash = {}; bkOpen = {};
   (draft.d.sym || []).forEach(s => { if (num(s.end) && !s.endDate) s.endDate = lmDate(symEndLM(draft, s)); });
   if (cat === 'sym' && !e) defaults('sym');
   if (e && e.ctx) draft.ctx = { ...ctxCopy(e.ctx), auto: '' }; else delete draft.ctx;
@@ -2203,7 +2296,7 @@ function renderSecs() {
       h += '<span class="fl" style="font-size:13px">' + (c === 'food' ? 'What did you eat or drink?' : c === 'supp' ? 'Supplements' : 'Medicines') + '</span>';
       h += '<div id="bkL_' + c + '" style="display:flex;flex-direction:column;gap:6px">' + bkListHTML(c) + '</div>';
       h += '<div class="bkadd"><input class="in" data-pend="' + c + '|' + f0 + '" value="' + esc(pv[f0] || '') + '" list="' + dlId + '" placeholder="' + (c === 'food' ? 'Type a food or drink' : c === 'supp' ? 'Type a supplement' : 'Type a medicine') + '" aria-label="' + (c === 'food' ? 'Food or drink to add' : c === 'supp' ? 'Supplement to add' : 'Medicine to add') + '" autocomplete="off">'
-        + (c !== 'food' ? '<input class="in bkdose" data-pend="' + c + '|dose" value="' + esc(pv.dose || '') + '" placeholder="' + (c === 'supp' ? 'Amount' : 'Dose') + '" aria-label="' + (c === 'supp' ? 'Amount' : 'Dose') + '" autocomplete="off">' : '')
+
         + '<button class="btn bkb" data-a="bkAdd" data-c="' + c + '">Add</button></div><p class="bkst" id="bkS_' + c + '" role="status" aria-live="polite"></p>';
       h += dl(dlId, S[c]) + '<div id="sv_' + c + '" style="display:flex;flex-direction:column;gap:6px">' + savedHTML(c) + '</div>';
       if (c === 'food') h += '<span class="fl" style="font-size:13px">Tags for this meal (help find patterns)</span><div class="chips">' + FTAGS.map(t => '<button class="chip" data-a="tag" data-f="food.tags" data-v="' + esc(t) + '" aria-pressed="' + v.tags.includes(t) + '">' + esc(t) + '</button>').join('') + '</div>';
@@ -2274,6 +2367,7 @@ function hasData(c) {
 }
 function saveEntry() {
   readWheel(); flushPend();
+  ['supp', 'med'].forEach(c => (draft.d[c]?.items || []).forEach(it => { const t = doseText(it); if (t) it.dose = t; if (c === 'med') it.withFood = it.timing === 'food'; DETAIL.forEach(k => { if (it[k] === '' || it[k] == null || it[k] === false) delete it[k]; }); }));
   if (draft.d.act) { if (draft.d.act.plan) { draft.d.act.open = true; draft.d.act.minutes = +draft.d.act.minutes || null; } else if (draft.d.act.open) draft.d.act.minutes = null; else if (!num(+draft.d.act.minutes) || +draft.d.act.minutes <= 0) draft.d.act.minutes = 30; else draft.d.act.minutes = +draft.d.act.minutes; }
   { const bad = (draft.d.sym || []).find(x => draft.cats.includes('sym') && num(x.end) && symEndLM(draft, x) < lmOf(draft.date, draft.min)); if (bad) { toast(bad.name + ' ends before it started. Check its end time.'); return; } }
   (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
@@ -2406,10 +2500,10 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { item: 'Details', btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
-    const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
+    const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b>' + (kind === 'supps' || kind === 'meds' ? (() => { const x = store.lists[kind][i], c = kind === 'supps' ? 'supp' : 'med', l = stockLeft(c, x), t = [itTags(x), l !== null ? fq(Math.max(0, l)) + ' left' : '', x.stop ? 'stopped' : ''].filter(Boolean).join(' · '); return t ? '<span>' + esc(t) + '</span>' : ''; })() : '') + '</span>' + (kind === 'supps' || kind === 'meds' ? '<button class="chip" data-a="itEdit" data-c="' + kind + '" data-v="' + i + '">Edit</button>' : '') + '<button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
     h = sec('My symptoms', store.lists.symptoms, 'symptoms', 'Add your own from the symptom search when logging.')
       + sec('Foods & drinks', store.lists.foods.map(x => itemLabel('food', x)), 'foods', 'Type a food, then tap “Save for next time”.')
       + sec('Supplements', store.lists.supps.map(x => itemLabel('supp', x)), 'supps', 'Type a supplement, then tap “Save for next time”.')
@@ -2433,6 +2527,7 @@ function renderSheet() {
   if (shMode === 'tl') h = tlHTML();
   if (shMode === 'btns') h = btnsHTML();
   if (shMode === 'rem') h = remsHTML();
+  if (shMode === 'item') h = itemSheetHTML();
   if (shMode === 'test') h = testHTML();
   if (shMode === 'ep') h = epHTML();
   $('lsBody').innerHTML = h;
@@ -2442,7 +2537,9 @@ $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.ke
 
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
 
+$('ed').addEventListener('change', e => { const di = e.target.dataset?.it; if (!di || !draft) return; const [c, i, k] = di.split('|'), it = draft.d[c]?.items[+i]; if (!it) return; const val = e.target.value.trim(); if (k === 'str') { const n = val.replace(',', '.'); if (n === '' || !num(+n)) delete it.str; else it.str = n; } else it[k] = val; dirty = true; bkUpd(c); });
 $('ed').addEventListener('input', e => {
+  if (e.target.dataset?.it) return;
   const pd = e.target.dataset?.pend; if (pd && draft) { const [c, k] = pd.split('|'); (pend[c] = pend[c] || {})[k] = e.target.value; dirty = true; if (k !== 'dose' && $('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); if (k !== 'dose' && e.target.value.trim()) bkStatus(c, 'Not in the list yet · tap Add'); return; }
   const f = e.target.dataset.f; if (!f || !draft) return;
   if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') delete sl._auto; if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); } return; }
@@ -2550,7 +2647,7 @@ document.addEventListener('click', async ev => {
     case 'patQ': { const p = lastA?.pats[patIdx]; if (p) { store.questions.push({ id: uid(), text: 'Could this be connected? ' + p.text + ' (' + p.count + ')', done: false }); persist(); toast('Added to questions for my doctor'); } break; }
     case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) { openEditor(e); logAgain(); } break; }
     case 'swDelete': { closeSwipe(); const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
-    case 'doseTake': { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) break; const id = uid(); store.entries[id] = { id, date: d0, min: d0 === todayId() ? nowMin() : +tm, cats: ['med'], d: { med: { items: [{ name: m.name, dose: m.dose || '', withFood: !!m.withFood }], sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken', () => { delete store.entries[id]; persist(); render(); }); break; }
+    case 'doseTake': { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) break; const id = uid(); store.entries[id] = { id, date: d0, min: d0 === todayId() ? nowMin() : +tm, cats: ['med'], d: { med: { items: [(() => { const sv = savedOf('med', m.name) || {}, it = { name: m.name, dose: m.dose || sv.dose || '', withFood: !!m.withFood }; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; })()], sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken', () => { delete store.entries[id]; persist(); render(); }); break; }
     case 'doseSkip': store.doses[v] = 'skip'; persist(); render(); toast('Dose skipped', () => { delete store.doses[v]; persist(); render(); }); break;
     case 'doseUndo': delete store.doses[v]; persist(); render(); break;
     case 'mfNew': medForm = { id: null, name: '', dose: '', times: [480], withFood: false }; renderSheet(); setTimeout(() => $('mfName')?.focus(), 50); break;
@@ -2613,6 +2710,24 @@ document.addEventListener('click', async ev => {
     case 'symNoFollow': { const e = store.entries[v]; if (!e) break; (e.d.sym || []).forEach(s => { if (!num(s.end) && !(s.helped || []).length) s.noFollow = true; }); persist(); renderToday(); break; }
     case 'bkAdd': bkAdd(b.dataset.c); break;
     case 'bkDel': { const c = b.dataset.c, L = draft.d[c].items, x = L[+v]; if (!x) break; L.splice(+v, 1); dirty = true; bkUpd(c); bkStatus(c, 'Removed “' + x[LK[c][1]] + '”'); toast('Removed ' + x[LK[c][1]], () => { if (!draft?.d[c]) return; draft.d[c].items.splice(+v, 0, x); bkFlash[c] = +v; bkUpd(c); }); break; }
+    case 'bkOpen': { const c = b.dataset.c; bkOpen[c] = bkOpen[c] === +v ? null : +v; bkUpd(c); break; }
+    case 'itForm': { const [c, i, f] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; if (it.form === f) delete it.form; else it.form = f; dirty = true; bkUpd(c); break; }
+    case 'itQty': { const [c, i, d] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const q = +it.qty || 1, step = (+d < 0 ? q <= 1 : q < 1) ? 0.5 : 1; it.qty = Math.max(0.5, Math.min(50, q + step * +d)); if (it.qty === 1 && !it.form) delete it.qty; dirty = true; bkUpd(c); break; }
+    case 'itTiming': { const [c, i, t] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; it.timing = it.timing === t ? '' : t; if (c === 'med') it.withFood = it.timing === 'food'; dirty = true; bkUpd(c); break; }
+    case 'itPrn': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; it.prn = !it.prn; dirty = true; bkUpd(c); break; }
+    case 'itSaveList': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const k = LK[c][0]; let sv = savedOf(c, it.name); if (!sv) { sv = { name: it.name.trim() }; store.lists[k].push(sv); }
+      DETAIL.forEach(k2 => { if (it[k2] !== undefined && it[k2] !== '' && it[k2] !== false) sv[k2] = it[k2]; else delete sv[k2]; }); const t = doseText(sv); sv.dose = t || it.dose || ''; if (c === 'med') sv.withFood = sv.timing === 'food'; persist(); bkUpd(c); toast('Saved. Next time it fills in ' + (sv.dose || 'by itself') + '.'); break; }
+    case 'itAll': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const k = LK[c][0]; let idx = store.lists[k].findIndex(x => x.name.trim().toLowerCase() === it.name.trim().toLowerCase());
+      if (idx < 0) { const sv = { name: it.name.trim() }; DETAIL.forEach(k2 => { if (it[k2] !== undefined && it[k2] !== '' && it[k2] !== false) sv[k2] = it[k2]; }); sv.dose = doseText(sv) || it.dose || ''; store.lists[k].push(sv); idx = store.lists[k].length - 1; persist(); }
+      itRef = { k, i: idx }; shMode = 'item'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break; }
+    case 'itEdit': itRef = { k: b.dataset.c, i: +v }; shMode = 'item'; renderSheet(); $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'ifForm': { const x = readItemSheet(); if (!x) break; if (x.form === v) delete x.form; else x.form = v; renderSheet(); break; }
+    case 'ifTiming': { const x = readItemSheet(); if (!x) break; x.timing = x.timing === v ? '' : v; if (!x.timing) delete x.timing; renderSheet(); break; }
+    case 'ifPrn': { const x = readItemSheet(); if (!x) break; x.prn = !x.prn; if (!x.prn) delete x.prn; renderSheet(); break; }
+    case 'ifSave': { const x = readItemSheet(); if (!x) break; persist(); toast('Saved ' + x.name); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else { shMode = 'sym'; renderSheet(); } render(); break; }
+    case 'ifDel': { const L = store.lists[itRef.k], x = L[itRef.i]; if (!x) break; if (!(await ask('Remove “' + x.name + '” from your saved list? Past entries are not changed.', 'Remove'))) break; L.splice(itRef.i, 1); persist(); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else { shMode = 'sym'; renderSheet(); } render(); break; }
+    case 'refilled': { const [k, i] = v.split('|'), x = store.lists[k]?.[+i]; if (!x) break; const c = k === 'supps' ? 'supp' : 'med', cnt = cntWord(x, 2); const n = ((await askText('How many ' + cnt + ' of ' + x.name + ' do you have now?', 'e.g. 60', { yes: 'Save' })) || '').trim(); if (!n || !num(+n)) break; x.stock = +n; x.stockAt = Date.now(); delete x.stockSince; persist(); render(); toast('Updated: ' + fq(+n) + ' ' + cntWord(x, +n) + ' of ' + x.name); break; }
+    case 'refillLater': { meta.refillSnooze = meta.refillSnooze || {}; meta.refillSnooze[v] = Date.now() + DAY; saveMeta(); render(); toast('OK, I’ll ask again tomorrow'); break; }
     case 'bkFood': { const x = draft.d.med.items[+v]; if (x) { x.withFood = !x.withFood; dirty = true; bkUpd('med'); } break; }
     case 'bkChip': { const c = b.dataset.c, [k, f] = LK[c], x = store.lists[k][+v]; if (!x) break; const L = draft.d[c].items, j = L.findIndex(y => (y[f] || '').trim().toLowerCase() === x[f].toLowerCase());
       if (j >= 0) { L.splice(j, 1); dirty = true; bkUpd(c); bkStatus(c, 'Removed “' + x[f] + '”'); break; }

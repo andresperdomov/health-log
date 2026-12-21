@@ -136,3 +136,11 @@
 
 ## v23
 - Reminders list: a 🗑 Delete button on each reminder (asks first, Undo after), plus "Edit ›" so editing is easier to find.
+
+## v24 — supplement and medicine details
+- Each supplement/medicine in an entry: tap it for Form (tablet, capsule, softgel, gummy, liquid, powder, drops, spray, patch, cream, inhaler, injection), How many (½ steps), Strength + unit, When (with food, empty stomach, before bed), As needed, and How it’s taken. Shows like "2 capsules × 200 mg (= 400 mg)". New items open their details; saved ones fill in automatically; "Update the saved one" keeps changes.
+- Older doses like "200 mg" or "2000 IU" are read into strength and unit.
+- Saved item details (My saved lists › Edit, or More details): what it’s for, brand, prescribed by, started/stopped, side effects, and Running out: count what’s in the bottle; each logged dose is taken off and a Refill reminder appears at the top of Today about 7 days before (adjustable). Refilled asks for the new count.
+- Reminders and the medicine schedule copy these details when they log.
+- Doctor report: Current medicines and supplements (form, strength, how, when or as needed, what for, since, side effects) and As-needed use per week.
+- Fixed while testing: refill count could subtract a dose logged in the same minute it was counted; "1 tablets" plural.
