@@ -159,3 +159,12 @@
 ## v27
 - Time and date boxes fit their space and line up left (iPhone was making them wider than the card).
 - After picking a time or date on the wheel, the box is no longer re-focused on touch screens, which made the iPhone open its own picker card as well. Keyboard users still get focus back.
+
+## v28 — symptom changes over time, waking up with symptoms
+- Timeline: long names show on at most 2 lines with "…" (full name on long press), so rows never overlap. "How long they last" puts the numbers under the name and shows how many times.
+- Day list: symptoms that changed show the path, e.g. "Headache 5→7→3", plus a small graph with peak and where it ended. The badge and "Worst today" use the peak. Updates logged after a symptom ended are ignored.
+- Editing a symptom: "How bad over time" lists the start and each change; remove one with ✕ or "+ Add a change" with its day, time and 0–10 (checked to be between start and end).
+- Waking up with a symptom: "How it started" = Came on / Woke up with it / It woke me up. "Woke up with it" uses your wake-up time (from last night’s sleep or a Waking up entry), stays Still going until you end it, shows "since you woke", lengths show as "at least", and its start fades in on the timeline. These are left out of "what comes before" patterns because the real start is unknown.
+- Mornings (4 AM–noon): a "Good morning. Did you wake up with any symptoms?" card on Today; Yes opens the symptom picker at your wake-up time. The Waking up entry also has "Woke up with a symptom? Add it".
+- Insights: "Waking up with symptoms" (how many mornings, which symptoms, sleep the night before vs other nights, and symptoms that woke you).
+- Report: episodes marked "(on waking)" or "(woke me)".

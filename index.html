@@ -177,6 +177,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
 <div id="tRem"></div>
+<div id="tMorn"></div>
 <div id="tTest"></div>
 <div id="tDoing"></div>
 <div id="tOngoing"></div>
@@ -406,7 +407,9 @@ html.kb .ovb{padding-bottom:84px}
 .tlbg{position:absolute;top:0;bottom:0;left:var(--lw);right:0;pointer-events:none}
 .tlbg i{position:absolute;top:0;bottom:0}
 .tlr{position:relative;height:40px;display:flex;align-items:center}
-.tlr .nm{width:calc(var(--lw) - 6px);font-size:12px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.tlr .nm{width:calc(var(--lw) - 6px);font-size:12px;font-weight:800;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.35em}
+.sv{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mut);margin-top:2px}
+.sv svg{flex:none}
 .tlr .tr{position:absolute;left:var(--lw);right:0;top:9px;height:22px}
 .tlb{position:absolute;top:0;height:22px;min-width:8px;border-radius:6px;box-sizing:border-box;padding:0}
 .tlb[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:2px}
@@ -752,7 +755,7 @@ function dayStatsRaw(date) {
   es.forEach(e => {
     const d = e.d || {};
     if (has(e, 'pain') && num(d.pain?.v)) pains.push(d.pain.v);
-    if (has(e, 'sym')) (d.sym || []).forEach(s => { if (num(s.sev)) sevs.push(s.sev); });
+    if (has(e, 'sym')) (d.sym || []).forEach(s => { const pv = symPts(e, s).filter(p => lmDate(p[0]) === e.date).map(p => p[1]); if (pv.length) sevs.push(Math.max(...pv)); else if (num(s.sev)) sevs.push(s.sev); });
     if (has(e, 'water')) water += +d.water?.cups || 0;
     if (has(e, 'wake') && num(d.wake?.level)) rested.push(d.wake.level);
     if (num(e.wx?.p)) press.push(e.wx.p);
@@ -764,7 +767,7 @@ function summary(e) {
   const d = e.d || {}, parts = [];
   for (const [c] of CATS) {
     if (!has(e, c)) continue; const v = d[c] || {}; let t = '';
-    if (c === 'sym') t = (d.sym || []).map(s => s.name + (num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (isOpen(s) ? ', still going' : s.brief ? ', came and went' : num(s.end) ? ', lasted ' + durText(symDur(e, s)) : '') + ((s.worse || []).length ? ', worse with ' + s.worse.join(', ').toLowerCase() : '')).join(' · ');
+    if (c === 'sym') t = (d.sym || []).map(s => s.name + (trailText(e, s) ? ' ' + trailText(e, s) : num(s.sev) ? ' ' + s.sev : '') + (s.area ? ' (' + s.area + ')' : '') + (auraText(s) ? ' – ' + auraText(s) : '') + (wakeWord(s) ? ', ' + wakeWord(s) : '') + (isOpen(s) ? ', still going' : s.brief ? ', came and went' : num(s.end) ? ', lasted ' + (s.wake === 'with' ? 'at least ' : '') + durText(symDur(e, s)) : '') + ((s.worse || []).length ? ', worse with ' + s.worse.join(', ').toLowerCase() : '')).join(' · ');
     if (c === 'pain') t = 'Pain ' + v.v + '/10' + (v.area ? ' (' + v.area + ')' : '');
     if (c === 'food') t = [foodItems(v).map(x => x.text.trim()).join(', '), (v.tags || []).join(', ')].filter(Boolean).join(' · ');
     if (c === 'supp') t = suppItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ')).join(', ');
@@ -866,6 +869,14 @@ const sevCol = v => !num(v) ? '#7A8792' : v >= 7 ? '#B42318' : v >= 4 ? '#D9650B
 function durText(m, short) { if (!num(m)) return '–'; m = Math.max(0, Math.round(m)); if (short && m >= 1440) { const hh = Math.round((m % 1440) / 60), dd = Math.floor(m / 1440) + (hh === 24 ? 1 : 0); return dd + ' d' + (hh && hh < 24 ? ' ' + hh + ' h' : ''); } if (m < 60) return m + ' min'; if (m < 1440) { const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' m' : ''); } const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60; if (d >= 3) { const hh = Math.round((m % 1440) / 60); return (hh === 24 ? d + 1 : d) + ' d' + (hh && hh < 24 ? ' ' + hh + ' h' : ''); } return d + ' d' + (h ? ' ' + h + ' h' : '') + (r ? ' ' + r + ' m' : ''); }
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 function lmText(x) { const d = lmDate(x), m = ((x % 1440) + 1440) % 1440, t = todayId(), p = parse(d); return (d === t ? 'today ' : d === addDays(t, -1) ? 'yesterday ' : d === addDays(t, 1) ? 'tomorrow ' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.getDay()] + ' ' + (d < addDays(t, -6) || d > t ? MON[p.getMonth()].slice(0, 3) + ' ' + p.getDate() + ' ' : '')) + fmtTime(m); }
+// Severity points of one episode: the start, then each "still here" update (up to the end, if it has ended).
+function symPts(e, s) { const st = lmOf(e.date, e.min), z = isOpen(s) ? null : symEndLM(e, s); return [[st, s.sev], ...(s.ups || []).map(u => [lmFromTs(u.ts), u.sev])].filter(p => num(p[1]) && p[0] >= st && (z === null || p[0] <= z)).sort((a, b) => a[0] - b[0]); }
+function trailText(e, s) { const v = symPts(e, s).map(p => p[1]).filter((x, i, a) => !i || x !== a[i - 1]); if (v.length < 2) return ''; const w = v.length > 5 ? [v[0], Math.max(...v), v[v.length - 1]] : v; return w.join('→'); }
+function trailSVG(e, s, w = 110, h = 26) { const P = symPts(e, s); if (P.length < 2) return ''; const st = P[0][0], open = isOpen(s), z = open ? lmNow() : (symEndLM(e, s) ?? P[P.length - 1][0]), en = Math.max(z, P[P.length - 1][0], st + 1), c = sevCol(Math.max(...P.map(p => p[1])));
+  const X = t => 3 + (t - st) / (en - st) * (w - 6), Y = v => h - 3 - v / 10 * (h - 6), L = [];
+  P.forEach(([t, v], i) => { if (i) L.push(X(t).toFixed(1) + ',' + Y(P[i - 1][1]).toFixed(1)); L.push(X(t).toFixed(1) + ',' + Y(v).toFixed(1)); }); L.push(X(en).toFixed(1) + ',' + Y(P[P.length - 1][1]).toFixed(1));
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polygon points="' + X(st).toFixed(1) + ',' + (h - 3) + ' ' + L.join(' ') + ' ' + X(en).toFixed(1) + ',' + (h - 3) + '" fill="' + c + '" fill-opacity=".14"/><polyline points="' + L.join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>' + P.map(([t, v]) => '<circle cx="' + X(t).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.5" fill="' + c + '"/>').join('') + (open ? '<line x1="' + (w - 3) + '" x2="' + (w - 3) + '" y1="2" y2="' + (h - 2) + '" stroke="' + c + '" stroke-dasharray="2 2"/>' : '') + '</svg>'; }
+const wakeWord = s => s.wake === 'with' ? 'woke up with it' : s.wake === 'woke' ? 'woke me up' : '';
 function symState(s) { return s.brief ? 'brief' : num(s.end) ? 'ended' : s.open ? 'open' : ''; }
 function symRef(k) { if (!k) return null; const [id, i] = String(k).split('|'), e = store.entries[id], s = e?.d?.sym?.[+i]; return s ? { e, s, i: +i } : null; }
 function openSyms() { const now = lmNow(), out = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach((s, i) => { if (isOpen(s) && lmOf(e.date, e.min) <= now) out.push({ e, s, i }); })); return out.sort((a, b) => lmOf(a.e.date, a.e.min) - lmOf(b.e.date, b.e.min)); }
@@ -880,13 +891,13 @@ function ago(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1
 function entCard(e, showDate) {
   const p = summary(e), b = badge(e);
   const kind = p.map(x => x.c === 'sym' && (e.d.sym || []).length > 1 ? (e.d.sym.length + ' symptoms') : CNAME[x.c]).join(' · ').toUpperCase();
-  return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="bd" style="display:flex;flex-direction:column;gap:2px"><span class="k">' + (showDate ? parse(e.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' : '') + fmtTime(e.min) + ' · ' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span>' + (ctxHas(e.ctx) ? '<span class="cx">' + esc(ctxText(e.ctx)) + '</span>' : '') + (e.wx ? '<span class="wx">' + esc(wxLine(e.wx)) + '</span>' : '') + '</span>' + (b === null ? '' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
+  return '<button class="ent" data-a="edit" data-v="' + esc(e.id) + '"><span class="bd" style="display:flex;flex-direction:column;gap:2px"><span class="k">' + (showDate ? parse(e.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' : '') + fmtTime(e.min) + ' · ' + esc(kind) + '</span><span class="tx">' + esc(p.map(x => x.t).filter(Boolean).join(' · ')) + '</span>' + (has(e, 'sym') ? (e.d.sym || []).map(s => { const g = trailSVG(e, s); const pv = symPts(e, s).map(p => p[1]); return g ? '<span class="sv">' + g + '<span>' + esc(s.name) + ' · peak ' + Math.max(...pv) + (isOpen(s) ? ' · now ' + pv[pv.length - 1] : ' · ended at ' + pv[pv.length - 1]) + '</span></span>' : ''; }).join('') : '') + (ctxHas(e.ctx) ? '<span class="cx">' + esc(ctxText(e.ctx)) + '</span>' : '') + (e.wx ? '<span class="wx">' + esc(wxLine(e.wx)) + '</span>' : '') + '</span>' + (b === null ? '' : '<span class="bg" style="background:' + TINT[b] + '">' + b + '</span>') + '</button>';
 }
 function entRow(e, showDate, swipe) {
   const c = e.cats[0] || 'note';
   return '<div class="trow">' + cic(c) + (swipe ? '<div class="swr"><div class="act"><button data-a="swRepeat" data-v="' + esc(e.id) + '" style="background:#0F766E">Repeat</button><button data-a="swDelete" data-v="' + esc(e.id) + '" style="background:#B42318">Delete</button></div>' + entCard(e, showDate) + '</div>' : entCard(e, showDate)) + '</div>';
 }
-function badge(e) { const d = e.d || {}, v = []; if (has(e, 'pain') && num(d.pain?.v)) v.push(d.pain.v); if (has(e, 'sym')) (d.sym || []).forEach(s => num(s.sev) && v.push(s.sev)); return v.length ? Math.max(...v) : null; }
+function badge(e) { const d = e.d || {}, v = []; if (has(e, 'pain') && num(d.pain?.v)) v.push(d.pain.v); if (has(e, 'sym')) (d.sym || []).forEach(s => { const pv = symPts(e, s).map(p => p[1]); if (pv.length) v.push(Math.max(...pv)); else if (num(s.sev)) v.push(s.sev); }); return v.length ? Math.max(...v) : null; }
 
 let toastT;
 let undoFn = null;
@@ -953,7 +964,7 @@ function renderToday() {
   const past = all().map(tsOf).filter(x => x <= Date.now() + 60000), last = past.length ? Math.max(...past) : null;
   $('tLast').innerHTML = cur === t ? '<span>' + (last ? 'Last entry ' + ago(last) : 'No entries yet') + '</span><span style="display:flex;gap:14px"><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:700;min-height:36px">Timeline</button><button data-a="sheet" data-v="rem" style="color:var(--teal);font-weight:700;min-height:36px">Reminders</button></span>' : '';
   renderQuick();
-  renderRem(); renderTest(); renderDoing(); renderOngoing();
+  renderRem(); renderMorn(); renderTest(); renderDoing(); renderOngoing();
   renderMedsToday();
   renderTodo();
   renderCheckin();
@@ -1072,7 +1083,7 @@ function renderOngoing() {
     const k = esc(e.id + '|' + i), sv = symNowSev(s), col = sevCol(sv), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s);
     return '<div class="card og" style="border-left-color:' + col + '">'
       + (stale ? '<div class="ogq">Open for ' + durText(now - st, 1) + '. Is it still going?</div>' : '')
-      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">since ' + esc(lmText(st)) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + (actsAt(st).length ? ' · started during ' + esc(actsAt(st).join(', ').toLowerCase()) : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
+      + '<button class="ogt" data-a="ep" data-v="' + k + '" aria-label="' + esc(s.name) + ', going for ' + durText(now - st, 1) + '. Open details"><span style="flex:1;min-width:0"><b class="ogn">' + esc(s.name) + '</b><span class="ogd">Going for ' + durText(now - st, 1) + '</span><span class="ogs">' + (s.wake === 'with' ? 'since you woke ' + esc(lmText(st).replace(/^today /, 'at ')) : 'since ' + esc(lmText(st))) + (num(pk) && pk !== sv ? ' · peak ' + pk : '') + (actsAt(st).length ? ' · started during ' + esc(actsAt(st).join(', ').toLowerCase()) : '') + '</span></span>' + sparkSVG(s, col) + (num(sv) ? '<span class="ogv" style="color:' + sevTxt(sv) + '">now ' + sv + '</span>' : '') + '</button>'
       + '<div class="ogb">' + (stale ? '<button class="chip" data-a="ogYes" data-v="' + k + '">Yes, still going</button><button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ It ended</button>' : '<button class="chip og1" data-a="ogEnd" data-v="' + k + '">⏹ Ended</button><button class="chip" data-a="ogUp" data-v="' + k + '">Still here · update</button>') + '</div>'
       + '<button class="ogl" data-a="ogEarlier" data-v="' + k + '">Ended earlier? Set the day and time ›</button></div>';
   }).join('');
@@ -1124,7 +1135,7 @@ function epChart(e, s, st, end, open) {
 function epHTML() {
   const r = symRef(epRef); if (!r) return '<p class="msg">This symptom was removed.</p>';
   const { e, s } = r, k = esc(epRef), st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), end = open ? Math.max(st, lmNow()) : z, pk = symPeak(s);
-  let h = '<div class="card box"><b style="font-size:21px">' + esc(s.name) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
+  let h = '<div class="card box"><b style="font-size:21px">' + esc(s.name) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + (wakeWord(s) ? esc(cap(wakeWord(s))) + ' · ' : '') + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
   if (end !== null && end > st) h += '<div class="card box"><h3 style="font-size:15px">How bad, over time</h3>' + epChart(e, s, st, end, open) + '</div>';
   const rows = [[st, 'Started' + (num(s.sev) ? ' · ' + s.sev : '') + (ctxHas(e.ctx) ? ' · ' + ctxText(e.ctx) : '')]];
   (s.ups || []).forEach(u => { const t = lmFromTs(u.ts); if (open || z === null || t <= z) rows.push([t, (num(u.sev) ? 'Still here · ' + u.sev : 'Still going') + ((u.worse || []).length ? ' · worse with ' + u.worse.join(', ').toLowerCase() : '')]); });
@@ -1162,12 +1173,12 @@ function tlChart(R, print) {
   if (now < Z && now > A) bg.push('<i style="left:' + P(now) + '%;right:0;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--soft) 4px 6px);opacity:.7"></i>');
   if (now >= A && now <= Z) bg.push('<i style="left:' + P(now) + '%;width:2px;background:#B42318"></i>');
   const bar = x => { const c = sevCol(x.peak), l = P(x.st), w = Math.max(0, P(x.en) - l).toFixed(2), lab = x.s.name + ', ' + cap(lmText(x.st)) + ', ' + (x.open ? 'still going' : x.pt ? (x.s.brief ? 'came and went' : 'no end time') : 'lasted ' + durText(x.en - x.st)) + (num(x.peak) ? ', peak ' + x.peak : '');
-    const st = 'left:' + l + '%;width:' + w + '%;background:' + (x.open ? 'linear-gradient(90deg,' + c + ' 70%,' + c + '40)' : x.pt ? 'transparent' : c) + ';border:' + (x.open ? '2px dashed ' + c : x.pt ? '3px solid ' + c : '0') + (x.pt ? ';border-radius:50%;width:12px;min-width:12px;height:12px;top:5px;margin-left:-6px' : '');
+    const st = 'left:' + l + '%;width:' + w + '%;background:' + (x.open ? 'linear-gradient(90deg,' + (x.s.wake === 'with' ? c + '40,' + c + ' 12px,' : '') + c + ' 70%,' + c + '40)' : x.pt ? 'transparent' : x.s.wake === 'with' ? 'linear-gradient(90deg,' + c + '40,' + c + ' 12px)' : c) + ';border:' + (x.open ? '2px dashed ' + c : x.pt ? '3px solid ' + c : '0') + (x.pt ? ';border-radius:50%;width:12px;min-width:12px;height:12px;top:5px;margin-left:-6px' : '');
     return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="' + esc(x.k) + '" aria-pressed="' + (tlSel === x.k) + '" aria-label="' + esc(lab) + '" style="' + st + '"></button>'; };
   let h = '<div class="tlax">' + ax.join('') + '</div><div class="tlg"><div class="tlbg">' + bg.join('') + '</div>'
-    + names.map(n => '<div class="tlr"><div class="nm">' + esc(n) + '</div><div class="tr">' + by[n].sort((p, q) => q.en - q.st - (p.en - p.st)).map(bar).join('') + '</div></div>').join('');
+    + names.map(n => '<div class="tlr"><div class="nm" title="' + esc(n) + '">' + esc(n) + '</div><div class="tr">' + by[n].sort((p, q) => q.en - q.st - (p.en - p.st)).map(bar).join('') + '</div></div>').join('');
   if (AC.length) { const by2 = {}; AC.forEach(a => (by2[a.key] = by2[a.key] || []).push(a)); const keys = Object.keys(by2).sort((p, q) => by2[q].length - by2[p].length).slice(0, 6);
-    h += '<div style="font-size:11px;font-weight:800;color:#15803D;letter-spacing:.05em;margin:6px 0 0;border-top:1px dashed var(--line);padding-top:6px">ACTIVITIES</div>' + keys.map(k => '<div class="tlr" style="height:34px"><div class="nm" style="color:light-dark(#14532D,#86EFAC)">' + esc(by2[k][0].name) + '</div><div class="tr" style="top:9px;height:16px">' + by2[k].map(a => { const st = 'left:' + P(a.st) + '%;width:' + Math.max(0, P(a.en) - P(a.st)).toFixed(2) + '%;height:16px;min-width:6px;background:' + (a.open ? 'repeating-linear-gradient(90deg,#15803D 0 6px,#15803D80 6px 9px)' : a.int === 'Hard' ? '#14532D' : a.int === 'Moderate' ? '#166534' : '#22A05A');
+    h += '<div style="font-size:11px;font-weight:800;color:#15803D;letter-spacing:.05em;margin:6px 0 0;border-top:1px dashed var(--line);padding-top:6px">ACTIVITIES</div>' + keys.map(k => '<div class="tlr" style="height:34px"><div class="nm" title="' + esc(by2[k][0].name) + '" style="color:light-dark(#14532D,#86EFAC)">' + esc(by2[k][0].name) + '</div><div class="tr" style="top:9px;height:16px">' + by2[k].map(a => { const st = 'left:' + P(a.st) + '%;width:' + Math.max(0, P(a.en) - P(a.st)).toFixed(2) + '%;height:16px;min-width:6px;background:' + (a.open ? 'repeating-linear-gradient(90deg,#15803D 0 6px,#15803D80 6px 9px)' : a.int === 'Hard' ? '#14532D' : a.int === 'Moderate' ? '#166534' : '#22A05A');
       return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="a:' + esc(a.e.id) + '" aria-pressed="' + (tlSel === 'a:' + a.e.id) + '" aria-label="' + esc(a.name + ', ' + cap(lmText(a.st)) + ', ' + (a.open ? 'still going' : durText(a.en - a.st))) + '" style="' + st + '"></button>'; }).join('') + '</div></div>').join(''); }
   if (meta.tlMed !== false) { const md = medsBetween(A, Z); if (md.length) h += '<div class="tlr" style="height:30px;border-top:1px dashed var(--line)"><div class="nm" style="color:#7C3AED">Medicine</div><div class="tr" style="top:4px">' + md.map(m => '<i class="tlmd" style="left:' + P(m.lm) + '%" title="' + esc(m.name) + '"></i>').join('') + '</div></div>'; }
   h += '</div>' + (more > 0 ? '<p class="msg" style="margin-top:6px">+ ' + more + ' more symptom' + (more > 1 ? 's' : '') + ' not shown</p>' : '');
@@ -1189,7 +1200,7 @@ function tlHTML() {
   h += '<div class="card box" style="margin-top:12px"><h3 style="display:flex;justify-content:space-between;align-items:baseline">How long they last<span style="font-size:12px;color:var(--mut);font-weight:700">last 90 days</span></h3>';
   if (!D.length) h += '<p class="msg">Once a symptom has ended at least twice, its usual length shows here.</p>';
   else { const mx = Math.max(...D.map(x => x.max)), M = [60, 180, 360, 720, 1440, 2880, 4320, 10080, 20160].find(v => v >= mx) || mx, Q = v => (Math.min(v, M) / M * 100).toFixed(1);
-    h += D.map(x => { const c = sevCol(5); return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b>' + esc(x.n) + '</b><span style="color:var(--mut);font-weight:600;text-align:right">usually <b style="color:var(--ink)">' + durText(x.med, 1) + '</b> · longest ' + durText(x.max, 1) + '</span></div><div style="position:relative;height:10px;background:var(--soft);border-radius:5px;margin-top:5px"><div style="position:absolute;left:' + Q(x.lo) + '%;width:' + Math.max(1, Q(x.hi) - Q(x.lo)) + '%;height:10px;border-radius:5px;background:' + c + ';opacity:.35"></div><div style="position:absolute;left:' + Q(x.med) + '%;width:4px;margin-left:-2px;height:14px;top:-2px;border-radius:2px;background:' + c + '"></div></div></div>'; }).join('')
+    h += D.map(x => { const c = sevCol(5); return '<div style="margin-bottom:12px"><div style="font-size:14px"><b style="display:block;overflow-wrap:anywhere">' + esc(x.n) + '</b><span style="display:block;color:var(--mut);font-weight:600">usually <b style="color:var(--ink)">' + durText(x.med, 1) + '</b> · longest ' + durText(x.max, 1) + ' · ' + x.c + ' times</span></div><div style="position:relative;height:10px;background:var(--soft);border-radius:5px;margin-top:5px"><div style="position:absolute;left:' + Q(x.lo) + '%;width:' + Math.max(1, Q(x.hi) - Q(x.lo)) + '%;height:10px;border-radius:5px;background:' + c + ';opacity:.35"></div><div style="position:absolute;left:' + Q(x.med) + '%;width:4px;margin-left:-2px;height:14px;top:-2px;border-radius:2px;background:' + c + '"></div></div></div>'; }).join('')
       + '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:700"><span>0</span><span>' + durText(M / 2) + '</span><span>' + durText(M) + '</span></div><p class="msg" style="margin-top:8px;font-size:13px">Light band = the middle half of episodes. Tick = typical. Based on ' + D.reduce((a, x) => a + x.c, 0) + ' ended episodes. Ones still going count once they end.</p>'; }
   return h + '</div>';
 }
@@ -1198,7 +1209,7 @@ function rpEpisodes(A) {
   const tracked = E.filter(x => x.open || !x.pt || x.s.brief); if (!tracked.length) return '';
   const f = x => { const d = lmDate(x); return parse(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + fmtTime(((x % 1440) + 1440) % 1440); };
   return '<h2>Symptom episodes</h2><div class="tlc" style="border:1px solid #ccc;border-radius:10px;margin-bottom:10px;--lw:110px">' + tlChart(R, true) + '</div><table class="tbl"><thead><tr><th>Symptom</th><th>Started</th><th>Ended</th><th class="n">Lasted</th><th class="n">Peak</th></tr></thead><tbody>'
-    + tracked.slice(0, 60).map(x => '<tr><td>' + esc(x.s.name) + '</td><td>' + f(x.st) + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
+    + tracked.slice(0, 60).map(x => '<tr><td>' + esc(x.s.name) + '</td><td>' + f(x.st) + (x.s.wake === 'with' ? ' (on waking)' : x.s.wake === 'woke' ? ' (woke me)' : '') + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
 }
 
 /* ================= activities: start/stop, what made it worse, what comes before it, tests ================= */
@@ -1276,7 +1287,7 @@ function actDetailHTML(e) {
 const WIN = [['during', 'During'], ['after', '0–6 h'], ['next', 'Next day']];
 function actAnalysis(A, sym) {
   const a0 = lmOf(A.start, 0), z0 = lmOf(A.end, 1440), now = lmNow();
-  const on = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { if (s.name === sym) on.push(lmOf(e.date, e.min)); })); on.sort((a, b) => a - b);
+  const on = []; all().forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { if (s.name === sym && s.wake !== 'with') on.push(lmOf(e.date, e.min)); })); on.sort((a, b) => a - b);
   const hasOn = (p, q) => { let lo = 0, hi = on.length; while (lo < hi) { const m = (lo + hi) >> 1; if (on[m] < p) lo = m + 1; else hi = m; } return lo < on.length && on[lo] <= q; };
   const S = {}; actList(a0, z0).forEach(x => { if (x.name === 'Activity' || x.st < a0) return; (S[x.key] = S[x.key] || { name: x.name, ss: [] }).ss.push(x); });
   const ctl = all().filter(e => { const t = lmOf(e.date, e.min); return t >= a0 && t <= z0 && !has(e, 'act') && !(has(e, 'sym') && (e.d.sym || []).some(s => s.name === sym)); }).map(e => lmOf(e.date, e.min));
@@ -1519,6 +1530,27 @@ function rpMedList(A) {
   return h;
 }
 
+/* ================= mornings: waking up with symptoms ================= */
+function renderMorn() {
+  const el = $('tMorn'), t = todayId(), m = nowMin();
+  const asked = (meta.mornAsk || {})[t], logged = all().some(e => e.date === t && has(e, 'sym') && (e.d.sym || []).some(s => s.wake === 'with'));
+  if (cur !== t || m < 240 || m >= 720 || asked || logged || !shownCats().includes('sym')) { el.innerHTML = ''; return; }
+  const lw = lastWakeLM();
+  el.innerHTML = '<div class="card" style="padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px"><b style="font-size:17px">Good morning. Did you wake up with any symptoms?</b>' + (lw !== null ? '<span class="msg" style="margin:0">You woke up at ' + esc(lmText(lw).replace('today ', '')) + '.</span>' : '') + '<div class="ogb"><button class="chip" data-a="mornNo">No, I’m fine</button><button class="chip og1" data-a="mornYes">Yes, log them</button></div></div>';
+}
+function startWakeSyms() { const lw = lastWakeLM(); cur = todayId(); openEditor(null, 'sym'); draft.wakeWith = true; if (lw !== null) { draft.date = lmDate(lw); draft.min = ((lw % 1440) + 1440) % 1440; draft.keepDay = true; setWheel(); syncWhen(); } openPicker(); }
+function wakeCardHTML(A) {
+  const mornings = {}, woke = {}; all().forEach(e => { if (!has(e, 'sym') || e.date < A.start || e.date > A.end) return; (e.d.sym || []).forEach(s => { if (s.wake === 'with') (mornings[e.date] = mornings[e.date] || new Set()).add(s.name); if (s.wake === 'woke') woke[s.name] = (woke[s.name] || 0) + 1; }); });
+  const days = Object.keys(mornings); if (days.length < 2 && !Object.keys(woke).length) return '';
+  const by = {}; days.forEach(d => mornings[d].forEach(n => by[n] = (by[n] || 0) + 1));
+  const sl = sleepByNight(), withH = days.map(d => sl[addDays(d, -1)]).filter(num), other = Object.keys(sl).filter(n => n >= addDays(A.start, -1) && n < A.end && !mornings[addDays(n, 1)]).map(n => sl[n]).filter(num);
+  let h = '<div class="card box"><h3>Waking up with symptoms</h3>';
+  if (days.length) h += '<p style="margin:0 0 6px;font-size:15px">On <b>' + days.length + '</b> morning' + (days.length > 1 ? 's' : '') + ' in this period: ' + esc(Object.entries(by).sort((a, b) => b[1] - a[1]).map(([n, k]) => n + ' ' + k + '×').join(', ')) + '.</p>';
+  if (withH.length >= 2 && other.length >= 2) { const a = withH.reduce((x, y) => x + y, 0) / withH.length / 60, b = other.reduce((x, y) => x + y, 0) / other.length / 60; h += '<p class="msg" style="margin:0 0 6px">Sleep the night before: <b style="color:var(--ink)">' + r1(a) + ' h</b> on those mornings vs <b style="color:var(--ink)">' + r1(b) + ' h</b> on other nights' + (Math.abs(a - b) >= 0.5 ? ' (' + (a < b ? 'shorter' : 'longer') + ')' : '') + '.</p>'; }
+  if (Object.keys(woke).length) h += '<p class="msg" style="margin:0">Woke you up during the night: ' + esc(Object.entries(woke).map(([n, k]) => n + ' ' + k + '×').join(', ')) + '.</p>';
+  return h + '</div>';
+}
+
 /* ================= arrange category tiles: long-press, then drag (like the iPhone Home Screen) ================= */
 let arranging = false, lpT = 0, lpP = null, drag = null, eatClick = false;
 let btnOpen = 'cats';
@@ -1670,7 +1702,7 @@ function analyzeRaw(days) {
   const stats = dayIds.map(id => ({ id, ...dayStats(id) }));
   const logged = stats.filter(s => s.n).length;
   const symCount = {};
-  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [], items: [] }).n++; symCount[k].items.push({ t: tsOf(e), sev: s.sev }); { const dd = symDur(e, s); if (dd !== null) symCount[k].dur.push(dd); } if (num(s.sev)) symCount[k].sev.push(s.sev); symCount[k].times.push(tsOf(e)); }));
+  es.forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(s => { const k = s.name; (symCount[k] = symCount[k] || { n: 0, sev: [], times: [], dur: [], items: [] }).n++; symCount[k].items.push({ t: tsOf(e), sev: s.sev }); { const dd = symDur(e, s); if (dd !== null) symCount[k].dur.push(dd); } if (num(s.sev)) symCount[k].sev.push(s.sev); if (s.wake !== 'with') symCount[k].times.push(tsOf(e)); }));
   const meds = {}, eff = {};
   es.forEach(e => { const r = e.d?.med?.relief; if (has(e, 'med') && r?.effect) medItems(e.d.med).forEach(it => { const k = it.name.trim(); const x = eff[k] = eff[k] || { n: 0, better: 0, pains: [] }; x.n++; if (r.effect === 'Better') x.better++; if (num(r.pain)) x.pains.push(r.pain); }); });
   es.forEach(e => { if (has(e, 'med')) medItems(e.d.med).forEach(it => { const k = it.name.trim(); meds[k] = (meds[k] || 0) + 1; }); if (has(e, 'supp')) suppItems(e.d.supp).forEach(it => { const k = it.name.trim() + ' (supplement)'; meds[k] = (meds[k] || 0) + 1; }); });
@@ -1741,6 +1773,7 @@ function renderIns() {
   }
   h += ctxCardHTML(A);
   h += actCardHTML(A);
+  h += wakeCardHTML(A);
   { const S = auraStats(A); if (S.n || S.help.length) h += '<div class="card box"><h3>' + (S.n ? 'Visual migraines' : 'What helped') + '</h3>' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
   if (A.adh.length) h += '<div class="card box"><h3>Medicines on schedule</h3>' + adhTable(A.adh) + '</div>';
   if (vitTable(A.vit)) h += '<div class="card box"><h3>Vitals</h3>' + vitTable(A.vit) + '</div>';
@@ -2272,7 +2305,7 @@ function syncWhen() {
   const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = draft.min < 720 ? addDays(draft.date, -1) : draft.date; if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
 function openEditor(e, cat, fav) {
-  arranging = false; prefEd = {}; wtHtEdit = false;
+  arranging = false; prefEd = {}; wtHtEdit = false; symUpForm = null;
   if (e) draft = JSON.parse(JSON.stringify(e));
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
@@ -2334,7 +2367,7 @@ function renderSecs() {
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + (c === 'sym' ? '<button data-a="pick">+ Add symptom</button>' : '') + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symDurHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symWakeHTML(s, i) + symDurHTML(s, i) + symChangesHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Tap <b>+ Add symptom</b> to choose one or more.</p>';
     if (c === 'pain') h += '<span class="fl" style="font-size:13px">Overall pain right now</span>' + scale('pain.v', v.v) + '<label class="fl">Body area (optional)<select data-f="pain.area">' + opt(AREAS, v.area, 'Choose a body area') + '</select></label>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
@@ -2386,7 +2419,7 @@ function renderSecs() {
         + '<div id="wtBmi">' + wtBmiHTML() + '</div></div>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="fl">Body fat (optional)<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="wt.fat" data-num="1" value="' + (num(v.fat) ? v.fat : '') + '"><span class="msg">%</span></span></label><label class="fl">Waist (optional)<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="wt.waist" data-num="1" value="' + (num(v.waist) ? v.waist : '') + '"><span class="msg">' + (u === 'kg' ? 'cm' : 'in') + '</span></span></label></div>';
     }
-    if (c === 'wake') h += '<span class="fl" style="font-size:13px">How did you feel after waking up?</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">' + REST.map((l, i) => '<button data-a="set" data-f="wake.level" data-v="' + (i + 1) + '" aria-pressed="' + (v.level === i + 1) + '" style="min-height:64px;border-radius:12px;border:1.5px solid ' + (v.level === i + 1 ? '#0F766E' : 'var(--line2)') + ';background:' + (v.level === i + 1 ? '#0F766E' : 'var(--card)') + ';color:' + (v.level === i + 1 ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px"><b style="font-size:18px">' + (i + 1) + '</b><span style="font-size:11px;font-weight:700;line-height:1.15;text-align:center">' + l + '</span></button>').join('') + '</div>' + txt('wake.note', v.note, 'Anything else? (optional)', null, 'e.g. groggy, stiff, woke with headache');
+    if (c === 'wake') h += '<button class="chip" data-a="wakeSym" style="align-self:flex-start;margin-bottom:4px">🛏 Woke up with a symptom? Add it</button><span class="fl" style="font-size:13px">How did you feel after waking up?</span><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">' + REST.map((l, i) => '<button data-a="set" data-f="wake.level" data-v="' + (i + 1) + '" aria-pressed="' + (v.level === i + 1) + '" style="min-height:64px;border-radius:12px;border:1.5px solid ' + (v.level === i + 1 ? '#0F766E' : 'var(--line2)') + ';background:' + (v.level === i + 1 ? '#0F766E' : 'var(--card)') + ';color:' + (v.level === i + 1 ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px"><b style="font-size:18px">' + (i + 1) + '</b><span style="font-size:11px;font-weight:700;line-height:1.15;text-align:center">' + l + '</span></button>').join('') + '</div>' + txt('wake.note', v.note, 'Anything else? (optional)', null, 'e.g. groggy, stiff, woke with headache');
     if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + five('Fearful', 'mood.fear', v.fear) + five('Anxious', 'mood.anx', v.anx) + '</div><p class="msg">1 = very low, 5 = very high</p>';
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
@@ -2402,6 +2435,28 @@ function renderSecs() {
   }
   $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
 }
+let symUpForm = null;
+function symChangesHTML(s, i) {
+  const U = (s.ups || []).map((u, j) => ({ u, j })).filter(x => num(x.u.sev)).sort((a, b) => a.u.ts - b.u.ts), st = lmOf(draft.date, draft.min);
+  let h = '<span class="fl" style="font-size:13px">How bad over time</span><div style="display:flex;flex-direction:column;gap:4px">'
+    + '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="width:118px;color:var(--mut);font-weight:700">' + esc(cap(lmText(st))) + '</span><b style="flex:1">' + (num(s.sev) ? 'Started at ' + s.sev : 'Start (set how bad above)') + '</b></div>'
+    + U.map(({ u, j }) => '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="width:118px;color:var(--mut);font-weight:700">' + esc(cap(lmText(lmFromTs(u.ts)))) + '</span><b style="flex:1;color:' + sevTxt(u.sev) + '">' + u.sev + ((u.worse || []).length ? ' <span style="font-weight:600;color:var(--mut)">· worse with ' + esc(u.worse.join(', ').toLowerCase()) + '</span>' : '') + '</b><button class="bkx" data-a="symUpDel" data-v="' + i + '|' + j + '" aria-label="Remove this change" style="min-width:40px;min-height:40px">✕</button></div>').join('') + '</div>';
+  if (symUpForm && symUpForm.i === i) { const f = symUpForm;
+    h += '<div class="card" style="background:var(--soft);box-shadow:none;padding:10px;display:flex;flex-direction:column;gap:8px"><div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px"><label class="fl">Day<input class="in" type="date" data-uf="date" value="' + esc(f.date) + '"></label><label class="fl">Time<input class="in" type="time" data-uf="time" value="' + pad(Math.floor(f.min / 60)) + ':' + pad(f.min % 60) + '"></label></div>'
+      + '<span class="fl" style="font-size:13px">How bad then?</span><div class="scale">' + TINT.map((c, k) => '<button data-a="symUpSev" data-v="' + k + '" style="background:' + c + '" aria-pressed="' + (f.sev === k) + '" aria-label="' + k + '">' + k + '</button>').join('') + '</div>'
+      + '<div style="display:flex;gap:8px"><button class="btn ghost" data-a="symUpCancel" style="flex:1">Cancel</button><button class="btn" data-a="symUpAdd" style="flex:1">Add</button></div></div>'; }
+  else h += '<button class="chip" data-a="symUpNew" data-v="' + i + '" style="align-self:flex-start;border-style:dashed;color:var(--teal)">+ Add a change in how bad it was</button>';
+  return h;
+}
+function symWakeHTML(s, i) {
+  const w = s.wake || '';
+  let h = '<span class="fl" style="font-size:13px">How it started</span><div class="chips">' + [['', 'Came on'], ['with', '🛏 Woke up with it'], ['woke', '⏰ It woke me up']].map(([k, l]) => '<button class="chip" data-a="symWake" data-f="' + i + '" data-v="' + k + '" aria-pressed="' + (w === k) + '">' + l + '</button>').join('') + '</div>';
+  if (w === 'with') { const lw = lastWakeLM(); h += '<p class="msg" style="margin-top:-2px">Logged at the time you woke up' + (lw !== null && lw === lmOf(draft.date, draft.min) ? ' (' + esc(lmText(lw)) + ')' : '') + '. It may have started earlier while you slept, so lengths show as “at least”.' + (lw !== null && lw !== lmOf(draft.date, draft.min) ? ' <button data-a="symWakeTime" style="color:var(--teal);font-weight:800;text-decoration:underline">Use your wake-up time · ' + esc(lmText(lw)) + '</button>' : '') + '</p>'; }
+  if (w === 'woke') h += '<p class="msg" style="margin-top:-2px">Set the time at the top to when it woke you. It counts as a night waking caused by a symptom.</p>';
+  return h;
+}
+// The most recent time you woke up: the end of a sleep entry, or a "Waking up" entry, within the last 18 hours.
+function lastWakeLM() { const now = lmNow(); let best = null; all().forEach(e => { let t = null; if (has(e, 'sleep') && sleepKind(e.d.sleep) === 'night') { const sg = segsAbs(e); if (sg.length) t = sg[sg.length - 1][1]; } else if (has(e, 'wake')) t = lmOf(e.date, e.min); if (t !== null && t <= now && now - t < 1080 && (best === null || t > best)) best = t; }); return best; }
 function symDurHTML(s, i) {
   const st = symState(s);
   let h = '<span class="fl" style="font-size:13px">How long?</span><div class="seg3 dur3" role="group" aria-label="How long">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came and went']].map(([k, ic, l]) => '<button data-a="symState" data-f="' + i + '" data-v="' + k + '" aria-pressed="' + (st === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>';
@@ -2597,7 +2652,8 @@ $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.ke
 
 async function closeEditor() { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; }
 
-$('ed').addEventListener('change', e => { const hk = e.target.dataset?.ht; if (hk && draft) { let cm = null; if (hk === 'cm') cm = +e.target.value; else { const ft = +($('edSecs').querySelector('[data-ht=ft]')?.value || 0), inch = +($('edSecs').querySelector('[data-ht=in]')?.value || 0); cm = (ft * 12 + inch) * 2.54; } if (cm > 80 && cm < 260) { store.profile.heightCm = Math.round(cm * 10) / 10; persist(); wtLive(); } return; }
+$('ed').addEventListener('change', e => { const uf = e.target.dataset?.uf; if (uf && symUpForm) { if (uf === 'date') symUpForm.date = e.target.value || symUpForm.date; else { const [h2, m2] = (e.target.value || '').split(':').map(Number); if (num(h2)) symUpForm.min = h2 * 60 + (m2 || 0); } return; }
+  const hk = e.target.dataset?.ht; if (hk && draft) { let cm = null; if (hk === 'cm') cm = +e.target.value; else { const ft = +($('edSecs').querySelector('[data-ht=ft]')?.value || 0), inch = +($('edSecs').querySelector('[data-ht=in]')?.value || 0); cm = (ft * 12 + inch) * 2.54; } if (cm > 80 && cm < 260) { store.profile.heightCm = Math.round(cm * 10) / 10; persist(); wtLive(); } return; }
   const di = e.target.dataset?.it; if (!di || !draft) return; const [c, i, k] = di.split('|'), it = draft.d[c]?.items[+i]; if (!it) return; const val = e.target.value.trim(); if (k === 'str') { const n = val.replace(',', '.'); if (n === '' || !num(+n)) delete it.str; else it.str = n; } else it[k] = val; dirty = true; bkUpd(c); });
 $('ed').addEventListener('input', e => {
   if (e.target.dataset?.it) return;
@@ -2672,7 +2728,7 @@ document.addEventListener('click', async ev => {
     case 'spT': spSel.has(v) ? spSel.delete(v) : spSel.add(v); renderPicker(); break;
     case 'spNew': { const q = $('spQ').value.trim(); if (q && !store.lists.symptoms.some(s => s.toLowerCase() === q.toLowerCase())) { store.lists.symptoms.push(q); persist(); } spSel.add(store.lists.symptoms.find(s => s.toLowerCase() === q.toLowerCase()) || q); $('spQ').value = ''; renderPicker(); break; }
     case 'spClose': $('sp').hidden = true; break;
-    case 'spAdd': if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '', open: true })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
+    case 'spAdd': if (spSel.size) { draft.d.sym = draft.d.sym || []; spSel.forEach(n => draft.d.sym.push({ name: n, sev: null, area: '', open: true, ...(draft.wakeWith ? { wake: 'with' } : {}) })); if (!draft.cats.includes('sym')) draft.cats.unshift('sym'); dirty = true; renderCats(); renderSecs(); } $('sp').hidden = true; break;
     case 'installOk': meta.installSeen = true; saveMeta(); banners(); break;
     case 'snooze': meta.snoozeUntil = Date.now() + DAY; saveMeta(); renderTodo(); break;
     case 'backup': backup(); break;
@@ -2815,6 +2871,21 @@ document.addEventListener('click', async ev => {
     case 'actSkip': { const e = store.entries[v]; if (!e) break; const copy = JSON.parse(JSON.stringify(e)); delete store.entries[v]; persist(); render(); toast('Removed ' + actName(copy), () => { store.entries[v] = copy; persist(); render(); }); break; }
     case 'asPlan': { $('as').hidden = true; cur = todayId(); openEditor(null, 'act'); draft.d.act.text = asSel; draft.d.act.intensity = asInt; draft.d.act.open = true; draft.d.act.plan = true; draft.d.act.minutes = null; const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; dirty = true; renderSecs(); setWheel(); if (typeof syncWhen === 'function') syncWhen(); break; }
     case 'remDone': remDone(v); break;
+    case 'mornNo': meta.mornAsk = meta.mornAsk || {}; meta.mornAsk[todayId()] = 'no'; Object.keys(meta.mornAsk).forEach(k => { if (k < addDays(todayId(), -14)) delete meta.mornAsk[k]; }); saveMeta(); render(); toast('Good. Have a good day.'); break;
+    case 'mornYes': meta.mornAsk = meta.mornAsk || {}; meta.mornAsk[todayId()] = 'yes'; saveMeta(); startWakeSyms(); break;
+    case 'wakeSym': { if (!draft.cats.includes('sym')) { draft.cats.push('sym'); defaults('sym'); } draft.wakeWith = true; renderCats(); renderSecs(); openPicker(); break; }
+    case 'symWake': { const x = draft.d.sym[+b.dataset.f]; if (!x) break; if (v) x.wake = v; else delete x.wake;
+      if (v === 'with' && !draft.id) { const lw = lastWakeLM(); if (lw !== null) { draft.date = lmDate(lw); draft.min = ((lw % 1440) + 1440) % 1440; setWheel(); syncWhen(); } }
+      dirty = true; renderSecs(); break; }
+    case 'symWakeTime': { const lw = lastWakeLM(); if (lw === null) break; draft.date = lmDate(lw); draft.min = ((lw % 1440) + 1440) % 1440; dirty = true; setWheel(); syncWhen(); renderSecs(); break; }
+    case 'symUpNew': { const i = +v, x = draft.d.sym[i]; if (!x) break; const st = lmOf(draft.date, draft.min), z = num(x.end) ? symEndLM(draft, x) : null, t = z !== null ? Math.round((st + z) / 2) : Math.max(st, lmNow()); symUpForm = { i, date: lmDate(t), min: ((t % 1440) + 1440) % 1440, sev: null }; renderSecs(); break; }
+    case 'symUpSev': if (symUpForm) { symUpForm.sev = +v; renderSecs(); } break;
+    case 'symUpCancel': symUpForm = null; renderSecs(); break;
+    case 'symUpAdd': { const f = symUpForm; if (!f) break; const x = draft.d.sym[f.i]; if (!x) { symUpForm = null; break; } if (!num(f.sev)) { toast('Tap how bad it was then (0–10)'); break; }
+      const t = lmOf(f.date, f.min), st = lmOf(draft.date, draft.min), z = num(x.end) ? symEndLM(draft, x) : null;
+      if (t < st) { toast('That’s before it started (' + lmText(st) + ')'); break; } if (z !== null && t > z) { toast('That’s after it ended (' + lmText(z) + ')'); break; } if (t > lmNow()) { toast('That time hasn’t happened yet'); break; }
+      const p = parse(f.date); p.setHours(Math.floor(f.min / 60), f.min % 60, 0, 0); x.ups = [...(x.ups || []), { ts: p.getTime(), sev: f.sev }].sort((a, b) => a.ts - b.ts); symUpForm = null; dirty = true; renderSecs(); break; }
+    case 'symUpDel': { const [i, j] = v.split('|').map(Number), x = draft.d.sym[i]; if (!x?.ups?.[j]) break; x.ups.splice(j, 1); if (!x.ups.length) delete x.ups; dirty = true; renderSecs(); break; }
     case 'remAt': { const [rid, d] = (draft?.remind || '').split('|'), r = store.rems.find(x => x.id === rid); if (!r) break; draft.date = d; draft.min = r.time; if (draft.d.act && !draft.d.act.open) {} dirty = true; setWheel(); syncWhen(); renderSecs(); break; }
     case 'remNow': { if (!draft) break; draft.date = todayId(); draft.min = nowMin(); dirty = true; setWheel(); syncWhen(); renderSecs(); break; }
     case 'remLater': { store.remLog[v] = { st: 'snooze', until: Date.now() + 3600000 }; persist(); render(); toast('OK, it stays here. Snoozed for an hour.'); break; }
