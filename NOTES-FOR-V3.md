@@ -130,3 +130,6 @@
 - Reminders (My data › Reminders, or Today › Reminders): once, every day or some days, at a time. They show at the top of Today; ✓ Done can log supplements, medicine, food, start an activity, or add a note automatically (with Undo). Later snoozes an hour. One-time reminders missed on their day stay until done. Can be turned off or deleted.
 - Today refreshes every minute while open, so these appear on time.
 - Fixes: stays on Today after planning for another day; "tomorrow" shown instead of the date.
+
+## v22
+- Every reminder marked Done now shows in that day’s list. "Just mark it done" adds a line like “✓ Stretch” (Undo removes it).
