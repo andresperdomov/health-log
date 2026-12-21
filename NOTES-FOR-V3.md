@@ -121,3 +121,6 @@
 - Long-press a category tile (New entry or + Add entry) to rearrange: tiles wiggle, drag to move, Done to finish. The order is used everywhere categories are listed.
 - Long activity names are shortened on buttons.
 - Backups include favorites and hidden lists.
+
+## v20
+- My data › Buttons: order, favorites & hide. Arrange category tiles (press and hold, then drag; Reset order), and star or hide Activities, Symptoms, Food & drink, Supplements and Medicines without opening an entry. One section open at a time.

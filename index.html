@@ -277,6 +277,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
 <button class="row2" data-a="sheet" data-v="week"><span class="t"><b>My usual week</b><span id="weekSub">Work, sleep and other regular times, plus check-ins</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="places"><span class="t"><b>My places</b><span id="plcSub">Home, Work and others, with optional location</span></span><span aria-hidden="true">›</span></button>
+<button class="row2" data-a="sheet" data-v="btns"><span class="t"><b>Buttons: order, favorites &amp; hide</b><span>Arrange categories; star or hide activities, symptoms and foods</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="look"><span class="t"><b>Look &amp; feel</b><span>Text size, bolder text, categories to show</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="health"><span class="t"><b>Apple Health &amp; Apple Watch</b><span>Bring in heart rate, blood oxygen and more</span></span><span aria-hidden="true">›</span></button>
 <button class="row2" data-a="sheet" data-v="rem"><span class="t"><b>Set up reminders</b><span>Get a nudge at set times each day</span></span><span aria-hidden="true">›</span></button>
@@ -1136,14 +1137,14 @@ const actPref = () => pref('act'), actHidden = n => isHid('act', n), actPinned =
 // Puts favourites first (in the order starred) and drops hidden ones. With q (a search), hidden ones that match still show.
 const prefOrder = (k, list, q) => { const p = pref(k), seen = new Set(), out = []; [...p.pin.filter(x => list.some(y => actKey(y) === actKey(x))).map(x => list.find(y => actKey(y) === actKey(x))), ...list].forEach(x => { const kk = actKey(x); if (!kk || seen.has(kk) || (!q && isHid(k, x))) return; seen.add(kk); out.push(x); }); return out; };
 let prefEd = {};
-function prefEditHTML(k, names, icon) {
+function prefEditHTML(k, names, icon, noDone) {
   const p = pref(k), seen = new Set(), L = []; [...p.pin, ...names].forEach(x => { const kk = actKey(x); if (kk && !seen.has(kk) && !isHid(k, x)) { seen.add(kk); L.push(x); } });
   let h = '<div style="background:var(--soft);border-radius:12px;padding:4px 10px;max-height:52vh;overflow:auto">' + L.map(x => { const pin = isPin(k, x); return '<div class="aed"><button class="st" data-a="prefPin" data-k="' + k + '" data-v="' + esc(x) + '" aria-pressed="' + pin + '" aria-label="' + (pin ? 'Remove ' + esc(x) + ' from favorites' : 'Make ' + esc(x) + ' a favorite') + '">' + (pin ? '★' : '☆') + '</button><span class="an">' + (icon && icon[x] ? icon[x] + ' ' : '') + esc(x) + '</span>' + (pin && p.pin.length > 1 && actKey(p.pin[0]) !== actKey(x) ? '<button class="chip" data-a="prefUp" data-k="' + k + '" data-v="' + esc(x) + '" aria-label="Move ' + esc(x) + ' up">↑</button>' : '') + '<button class="chip" data-a="prefHide" data-k="' + k + '" data-v="' + esc(x) + '">Hide</button></div>'; }).join('') + '</div>';
   if (p.hide.length) h += '<p class="fl" style="font-size:13px;margin:10px 0 6px">Hidden · tap to show again</p><div class="chips">' + p.hide.map(x => '<button class="chip" data-a="prefShow" data-k="' + k + '" data-v="' + esc(x) + '">↺ ' + esc(x) + '</button>').join('') + '</div>';
-  return h + '<p class="msg" style="margin-top:8px">★ puts it at the top. Hide takes the button away' + (k === 'sym' || k === 'act' ? '' : ' (it stays saved and still shows when you type)') + '. Past entries are not changed.</p><button class="btn" data-a="prefEdT" data-k="' + k + '" style="width:100%;margin-top:8px">Done</button>';
+  return h + '<p class="msg" style="margin-top:8px">★ puts it at the top. Hide takes the button away' + (k === 'sym' || k === 'act' ? '' : ' (it stays saved and still shows when you type)') + '. Past entries are not changed.</p>' + (noDone ? '' : '<button class="btn" data-a="prefEdT" data-k="' + k + '" style="width:100%;margin-top:8px">Done</button>');
 }
 const prefBtn = k => '<button class="chip" data-a="prefEdT" data-k="' + k + '" style="border-style:dashed;color:var(--teal)">✎ Favorites & hide</button>';
-function prefRerender(k) { if (k === 'sym') { if (!$('sp').hidden) renderPicker(); return; } if (k === 'act') { if (draft) renderSecs(); if (!$('as').hidden) renderAs(); return; } if (draft) bkUpd(k); }
+function prefRerender(k) { if (!$('ls').hidden && shMode === 'btns') { const y = $('ls').querySelector('.ovb').scrollTop; renderSheet(); $('ls').querySelector('.ovb').scrollTop = y; } if (k === 'sym') { if (!$('sp').hidden) renderPicker(); return; } if (k === 'act') { if (draft) renderSecs(); if (!$('as').hidden) renderAs(); return; } if (draft) bkUpd(k); }
 function actChoices(n) { const seen = new Set(), out = []; [...actPref().pin, ...actNamesRecent(14), ...ACTS].forEach(x => { const k = actKey(x); if (!k || seen.has(k) || actHidden(x)) return; seen.add(k); out.push(x); }); const pins = actPref().pin.length; return out.slice(0, Math.max(n, pins)); }
 const actName = e => (e.d?.act?.text || '').trim() || 'Activity';
 function actSpan(e) { if (!has(e, 'act') || !e.d?.act) return null; const a = e.d.act, st = lmOf(e.date, e.min); if (a.open) return [st, Math.max(st, lmNow()), true]; return [st, st + Math.max(1, +a.minutes || 30), false]; }
@@ -1314,6 +1315,18 @@ function rpActs(A) {
 
 /* ================= arrange category tiles: long-press, then drag (like the iPhone Home Screen) ================= */
 let arranging = false, lpT = 0, lpP = null, drag = null, eatClick = false;
+let btnOpen = 'cats';
+function btnsHTML() {
+  const sec = (k, title, sub, body) => '<details class="card box" style="margin-bottom:10px"' + (btnOpen === k ? ' open' : '') + ' data-sec="' + k + '"><summary style="font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none">' + title + '<span style="font-size:13px;color:var(--mut);font-weight:600;text-align:right">' + sub + ' ›</span></summary><div style="margin-top:8px">' + body + '</div></details>';
+  const sh = shownCats();
+  let h = sec('cats', 'Category order', sh.length + ' shown', '<p class="msg" style="margin-bottom:8px">Press and hold a tile, then drag it. This order is used in New entry, + Add entry and the Today buttons.</p><div class="tiles" data-arr="1" data-always="1">' + sh.map(c => '<div class="tile" data-k="' + c + '" role="listitem">' + cic(c, 30) + '<span>' + esc(CNAME[c]) + '</span></div>').join('') + '</div><div style="display:flex;gap:8px;margin-top:10px"><button class="chip" data-a="sheet" data-v="cats">Show or hide categories ›</button>' + (Array.isArray(meta.catOrder) ? '<button class="chip" data-a="catReset">Reset order</button>' : '') + '</div>');
+  const n = k => pref(k).pin.length + ' ★ · ' + pref(k).hide.length + ' hidden';
+  h += sec('act', 'Activities', n('act'), prefEditHTML('act', [...actNamesRecent(40), ...ACTS], ACTI, true));
+  h += sec('sym', 'Symptoms', n('sym'), prefEditHTML('sym', [...GROUPS.flatMap(g => g[1]), ...store.lists.symptoms], null, true));
+  [['food', 'Food & drink'], ['supp', 'Supplements'], ['med', 'Medicines']].forEach(([c, t]) => { const [k, f] = LK[c], L = store.lists[k].map(x => x[f]);
+    h += sec(c, t, L.length ? n(c) : 'none saved', L.length ? prefEditHTML(c, L, null, true) : '<p class="msg">Nothing saved yet. When logging, tap ☆ next to an item to save it as a button.</p>'); });
+  return h;
+}
 function arrBar() { return arranging ? '<div class="arrbar"><span>Drag the tiles to rearrange them</span><button class="btn" data-a="arrDone">Done</button></div>' : ''; }
 function arrSet(on) { arranging = on; if (!$('ed').hidden && draft) renderCats(); if (!$('ls').hidden && shMode === 'add') renderSheet(); }
 function arrSave(grid) { const vis = [...grid.querySelectorAll('.tile[data-k]')].map(t => t.dataset.k), all = ordCats(), rest = all.filter(k => !vis.includes(k)), out = [];
@@ -1323,7 +1336,9 @@ document.addEventListener('pointerdown', e => {
   const t = e.target.closest('.tiles[data-arr] .tile[data-k]'); if (!t) return;
   if (arranging) { e.preventDefault(); startDrag(t, e); return; }
   lpP = { x: e.clientX, y: e.clientY, id: e.pointerId, t }; clearTimeout(lpT);
-  lpT = setTimeout(() => { if (!lpP) return; const k = lpP.t.dataset.k, p = lpP, r0 = p.t.getBoundingClientRect(); lpP = null; eatClick = true; arrSet(true);
+  lpT = setTimeout(() => { if (!lpP) return; const k = lpP.t.dataset.k, p = lpP, r0 = p.t.getBoundingClientRect(); lpP = null; eatClick = true;
+    if (p.t.parentElement.dataset.always) { p.t.parentElement.classList.add('arr'); startDrag(p.t, { clientX: p.x, clientY: p.y }); return; }
+    arrSet(true);
     const nt = document.querySelector('.tiles[data-arr] .tile[data-k="' + k + '"]'); if (nt) { const r1 = nt.getBoundingClientRect(); startDrag(nt, { clientX: p.x + r1.left - r0.left, clientY: p.y + r1.top - r0.top, pointerId: p.id }); } }, 480);
 });
 document.addEventListener('pointermove', e => {
@@ -1337,7 +1352,7 @@ document.addEventListener('pointermove', e => {
     t.style.transform = 'translate(' + (e.clientX - drag.x) + 'px,' + (e.clientY - drag.y) + 'px) scale(1.06)'; }
 }, { passive: false });
 function startDrag(t, e) { drag = { t, grid: t.parentElement, x: e.clientX, y: e.clientY }; t.classList.add('drag'); }
-function endDrag() { clearTimeout(lpT); lpP = null; if (!drag) return; const { t, grid } = drag; drag = null; t.classList.remove('drag'); t.style.transform = ''; arrSave(grid); }
+function endDrag() { clearTimeout(lpT); lpP = null; if (!drag) return; const { t, grid } = drag; drag = null; if (grid.dataset.always) grid.classList.remove('arr'); t.classList.remove('drag'); t.style.transform = ''; arrSave(grid); if ($('ed').hidden) render(); }
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
 document.addEventListener('click', e => { if (eatClick) { eatClick = false; if (e.target.closest('.tile')) { e.preventDefault(); e.stopPropagation(); } } }, true);
@@ -2258,6 +2273,7 @@ function lookHTML() {
   return '<div class="lab" style="margin:0 4px">Text size</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">' + TS.map(([l, z, px], i) => { const on = (meta.ts || 0) === i; return '<button data-a="tsize" data-v="' + i + '" aria-pressed="' + on + '" style="min-height:76px;border-radius:14px;border:2px solid ' + (on ? '#0F766E' : 'var(--line)') + ';background:' + (on ? '#0F766E' : 'var(--card)') + ';color:' + (on ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="font-size:' + px + 'px;font-weight:800;line-height:1">A</span><span style="font-size:12px;font-weight:700">' + l + '</span></button>'; }).join('') + '</div>'
     + '<div class="card" style="overflow:hidden">'
     + '<button class="row2" data-a="bold" role="switch" aria-checked="' + !!meta.bold + '"><span class="t"><b>Bolder text</b><span>Easier to read in bright light</span></span><span class="sw" aria-checked="' + !!meta.bold + '" aria-hidden="true"></span></button>'
+    + '<button class="row2" data-a="sheet" data-v="btns"><span class="t"><b>Buttons: order, favorites & hide</b><span>Arrange categories, star or hide activities, symptoms and foods</span></span><span aria-hidden="true">›</span></button>'
     + '<button class="row2" data-a="sheet" data-v="cats"><span class="t"><b>Categories to show</b><span>' + sh.length + ' of ' + CATS.filter(c => c[0] !== 'cycle').length + ' · ' + esc(sh.slice(0, 3).map(c => CNAME[c]).join(', ')) + (sh.length > 3 ? '…' : '') + '</span></span><span aria-hidden="true">›</span></button>'
     + '<button class="row2" data-a="welcome"><span class="t"><b>Show welcome again</b><span>Home Screen, categories, reminders</span></span><span aria-hidden="true">›</span></button></div>'
     + '<p class="msg">The app also follows the iPhone’s own dark mode.</p>';
@@ -2310,7 +2326,7 @@ $('vToday').addEventListener('touchend', () => {
 
 let shMode = 'sym';
 function renderSheet() {
-  const T = { test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Set up reminders', add: 'Add an entry', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b></span><button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -2335,6 +2351,7 @@ function renderSheet() {
   if (shMode === 'places') h = placesHTML();
   if (shMode === 'week') h = weekHTML();
   if (shMode === 'tl') h = tlHTML();
+  if (shMode === 'btns') h = btnsHTML();
   if (shMode === 'test') h = testHTML();
   if (shMode === 'ep') h = epHTML();
   $('lsBody').innerHTML = h;
@@ -2381,6 +2398,7 @@ function renderPicker() {
   $('spBtn').textContent = spSel.size ? 'Add ' + spSel.size + ' symptom' + (spSel.size > 1 ? 's' : '') : 'Add symptoms';
 }
 $('spQ').addEventListener('input', renderPicker);
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.sec && d.open) { btnOpen = d.dataset.sec; document.querySelectorAll('details[data-sec]').forEach(x => { if (x !== d) x.open = false; }); } }, true);
 
 /* ================= clicks ================= */
 document.addEventListener('click', async ev => {
@@ -2527,6 +2545,7 @@ document.addEventListener('click', async ev => {
       if (v === 'ended' && !num(x.end)) { const st = lmOf(draft.date, draft.min), now = lmNow(), z = now > st ? now : st + 60; x.end = z % 1440; x.endDate = lmDate(z); }
       dirty = true; renderSecs(); break; }
     case 'arrDone': arrSet(false); break;
+    case 'catReset': delete meta.catOrder; saveMeta(); renderSheet(); render(); toast('Back to the original order'); break;
     case 'prefEdT': { const k = b.dataset.k; prefEd[k] = !prefEd[k]; prefRerender(k); break; }
     case 'prefPin': { const k = b.dataset.k, p = pref(k), i = p.pin.findIndex(x => actKey(x) === actKey(v)); if (i >= 0) p.pin.splice(i, 1); else p.pin.push(v); persist(); prefRerender(k); break; }
     case 'prefUp': { const k = b.dataset.k, p = pref(k), i = p.pin.findIndex(x => actKey(x) === actKey(v)); if (i > 0) [p.pin[i - 1], p.pin[i]] = [p.pin[i], p.pin[i - 1]]; persist(); prefRerender(k); break; }
