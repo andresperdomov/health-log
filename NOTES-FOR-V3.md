@@ -168,3 +168,11 @@
 - Mornings (4 AM–noon): a "Good morning. Did you wake up with any symptoms?" card on Today; Yes opens the symptom picker at your wake-up time. The Waking up entry also has "Woke up with a symptom? Add it".
 - Insights: "Waking up with symptoms" (how many mornings, which symptoms, sleep the night before vs other nights, and symptoms that woke you).
 - Report: episodes marked "(on waking)" or "(woke me)".
+
+## v29 — Faster logging
+- Sleep can be saved without a wake-up time ("🛏 Going to bed" at night). Today shows "Asleep since …" with ☀️ Just now / Earlier… (Now, −15, −30, −1 hr, or pick a time), shows hours slept, and flags night wakings that are missing a back-to-sleep time.
+- Symptoms open a guided pop-up: pick → how bad (tap a number to move on) → how it started (just now / woke up with it / it woke me up / earlier) and still going / ended / came & went → Save, or More details for the full form.
+- Food, supplements and medicine from the quick buttons open on their own screen with the typing box ready; "Add something else to this entry" brings back the other categories.
+- Today groups live items under one "Now · N" heading with a Timeline link.
+- Quick buttons change with the time of day: Woke up, Last night, Going to bed, Meal.
+- Long-press an entry on the day list: Ended now, Update, Stop, Set wake-up time, Log it again, Edit, Delete (with Undo).
