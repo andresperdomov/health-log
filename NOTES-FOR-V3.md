@@ -124,3 +124,9 @@
 
 ## v20
 - My data › Buttons: order, favorites & hide. Arrange category tiles (press and hold, then drag; Reset order), and star or hide Activities, Symptoms, Food & drink, Supplements and Medicines without opening an entry. One section open at a time.
+
+## v21 — planned activities, in-app reminders
+- Activities can be Planned (status Planned, or Start an activity › Plan it for later…). They show under Coming up on Today and move to Doing now when the time comes, with Stop, Stopped earlier… and "didn’t do it? Remove it". Planned ones are left out of patterns until they start.
+- Reminders (My data › Reminders, or Today › Reminders): once, every day or some days, at a time. They show at the top of Today; ✓ Done can log supplements, medicine, food, start an activity, or add a note automatically (with Undo). Later snoozes an hour. One-time reminders missed on their day stay until done. Can be turned off or deleted.
+- Today refreshes every minute while open, so these appear on time.
+- Fixes: stays on Today after planning for another day; "tomorrow" shown instead of the date.
