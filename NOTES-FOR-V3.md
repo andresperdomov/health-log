@@ -193,3 +193,13 @@
 - One Activity form everywhere: Start now / Already done / Later. Edit list opens the favorites and hide settings.
 - Today: "Now" is one card with a row and one button per thing (sleep, due reminders, refills, open symptoms, running activities); tap a row for more. Later reminders and planned activities fold under "Coming up". The four number boxes became one line on the day strip.
 - Fixed: a sleep entry added between noon and 6 PM was guessed as the coming night; it now means last night.
+
+## v32 — One way to pick everything
+- Symptoms, activities, food, supplements and medicines share one picker: search box that also adds new names, Favorites, Used most lately, your own list, then groups. Buttons are the same: Save now (Start now for an activity) or Next for details. Back keeps what was picked.
+- The picker lists everything ever logged, not only saved items. Medicines and supplements show and reuse the saved or last dose; search also knows brand names.
+- One Organize screen for all five (link in the picker, or My data > Buttons): favorites with order, groups (move or create), rename or combine two names (changes past entries after asking, with Undo), hide and show again, dose and refills.
+- Activities have groups: Home & errands, Screens & desk, Exercise, My activities.
+- The star now means one thing everywhere: favorite. Older saved lists are kept and still hold doses, refills and food tags.
+- Text left in the search box is added when Next is tapped, not lost.
+- Fixed: a symptom added while viewing a past day was saved on today.
+- store.pref[kind].grp = { nameKey: group } is new and included in backups.
