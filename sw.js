@@ -1,5 +1,5 @@
 // Keeps the app working offline. Your log itself is never sent anywhere.
-const CACHE = 'health-log-v22';
+const CACHE = 'health-log-v23';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

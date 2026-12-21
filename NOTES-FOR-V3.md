@@ -133,3 +133,6 @@
 
 ## v22
 - Every reminder marked Done now shows in that day’s list. "Just mark it done" adds a line like “✓ Stretch” (Undo removes it).
+
+## v23
+- Reminders list: a 🗑 Delete button on each reminder (asks first, Undo after), plus "Edit ›" so editing is easier to find.
