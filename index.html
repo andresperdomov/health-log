@@ -112,6 +112,21 @@ main.wrap{padding-top:12px}
 .trow2 .t b{font-size:15px}
 .trow2 .t span{font-size:13px;color:var(--mut)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tiles.arr .tile{touch-action:none;animation:jig .32s ease-in-out infinite alternate}
+.tiles.arr .tile:nth-child(2n){animation-delay:-.16s;animation-direction:alternate-reverse}
+.tiles.arr .tile.drag{animation:none;opacity:.92;z-index:5;position:relative;box-shadow:0 10px 26px rgba(0,0,0,.25);transform:scale(1.06)}
+@keyframes jig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.tiles.arr .tile{animation:none;outline:2px dashed var(--line2);outline-offset:-4px}}
+.arrbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tealbg);border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:8px;font-size:14px;font-weight:700}
+.arrbar .btn{min-height:40px;padding:0 18px}
+.achip{max-width:100%}
+.achip .an{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px;display:inline-block;vertical-align:bottom}
+.aed{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)}
+.aed:first-child{border-top:0}
+.aed .an{flex:1;min-width:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.aed .st{min-width:44px;min-height:44px;font-size:22px;color:#B45309;border-radius:10px}
+.aed .chip{min-height:36px;font-size:13px}
 .tile{min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;padding:6px 4px;text-align:center;line-height:1.15}
 .tile[aria-pressed=true]{color:#fff}
 .tile[aria-pressed=true] .cic{background:rgba(255,255,255,.25)!important}
@@ -513,7 +528,8 @@ const REST = ['Exhausted', 'Tired', 'Okay', 'Rested', 'Full of energy'];
 const ICO = { vit: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z', sym: 'M3 12h4l3-8 4 16 3-8h4', pain: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z', food: 'M7 2v9a3 3 0 0 0 3 3v8M4 2v6a3 3 0 0 0 3 3M10 2v6M17 2c-2 1-3 4-3 7h3v13', supp: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.4 5.1-6', med: 'M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7', sleep: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', wake: 'M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', mood: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', water: 'M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z', bath: 'M5 11h14a7 7 0 0 1-14 0zM8 11V4h4v7M9 21h6', act: 'M4 16l4-4 3 3 6-7 3 3', cycle: 'M12 21a7 7 0 0 0 7-7c0-4-7-11-7-11S5 10 5 14a7 7 0 0 0 7 7z', note: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', backup: 'M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' };
 const ico = c => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICO[c] || ICO.note) + '"/></svg>';
 const cic = (c, sz) => '<span class="cic" style="background:' + (CCOL[c] || '#64748B') + (sz ? ';width:' + sz + 'px;height:' + sz + 'px' : '') + '">' + ico(c) + '</span>';
-const shownCats = () => { const all = CATS.map(c => c[0]).filter(c => c !== 'cycle'); return Array.isArray(meta.shown) && meta.shown.length ? all.filter(c => meta.shown.includes(c)) : all; };
+const ordCats = () => { const all = CATS.map(c => c[0]), o = Array.isArray(meta.catOrder) ? meta.catOrder : []; return all.slice().sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 99 + all.indexOf(a) : i) - (j < 0 ? 99 + all.indexOf(b) : j); }); };
+const shownCats = () => { const all = ordCats().filter(c => c !== 'cycle'); return Array.isArray(meta.shown) && meta.shown.length ? all.filter(c => meta.shown.includes(c)) : all; };
 const dotCol = sc => sc === null ? '#FFFFFF' : sc <= 3 ? '#7BD38F' : sc <= 6 ? '#F2C14E' : '#F07B6E';
 const WXC = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
 const wxLine = w => w && num(w.p) ? Math.round(w.t) + '°F · ' + Math.round(w.p) + ' hPa · ' + WXC(w.code) : '';
@@ -594,6 +610,7 @@ function normStore() {
   store.checks = Array.isArray(store.checks) ? store.checks.filter(c => c && c.date && c.ctx) : [];
   store.ctxOpts = (store.ctxOpts && typeof store.ctxOpts === 'object') ? store.ctxOpts : {};
   ['where', 'pos', 'doing', 'around', 'helped', 'looks', 'worse'].forEach(k => { if (!Array.isArray(store.ctxOpts[k])) store.ctxOpts[k] = []; });
+  ['act', 'sym', 'food', 'supp', 'med'].forEach(pref);
   store.tests = Array.isArray(store.tests) ? store.tests.filter(t => t && t.start && t.plan && t.act && t.sym) : [];
 }
 let dataVer = 0;
@@ -1111,6 +1128,23 @@ function rpEpisodes(A) {
 
 /* ================= activities: start/stop, what made it worse, what comes before it, tests ================= */
 const actKey = n => (n || '').trim().toLowerCase();
+// Favourites (pinned to the top) and hidden buttons, per kind of list: act, sym, food, supp, med.
+const pref = k => { const P = store.pref = store.pref || {}; if (k === 'act' && store.actPref && !P.act) { P.act = store.actPref; delete store.actPref; } const p = P[k] = P[k] || {}; p.pin = Array.isArray(p.pin) ? p.pin : []; p.hide = Array.isArray(p.hide) ? p.hide : []; return p; };
+const isHid = (k, n) => pref(k).hide.some(h => actKey(h) === actKey(n));
+const isPin = (k, n) => pref(k).pin.some(h => actKey(h) === actKey(n));
+const actPref = () => pref('act'), actHidden = n => isHid('act', n), actPinned = n => isPin('act', n);
+// Puts favourites first (in the order starred) and drops hidden ones. With q (a search), hidden ones that match still show.
+const prefOrder = (k, list, q) => { const p = pref(k), seen = new Set(), out = []; [...p.pin.filter(x => list.some(y => actKey(y) === actKey(x))).map(x => list.find(y => actKey(y) === actKey(x))), ...list].forEach(x => { const kk = actKey(x); if (!kk || seen.has(kk) || (!q && isHid(k, x))) return; seen.add(kk); out.push(x); }); return out; };
+let prefEd = {};
+function prefEditHTML(k, names, icon) {
+  const p = pref(k), seen = new Set(), L = []; [...p.pin, ...names].forEach(x => { const kk = actKey(x); if (kk && !seen.has(kk) && !isHid(k, x)) { seen.add(kk); L.push(x); } });
+  let h = '<div style="background:var(--soft);border-radius:12px;padding:4px 10px;max-height:52vh;overflow:auto">' + L.map(x => { const pin = isPin(k, x); return '<div class="aed"><button class="st" data-a="prefPin" data-k="' + k + '" data-v="' + esc(x) + '" aria-pressed="' + pin + '" aria-label="' + (pin ? 'Remove ' + esc(x) + ' from favorites' : 'Make ' + esc(x) + ' a favorite') + '">' + (pin ? '★' : '☆') + '</button><span class="an">' + (icon && icon[x] ? icon[x] + ' ' : '') + esc(x) + '</span>' + (pin && p.pin.length > 1 && actKey(p.pin[0]) !== actKey(x) ? '<button class="chip" data-a="prefUp" data-k="' + k + '" data-v="' + esc(x) + '" aria-label="Move ' + esc(x) + ' up">↑</button>' : '') + '<button class="chip" data-a="prefHide" data-k="' + k + '" data-v="' + esc(x) + '">Hide</button></div>'; }).join('') + '</div>';
+  if (p.hide.length) h += '<p class="fl" style="font-size:13px;margin:10px 0 6px">Hidden · tap to show again</p><div class="chips">' + p.hide.map(x => '<button class="chip" data-a="prefShow" data-k="' + k + '" data-v="' + esc(x) + '">↺ ' + esc(x) + '</button>').join('') + '</div>';
+  return h + '<p class="msg" style="margin-top:8px">★ puts it at the top. Hide takes the button away' + (k === 'sym' || k === 'act' ? '' : ' (it stays saved and still shows when you type)') + '. Past entries are not changed.</p><button class="btn" data-a="prefEdT" data-k="' + k + '" style="width:100%;margin-top:8px">Done</button>';
+}
+const prefBtn = k => '<button class="chip" data-a="prefEdT" data-k="' + k + '" style="border-style:dashed;color:var(--teal)">✎ Favorites & hide</button>';
+function prefRerender(k) { if (k === 'sym') { if (!$('sp').hidden) renderPicker(); return; } if (k === 'act') { if (draft) renderSecs(); if (!$('as').hidden) renderAs(); return; } if (draft) bkUpd(k); }
+function actChoices(n) { const seen = new Set(), out = []; [...actPref().pin, ...actNamesRecent(14), ...ACTS].forEach(x => { const k = actKey(x); if (!k || seen.has(k) || actHidden(x)) return; seen.add(k); out.push(x); }); const pins = actPref().pin.length; return out.slice(0, Math.max(n, pins)); }
 const actName = e => (e.d?.act?.text || '').trim() || 'Activity';
 function actSpan(e) { if (!has(e, 'act') || !e.d?.act) return null; const a = e.d.act, st = lmOf(e.date, e.min); if (a.open) return [st, Math.max(st, lmNow()), true]; return [st, st + Math.max(1, +a.minutes || 30), false]; }
 function actList(A, Z) { const out = []; all().forEach(e => { const sp = actSpan(e); if (!sp || sp[1] < A || sp[0] > Z || sp[0] > lmNow()) return; const n = actName(e); out.push({ e, name: n, key: actKey(n), st: sp[0], en: sp[1], open: sp[2], int: e.d.act.intensity || '' }); }); return out; }
@@ -1140,9 +1174,9 @@ function actStop(id) {
 let asSel = '', asInt = '';
 function openAs() { asSel = ''; asInt = ''; renderAs(); $('as').hidden = false; }
 function renderAs() {
-  const L = [...new Set([...actNamesRecent(8), ...ACTS])].slice(0, 8); if (asSel && !L.includes(asSel)) L[7] = asSel;
+  const L = actChoices(8).slice(0, Math.max(8, actPref().pin.length)); if (asSel && !L.includes(asSel)) L[L.length - 1] = asSel;
   $('asBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="asCancel">Cancel</button><b id="asT" style="font-size:17px">Start an activity</b><span style="width:64px"></span></div>'
-    + '<div class="agrid" style="margin-top:12px">' + L.map(a => '<button data-a="asPick" data-v="' + esc(a) + '" aria-pressed="' + (asSel === a) + '"><span aria-hidden="true">' + (ACTI[a] || '•') + '</span>' + esc(a) + '</button>').join('') + '<button data-a="asOther"><span aria-hidden="true">＋</span>Other</button></div>'
+    + '<div class="agrid" style="margin-top:12px">' + L.map(a => '<button data-a="asPick" data-v="' + esc(a) + '" aria-pressed="' + (asSel === a) + '"><span aria-hidden="true">' + (ACTI[a] || (actPinned(a) ? '★' : '•')) + '</span><span style="font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">' + esc(a) + '</span></button>').join('') + '<button data-a="asOther"><span aria-hidden="true">＋</span>Other</button></div>'
     + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Effort (optional)</p><div class="seg3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>'
     + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="asGo" style="flex:1;background:#15803D"' + (asSel ? '' : ' disabled') + '>▶ Start now</button><button class="btn ghost" data-a="asDone" style="flex:1">Already done…</button></div>'
     + '<p class="msg" style="text-align:center;margin-top:8px">' + (asSel ? 'Starts ' + esc(asSel.toLowerCase()) + ' now. Tap Stop on Today when you finish.' : 'Pick one. “Already done…” lets you set the time and length.') + '</p>';
@@ -1278,6 +1312,37 @@ function rpActs(A) {
   return h;
 }
 
+/* ================= arrange category tiles: long-press, then drag (like the iPhone Home Screen) ================= */
+let arranging = false, lpT = 0, lpP = null, drag = null, eatClick = false;
+function arrBar() { return arranging ? '<div class="arrbar"><span>Drag the tiles to rearrange them</span><button class="btn" data-a="arrDone">Done</button></div>' : ''; }
+function arrSet(on) { arranging = on; if (!$('ed').hidden && draft) renderCats(); if (!$('ls').hidden && shMode === 'add') renderSheet(); }
+function arrSave(grid) { const vis = [...grid.querySelectorAll('.tile[data-k]')].map(t => t.dataset.k), all = ordCats(), rest = all.filter(k => !vis.includes(k)), out = [];
+  // keep categories that are not on screen in their old spots, fill the rest in the new order
+  let vi = 0; all.forEach(k => { out.push(vis.includes(k) ? vis[vi++] : k); }); meta.catOrder = out.concat(rest.filter(k => !out.includes(k))); saveMeta(); }
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest('.tiles[data-arr] .tile[data-k]'); if (!t) return;
+  if (arranging) { e.preventDefault(); startDrag(t, e); return; }
+  lpP = { x: e.clientX, y: e.clientY, id: e.pointerId, t }; clearTimeout(lpT);
+  lpT = setTimeout(() => { if (!lpP) return; const k = lpP.t.dataset.k, p = lpP, r0 = p.t.getBoundingClientRect(); lpP = null; eatClick = true; arrSet(true);
+    const nt = document.querySelector('.tiles[data-arr] .tile[data-k="' + k + '"]'); if (nt) { const r1 = nt.getBoundingClientRect(); startDrag(nt, { clientX: p.x + r1.left - r0.left, clientY: p.y + r1.top - r0.top, pointerId: p.id }); } }, 480);
+});
+document.addEventListener('pointermove', e => {
+  if (lpP && Math.hypot(e.clientX - lpP.x, e.clientY - lpP.y) > 10) { clearTimeout(lpT); lpP = null; }
+  if (!drag) return; e.preventDefault();
+  const { t, grid } = drag; t.style.transform = 'translate(' + (e.clientX - drag.x) + 'px,' + (e.clientY - drag.y) + 'px) scale(1.06)';
+  t.style.pointerEvents = 'none'; const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile[data-k]'); t.style.pointerEvents = '';
+  if (over !== drag.last) drag.last = null;
+  if (over && over !== t && over !== drag.last && grid.contains(over)) { drag.last = over; const r0 = t.getBoundingClientRect(), tiles = [...grid.children], i = tiles.indexOf(t), j = tiles.indexOf(over);
+    grid.insertBefore(t, j > i ? over.nextSibling : over); const r1 = t.getBoundingClientRect(); drag.x += r1.left - r0.left; drag.y += r1.top - r0.top;
+    t.style.transform = 'translate(' + (e.clientX - drag.x) + 'px,' + (e.clientY - drag.y) + 'px) scale(1.06)'; }
+}, { passive: false });
+function startDrag(t, e) { drag = { t, grid: t.parentElement, x: e.clientX, y: e.clientY }; t.classList.add('drag'); }
+function endDrag() { clearTimeout(lpT); lpP = null; if (!drag) return; const { t, grid } = drag; drag = null; t.classList.remove('drag'); t.style.transform = ''; arrSave(grid); }
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+document.addEventListener('click', e => { if (eatClick) { eatClick = false; if (e.target.closest('.tile')) { e.preventDefault(); e.stopPropagation(); } } }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest('.tiles[data-arr]')) e.preventDefault(); });
+
 /* ================= food, supplements and medicines: an "Added" list plus one box to type in ================= */
 let pend = {}, bkFlash = {};
 const NOUN = { food: 'food or drink', supp: 'supplement', med: 'medicine' };
@@ -1292,10 +1357,11 @@ function bkListHTML(c) {
 }
 function savedHTML(c) {
   const [k, f] = LK[c], L = store.lists[k], items = draft.d[c]?.items || [], q = ((pend[c] || {})[f] || '').trim().toLowerCase();
-  const hits = L.map((x, i) => [x, i]).filter(([x]) => !q || x[f].toLowerCase().includes(q)).slice(0, 14);
+  if (prefEd[c] && L.length) return prefEditHTML(c, L.map(x => x[f]));
+  const ord = prefOrder(c, L.map(x => x[f]), q), hits = ord.map(n => { const i = L.findIndex(x => x[f] === n); return [L[i], i]; }).filter(([x]) => x && (!q || x[f].toLowerCase().includes(q))).slice(0, 14);
   if (!L.length) return '<p class="msg">Tip: tap ☆ next to an item to save it. Saved ones show up here as buttons.</p>';
-  if (!hits.length) return '';
-  return '<span class="fl" style="font-size:13px">' + (q ? 'Saved ones that match' : 'Saved · tap to add or remove') + '</span><div class="chips">' + hits.map(([x, i]) => { const on = items.some(y => (y[f] || '').trim().toLowerCase() === x[f].toLowerCase()); return '<button class="chip" data-a="bkChip" data-c="' + c + '" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '+ ') + esc(itemLabel(c, x)) + '</button>'; }).join('') + '</div>';
+  if (!hits.length) return q ? '' : '<div class="chips">' + prefBtn(c) + '</div>';
+  return '<span class="fl" style="font-size:13px">' + (q ? 'Saved ones that match' : 'Saved · tap to add or remove') + '</span><div class="chips">' + hits.map(([x, i]) => { const on = items.some(y => (y[f] || '').trim().toLowerCase() === x[f].toLowerCase()); return '<button class="chip" data-a="bkChip" data-c="' + c + '" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? '✓ ' : isPin(c, x[f]) ? '★ ' : '+ ') + esc(itemLabel(c, x)) + '</button>'; }).join('') + (q ? '' : prefBtn(c)) + '</div>';
 }
 function bkUpd(c) { if ($('bkL_' + c)) $('bkL_' + c).innerHTML = bkListHTML(c); if ($('sv_' + c)) $('sv_' + c).innerHTML = savedHTML(c); }
 let bkT = {};
@@ -1489,7 +1555,7 @@ async function sendFile(name, text, type) {
   try { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); return 'ok'; } catch (e) { return 'fail'; }
 }
 async function backup() {
-  const body = JSON.stringify({ app: 'daily-health-log', version: 5, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses, places: store.places, routine: store.routine, routineRest: store.routineRest, checks: store.checks, ctxOpts: store.ctxOpts, tests: store.tests });
+  const body = JSON.stringify({ app: 'daily-health-log', version: 5, savedAt: new Date().toISOString(), entries: store.entries, lists: store.lists, favs: store.favs, questions: store.questions, meds: store.meds, doses: store.doses, places: store.places, routine: store.routine, routineRest: store.routineRest, checks: store.checks, ctxOpts: store.ctxOpts, tests: store.tests, pref: store.pref || {} });
   const r = await sendFile('Health Log backup ' + todayId() + '.json', body, 'application/json');
   if (r === 'ok') { meta.lastBackup = Date.now(); meta.snoozeUntil = 0; saveMeta(); toast('Backup made'); }
   else toast(r === 'cancel' ? 'Backup cancelled' : 'Backup could not be made');
@@ -1506,7 +1572,7 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; store.tests = b.tests || []; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
+  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; store.tests = b.tests || []; store.pref = b.pref || (b.actPref ? { act: b.actPref } : {}); normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
@@ -1624,7 +1690,7 @@ const CTXL = { where: 'Where', pos: 'Position', doing: 'Doing', around: 'Surroun
 const CTXK = ['where', 'pos', 'doing'];
 const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isAura = n => /aura|visual|vision|zigzag|ocular/i.test(n || '');
-const ctxOpts = k => { if (k === 'worse') return [...new Set([...runningActs().map(x => x.name), ...actNamesRecent(4), ...CTX.worse, ...(store.ctxOpts.worse || [])])]; const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
+const ctxOpts = k => { if (k === 'worse') return [...new Set([...runningActs().map(x => x.name), ...actNamesRecent(8).filter(x => !actHidden(x)).slice(0, 4), ...CTX.worse, ...(store.ctxOpts.worse || [])])]; const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
 const ctxHas = c => !!(c && (c.where || c.pos || c.doing || (c.around || []).length));
 const whereText = w => ({ Car: 'In the car', Outside: 'Outside' })[w] || 'At ' + w;
 const ctxText = c => ctxHas(c) ? [...new Set([c.where && whereText(c.where), c.pos, c.doing, ...(c.around || [])].filter(Boolean))].join(' · ') : '';
@@ -1973,6 +2039,7 @@ function syncWhen() {
   const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = draft.min < 720 ? addDays(draft.date, -1) : draft.date; if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
 function openEditor(e, cat, fav) {
+  arranging = false; prefEd = {};
   if (e) draft = JSON.parse(JSON.stringify(e));
   else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
@@ -2010,9 +2077,9 @@ function defaults(c) {
 }
 let edMore = false;
 function renderCats() {
-  const sh = shownCats(), list = CATS.map(c => c[0]).filter(c => (c !== 'cycle' && (edMore || sh.includes(c))) || draft.cats.includes(c));
+  const sh = shownCats(), list = ordCats().filter(c => (c !== 'cycle' && (edMore || sh.includes(c))) || draft.cats.includes(c));
   const hidden = CATS.map(c => c[0]).filter(c => c !== 'cycle' && !list.includes(c)).length;
-  $('edCats').innerHTML = '<div class="tiles">' + list.map(c => { const on = draft.cats.includes(c); return '<button class="tile" data-a="cat" data-v="' + c + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + CCOL[c] + ';border-color:' + CCOL[c] : '') + '">' + cic(c, 34) + '<span>' + (on ? '✓ ' : '') + esc(CNAME[c]) + '</span></button>'; }).join('') + '</div>' + (hidden ? '<button data-a="catMore" style="width:100%;min-height:44px;color:var(--teal);font-weight:800;margin-top:4px">More categories (' + hidden + ' hidden) ›</button>' : '');
+  $('edCats').innerHTML = arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + list.map(c => { const on = draft.cats.includes(c); return '<button class="tile" data-a="cat" data-v="' + c + '" data-k="' + c + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + CCOL[c] + ';border-color:' + CCOL[c] : '') + '">' + cic(c, 34) + '<span>' + (on ? '✓ ' : '') + esc(CNAME[c]) + '</span></button>'; }).join('') + '</div>' + (hidden ? '<button data-a="catMore" style="width:100%;min-height:44px;color:var(--teal);font-weight:800;margin-top:4px">More categories (' + hidden + ' hidden) ›</button>' : '');
 }
 const opt = (list, v, ph) => '<option value="">' + ph + '</option>' + list.map(a => '<option' + (a === v ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
 const scale = (f, v) => '<div class="scale">' + TINT.map((c, i) => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (v === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>';
@@ -2080,7 +2147,7 @@ function renderSecs() {
     if (c === 'mood') h += '<div class="five">' + five('Mood', 'mood.mood', v.mood) + five('Energy', 'mood.energy', v.energy) + five('Stress', 'mood.stress', v.stress) + five('Fearful', 'mood.fear', v.fear) + five('Anxious', 'mood.anx', v.anx) + '</div><p class="msg">1 = very low, 5 = very high</p>';
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
-    if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + '<div class="chips">' + [...new Set([...actNamesRecent(6), ...ACTS])].slice(0, 12).map(a => '<button class="chip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + (ACTI[a] ? ACTI[a] + ' ' : '') + esc(a) + '</button>').join('') + '</div>'
+    if (c === 'act') h += txt('act.text', v.text, 'What did you do?', null, 'e.g. walked the dog') + (prefEd.act ? prefEditHTML('act', [...actNamesRecent(40), ...ACTS], ACTI) : '<div class="chips">' + actChoices(10).map(a => '<button class="chip achip" data-a="sets" data-f="act.text" data-v="' + esc(a) + '" aria-pressed="' + (v.text === a) + '">' + (actPinned(a) ? '★ ' : '') + (ACTI[a] ? ACTI[a] + ' ' : '') + '<span class="an">' + esc(a) + '</span></button>').join('') + prefBtn('act') + '</div>')
       + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['open', '▶', 'Still doing it'], ['done', '✓', 'Finished']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + ((k === 'open') === !!v.open) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
       + (v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Doing now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
     if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
@@ -2259,7 +2326,7 @@ function renderSheet() {
     + (store.questions.length ? '<div class="card" style="overflow:hidden">' + store.questions.map(q => '<div class="qrow"><input type="checkbox" data-q="' + esc(q.id) + '" ' + (q.done ? 'checked' : '') + ' aria-label="Asked"><span style="flex:1;' + (q.done ? 'text-decoration:line-through;color:var(--mut)' : '') + '">' + esc(q.text) + '</span><button class="chip" data-a="qDel" data-v="' + esc(q.id) + '">Remove</button></div>').join('') + '</div>' : '')
     + '<p class="msg">Questions that are not ticked are printed at the top of the doctor report. Tick them once they are answered.</p>';
   if (shMode === 'rem') h = remHTML();
-  if (shMode === 'add') h = '<div class="tiles">' + shownCats().map(c => '<button class="tile" data-a="newFrom" data-v="' + c + '">' + cic(c, 34) + '<span>' + esc(CNAME[c]) + '</span></button>').join('') + '</div>' + (store.favs.length ? '<div class="lab" style="margin:8px 4px 0">Favorites</div><div class="card" style="overflow:hidden">' + store.favs.map(f => '<button class="row2" data-a="newFav" data-v="' + esc(f.id) + '"><span class="cic" style="background:#B45309">' + ico('star') + '</span><span class="t"><b>' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span></button>').join('') + '</div>' : '') + '<button class="btn ghost" data-a="sheet" data-v="cats">Choose which categories show</button>';
+  if (shMode === 'add') h = arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + shownCats().map(c => '<button class="tile" data-a="newFrom" data-v="' + c + '" data-k="' + c + '">' + cic(c, 34) + '<span>' + esc(CNAME[c]) + '</span></button>').join('') + '</div>' + (store.favs.length ? '<div class="lab" style="margin:8px 4px 0">Favorites</div><div class="card" style="overflow:hidden">' + store.favs.map(f => '<button class="row2" data-a="newFav" data-v="' + esc(f.id) + '"><span class="cic" style="background:#B45309">' + ico('star') + '</span><span class="t"><b>' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span></button>').join('') + '</div>' : '') + '<button class="btn ghost" data-a="sheet" data-v="cats">Choose which categories show</button>';
   if (shMode === 'cats') h = '<p class="msg" style="color:var(--ink);font-size:16px">Only these show when you add an entry. Hidden ones stay one tap away under “More categories”.</p>' + pickHTML();
   if (shMode === 'look') h = lookHTML();
   if (shMode === 'pat') h = patHTML();
@@ -2294,19 +2361,22 @@ $('edDate').addEventListener('change', e => { if (e.target.value) { draft.date =
 
 /* ================= symptom picker ================= */
 let spSel = new Set();
-function openPicker() { spSel = new Set(); $('spQ').value = ''; renderPicker(); $('sp').hidden = false; }
+function openPicker() { spSel = new Set(); prefEd.sym = false; $('spQ').value = ''; renderPicker(); $('sp').hidden = false; }
 function renderPicker() {
   const q = $('spQ').value.trim(), ql = q.toLowerCase(), already = new Set((draft.d.sym || []).map(s => s.name.toLowerCase()));
-  const mine = store.lists.symptoms, groups = [...GROUPS, ['My symptoms', mine]];
+  const mine = store.lists.symptoms, allS = [...GROUPS.flatMap(g => g[1]), ...mine];
+  if (prefEd.sym) { $('spList').innerHTML = '<div>' + prefEditHTML('sym', allS) + '</div>'; $('spSel').textContent = 'Favorites & hide'; return; }
+  const favs = pref('sym').pin.map(x => allS.find(y => actKey(y) === actKey(x))).filter(Boolean);
+  const groups = [...(favs.length ? [['★ Favorites', favs]] : []), ...GROUPS.map(([g, l]) => [g, l.filter(n => !isPin('sym', n))]), ['My symptoms', mine.filter(n => !isPin('sym', n))]];
   let h = '', exact = false;
   groups.forEach(([g, list]) => {
-    const items = list.filter(n => !ql || n.toLowerCase().includes(ql)); if (!items.length && g !== 'My symptoms') return;
+    const items = list.filter(n => (!ql || n.toLowerCase().includes(ql)) && (ql || !isHid('sym', n))); if (!items.length && g !== 'My symptoms') return;
     items.forEach(n => { if (n.toLowerCase() === ql) exact = true; });
     let chips = items.map(n => { const on = spSel.has(n), had = already.has(n.toLowerCase()); return '<button class="chip" data-a="spT" data-v="' + esc(n) + '" aria-pressed="' + on + '"' + (had ? ' disabled style="opacity:.45"' : '') + '>' + (on ? '✓ ' : '') + esc(n) + (had ? ' (added)' : '') + '</button>'; }).join('');
     if (g === 'My symptoms') { if (q && !exact) chips += '<button class="chip" data-a="spNew" style="border-style:dashed">+ Add “' + esc(q) + '”</button>'; else if (!q) chips += '<span class="msg">Type in the search box to add your own.</span>'; if (!chips) return; }
     h += '<div><div class="lab" style="margin-bottom:6px">' + esc(g) + '</div><div class="chips">' + chips + '</div></div>';
   });
-  $('spList').innerHTML = h;
+  $('spList').innerHTML = h + (q ? '' : '<div>' + prefBtn('sym') + (pref('sym').hide.length ? ' <span class="msg">' + pref('sym').hide.length + ' hidden</span>' : '') + '</div>');
   $('spSel').textContent = spSel.size ? spSel.size + ' selected: ' + [...spSel].join(', ') : 'Select all that apply';
   $('spBtn').textContent = spSel.size ? 'Add ' + spSel.size + ' symptom' + (spSel.size > 1 ? 's' : '') : 'Add symptoms';
 }
@@ -2331,7 +2401,7 @@ document.addEventListener('click', async ev => {
     case 'edDelete': { const old = store.entries[draft.id]; delete store.entries[draft.id]; persist(); $('ed').hidden = true; draft = null; render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
     case 'tNow': draft.min = nowMin(); draft.date = todayId(); dirty = true; setWheel(); break;
     case 'tAdd': { let m = draft.min + +v; if (m < 0) { m += 1440; draft.date = addDays(draft.date, -1); } draft.min = m; dirty = true; setWheel(); break; }
-    case 'cat': { const i = draft.cats.indexOf(v); if (i >= 0) draft.cats.splice(i, 1); else { draft.cats.push(v); dirty = true; } renderCats(); renderSecs(); if (v === 'sym' && i < 0 && !(draft.d.sym || []).length) openPicker(); break; }
+    case 'cat': { if (arranging) break; const i = draft.cats.indexOf(v); if (i >= 0) draft.cats.splice(i, 1); else { draft.cats.push(v); dirty = true; } renderCats(); renderSecs(); if (v === 'sym' && i < 0 && !(draft.d.sym || []).length) openPicker(); break; }
     case 'set': { const n = +v; setPath(b.dataset.f, getPath(b.dataset.f) === n ? null : n); renderSecs(); break; }
     case 'sets': setPath(b.dataset.f, getPath(b.dataset.f) === v ? '' : v); renderSecs(); break;
     case 'tag': { const arr = getPath(b.dataset.f) || []; const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); setPath(b.dataset.f, arr); renderSecs(); break; }
@@ -2357,7 +2427,7 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': medForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'sheet': arranging = false; medForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -2395,7 +2465,7 @@ document.addEventListener('click', async ev => {
     case 'vitPaste': { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { $('vitBox').hidden = false; $('vitTxt').focus(); break; } const got = parseVitals(txt), n = Object.keys(got).length; if (!n) { toast('No readings found on the clipboard. Run the shortcut first.'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'vitParse': { const got = parseVitals($('vitTxt').value), n = Object.keys(got).length; if (!n) { toast('No readings found in that text'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'undo': { const f = undoFn; undoFn = null; $('toast').hidden = true; if (f) { f(); toast('Undone'); } break; }
-    case 'newFrom': $('ls').hidden = true; openEditor(null, v); break;
+    case 'newFrom': if (arranging) break; $('ls').hidden = true; openEditor(null, v); break;
     case 'newFav': { $('ls').hidden = true; const f = store.favs.find(x => x.id === v); if (f) openEditor(null, null, f); break; }
     case 'relief': { const e = store.entries[followId]; if (e) { e.d.med.relief = { effect: v, pain: fPain, at: Date.now() }; persist(); toast('Noted: ' + v.toLowerCase()); fPain = null; renderToday(); } break; }
     case 'fSkip': { const e = store.entries[followId]; if (e) { e.d.med.noFollow = true; persist(); renderToday(); } break; }
@@ -2456,6 +2526,12 @@ document.addEventListener('click', async ev => {
       if (v === 'brief') { delete x.end; delete x.endDate; x.brief = true; }
       if (v === 'ended' && !num(x.end)) { const st = lmOf(draft.date, draft.min), now = lmNow(), z = now > st ? now : st + 60; x.end = z % 1440; x.endDate = lmDate(z); }
       dirty = true; renderSecs(); break; }
+    case 'arrDone': arrSet(false); break;
+    case 'prefEdT': { const k = b.dataset.k; prefEd[k] = !prefEd[k]; prefRerender(k); break; }
+    case 'prefPin': { const k = b.dataset.k, p = pref(k), i = p.pin.findIndex(x => actKey(x) === actKey(v)); if (i >= 0) p.pin.splice(i, 1); else p.pin.push(v); persist(); prefRerender(k); break; }
+    case 'prefUp': { const k = b.dataset.k, p = pref(k), i = p.pin.findIndex(x => actKey(x) === actKey(v)); if (i > 0) [p.pin[i - 1], p.pin[i]] = [p.pin[i], p.pin[i - 1]]; persist(); prefRerender(k); break; }
+    case 'prefHide': { const k = b.dataset.k, p = pref(k); p.pin = p.pin.filter(x => actKey(x) !== actKey(v)); if (!isHid(k, v)) p.hide.push(v); persist(); prefRerender(k); toast('Hidden: ' + v, () => { p.hide = p.hide.filter(x => actKey(x) !== actKey(v)); persist(); prefRerender(k); }); break; }
+    case 'prefShow': { const k = b.dataset.k, p = pref(k); p.hide = p.hide.filter(x => actKey(x) !== actKey(v)); persist(); prefRerender(k); break; }
     case 'actStart': openAs(); break;
     case 'asCancel': $('as').hidden = true; break;
     case 'asPick': asSel = asSel === v ? '' : v; renderAs(); break;

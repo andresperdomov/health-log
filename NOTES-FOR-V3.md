@@ -115,3 +115,9 @@
 
 ## v18
 - iPhone: while the keyboard is open, full-screen panels fit the space above it, so the top bar with Save stays visible; the bottom Save bar hides while typing (the keyboard toolbar covered it) and returns when the keyboard closes.
+
+## v19 — favorites, hide, rearrange
+- "✎ Favorites & hide" on Activity buttons, the Symptoms picker and saved Food, Supplement and Medicine buttons: ★ pins to the top (↑ to reorder favorites), Hide removes the button (Undo; shows again from the Hidden list). Hidden symptoms and saved items still show when you search or type. The Start an activity sheet and "made it worse" follow the same favorites/hidden.
+- Long-press a category tile (New entry or + Add entry) to rearrange: tiles wiggle, drag to move, Done to finish. The order is used everywhere categories are listed.
+- Long activity names are shortened on buttons.
+- Backups include favorites and hidden lists.
