@@ -150,3 +150,8 @@
 - Suggestions while typing a medicine, supplement or food: anything logged before, plus a built-in list of common medicines and supplements (generic and brand names, e.g. "adv" finds Ibuprofen). Shown above the box so the keyboard doesn’t cover them. Saved ones keep showing as buttons.
 - New category: Weight & BMI. Weight in lb or kg, height asked once (ft/in or cm), BMI and its category shown as you type, optional body fat and waist, "Last time" with the change. Weight from Vitals counts too. Insights and the doctor report show the latest, change, range and a trend line. CSV includes it.
 - Fixed while testing: re-drawing the form while moving between height boxes could close the keyboard and threw an error; BMI didn’t refresh while typing in kg.
+
+## v26 — reminders open a real entry
+- ✓ Done on a reminder now opens the same entry screen as + Add entry, filled in from the reminder (supplements/medicines with their saved form and dose, food, a finished activity starting 30 min ago, or a note). A banner offers "Use reminder time" or "Now"; the normal time buttons and wheel work too. Saving marks the reminder done; Cancel leaves it due.
+- The ✓ on the reminder shows the time you did it (the entry’s time); tap it to edit. Deleting that entry puts the reminder back to not done.
+- Fixed: editing an entry dropped its link to the reminder; saving a reminder entry on another day no longer leaves Today.

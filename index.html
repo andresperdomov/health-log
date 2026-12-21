@@ -1392,44 +1392,45 @@ const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const remKey = (r, d) => r.id + '|' + d;
 function remOn(r, d) { if (r.off) return false; if (r.rep === 'once') return r.date === d; if (r.start && d < r.start) return false; if (r.rep === 'days') return (r.days || []).includes(parse(d).getDay()); return true; }
 function remWhen(r) { return (r.rep === 'once' ? parse(r.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : r.rep === 'days' ? (r.days || []).slice().sort().map(i => WD3[i]).join(', ') : 'Every day') + ' · ' + fmtTime(r.time); }
-function remLogText(r) { const L = r.log; if (!L || !L.cat) return ''; if (L.cat === 'act') return 'starts ' + (L.act || 'an activity'); if (L.cat === 'note') return 'logs a note'; return 'logs ' + CNAME[L.cat] + ((L.items || []).length ? ': ' + L.items.join(', ') : ''); }
+function remLogText(r) { const L = r.log; if (!L || !L.cat) return ''; if (L.cat === 'act') return 'logs ' + (L.act || 'an activity'); if (L.cat === 'note') return 'logs a note'; return 'logs ' + ((L.items || []).length ? L.items.join(', ') : CNAME[L.cat].toLowerCase()); }
+function remIsDone(k) { const st = store.remLog[k]; return !!st && (st.st !== 'done' || !st.eid || !!store.entries[st.eid]); }
 function remsDue() {
   const t = todayId(), out = [];
-  store.rems.forEach(r => { if (remOn(r, t)) out.push({ r, d: t }); else if (r.rep === 'once' && !r.off && r.date < t && !store.remLog[remKey(r, r.date)]) out.push({ r, d: r.date, late: true }); });
+  store.rems.forEach(r => { if (remOn(r, t)) out.push({ r, d: t }); else if (r.rep === 'once' && !r.off && r.date < t && !remIsDone(remKey(r, r.date))) out.push({ r, d: r.date, late: true }); });
   return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || a.r.time - b.r.time);
 }
 function renderRem() {
   const el = $('tRem'), t = todayId(); if (cur !== t) { el.innerHTML = ''; return; }
   const L = remsDue(), RF = refillsDue(); if (!L.length && !RF.length) { el.innerHTML = ''; return; }
-  const now = nowMin(), done = L.filter(x => (store.remLog[remKey(x.r, x.d)] || {}).st === 'done').length;
+  const now = nowMin(), isDone = x => { const st = store.remLog[remKey(x.r, x.d)] || {}; return st.st === 'done' && !(st.eid && !store.entries[st.eid]); }, done = L.filter(isDone).length;
   let h = '<div class="card todo"><div class="todoh"><span>REMINDERS' + (L.length ? ' · ' + done + ' OF ' + L.length + ' DONE' : '') + '</span><button data-a="sheet" data-v="rem">Edit</button></div>';
   RF.forEach(({ c, k, i, x, left, days }) => { const cnt = cntWord(x, left);
     h += '<div class="rmr"><span style="width:30px;text-align:center;font-size:22px" aria-hidden="true">🛒</span><span class="t"><b>Refill ' + esc(x.name) + '</b><span style="color:light-dark(#B45309,#F5B455);font-weight:800">' + (left <= 0 ? 'Out, by the log' : fq(left) + ' ' + cnt + ' left' + (days !== null ? ' · about ' + Math.max(0, Math.floor(days)) + ' day' + (Math.floor(days) === 1 ? '' : 's') : '')) + '</span></span><button class="chip rmdone" data-a="refilled" data-v="' + k + '|' + i + '">Refilled</button><button class="chip" data-a="refillLater" data-v="' + c + ':' + esc(x.name) + '">Later</button></div>'; });
-  L.forEach(({ r, d, late }) => { const k = esc(remKey(r, d)), st = store.remLog[remKey(r, d)] || {}, due = late || (r.time <= now), sn = st.st === 'snooze' && st.until > Date.now();
+  L.forEach(({ r, d, late }) => { const k = esc(remKey(r, d)), st0 = store.remLog[remKey(r, d)] || {}, st = st0.st === 'done' && st0.eid && !store.entries[st0.eid] ? {} : st0, due = late || (r.time <= now), sn = st.st === 'snooze' && st.until > Date.now();
     h += '<div class="rmr"><span style="font-size:22px;width:30px;text-align:center" aria-hidden="true">' + (r.log?.cat && r.log.cat !== 'note' ? cic(r.log.cat, 26) : '🔔') + '</span><span class="t"><b>' + esc(r.text) + '</b><span><span style="' + (due && !st.st ? 'color:light-dark(#B42318,#F58A80);font-weight:800' : '') + '">' + (late ? 'From ' + esc(parse(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' : due && !st.st ? 'Due · ' : '') + fmtTime(r.time) + '</span>' + (sn ? ' · snoozed until ' + fmtTime(new Date(st.until).getHours() * 60 + new Date(st.until).getMinutes()) : '') + (remLogText(r) && !st.st ? ' · ' + esc(remLogText(r)) : '') + '</span></span>';
-    if (st.st === 'done') h += '<button class="chip" data-a="' + (st.eid && store.entries[st.eid] ? 'edit' : 'remUndo') + '" data-v="' + esc(st.eid && store.entries[st.eid] ? st.eid : remKey(r, d)) + '" style="background:var(--tealbg);border-color:var(--tealbg);color:var(--teal)">✓ ' + fmtTime(new Date(st.ts).getHours() * 60 + new Date(st.ts).getMinutes()) + '</button>';
+    if (st.st === 'done') { const ee = st.eid && store.entries[st.eid]; h += '<button class="chip" data-a="' + (ee ? 'edit' : 'remUndo') + '" data-v="' + esc(ee ? st.eid : remKey(r, d)) + '" aria-label="Done at ' + (ee ? fmtTime(ee.min) : '') + '. Tap to change" style="background:var(--tealbg);border-color:var(--tealbg);color:var(--teal)">✓ ' + (ee ? (ee.date !== todayId() ? esc(parse(ee.date).toLocaleDateString([], { month: 'short', day: 'numeric' })) + ' ' : '') + fmtTime(ee.min) : fmtTime(new Date(st.ts).getHours() * 60 + new Date(st.ts).getMinutes())) + '</button>'; }
     else if (st.st === 'skip') h += '<span class="msg">Skipped</span><button class="chip" data-a="remUndo" data-v="' + k + '">Undo</button>';
     else h += '<button class="chip rmdone" data-a="remDone" data-v="' + k + '">✓ Done</button><button class="chip" data-a="remLater" data-v="' + k + '" aria-label="Remind me in an hour">Later</button>';
     h += '</div>'; });
   el.innerHTML = h + '</div>';
 }
-// Done: mark it, and log the entry it is set up to log.
+// Done opens the same entry screen as + Add entry, filled in from the reminder. Change the time or details, then Save.
+// The reminder counts as done once that entry is saved (and stops counting if the entry is deleted).
 function remDone(k) {
-  const [rid, d] = k.split('|'), r = store.rems.find(x => x.id === rid); if (!r) return; const L = r.log || {}, t = todayId(), id = uid(); let eid = null, msg = '';
-  const base = { id, date: t, min: nowMin(), created: Date.now(), updated: Date.now() };
-  const findSaved = (k2, f, n) => store.lists[k2].find(y => y[f].toLowerCase() === n.toLowerCase());
-  if (L.cat === 'supp' || L.cat === 'med') { const items = (L.items || []).map(n => { const sv = findSaved(L.cat === 'supp' ? 'supps' : 'meds', 'name', n) || {}, it = L.cat === 'supp' ? { name: n, dose: sv.dose || '' } : { name: n, dose: sv.dose || '', withFood: !!sv.withFood }; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; });
-    if (items.length) { store.entries[id] = { ...base, cats: [L.cat], d: { [L.cat]: { items, ...(L.cat === 'med' ? { noFollow: true } : {}) } } }; eid = id; msg = ' · logged ' + items.map(x => x.name).join(', '); } }
-  else if (L.cat === 'food' && (L.items || []).length) { store.entries[id] = { ...base, cats: ['food'], d: { food: { items: L.items.map(n => ({ text: n })), tags: [] } } }; eid = id; msg = ' · logged ' + L.items.join(', '); }
-  else if (L.cat === 'act') { const n = (L.act || '').trim() || 'Activity'; store.entries[id] = { ...base, cats: ['act'], d: { act: { text: n, minutes: null, intensity: '', after: '', open: true } } }; eid = id; msg = ' · started ' + n; }
-  else if (L.cat === 'note') { store.entries[id] = { ...base, cats: ['note'], d: { note: { text: r.text } } }; eid = id; msg = ' · added a note'; }
-  // Nothing else to log (or nothing picked): still put a line in the day, so it shows what was done.
-  if (!eid) { store.entries[id] = { ...base, cats: ['note'], d: { note: { text: '✓ ' + r.text } } }; eid = id; msg = ' · added to today'; }
-  if (eid) store.entries[eid].remind = k;
-  const prev = store.remLog[k]; store.remLog[k] = { st: 'done', ts: Date.now(), ...(eid ? { eid } : {}) };
-  if (!persist()) return; render();
-  toast('Done: ' + r.text + msg, () => { if (eid) delete store.entries[eid]; if (prev) store.remLog[k] = prev; else delete store.remLog[k]; persist(); render(); });
+  const [rid, d] = k.split('|'), r = store.rems.find(x => x.id === rid); if (!r) return; const L = r.log || {};
+  const findSaved = (k2, n) => store.lists[k2].find(y => y.name.toLowerCase() === n.toLowerCase());
+  cur = todayId(); const cat = L.cat || 'note'; openEditor(null, cat);
+  if (cat === 'supp' || cat === 'med') draft.d[cat] = { items: (L.items || []).map(n => { const sv = findSaved(cat === 'supp' ? 'supps' : 'meds', n) || {}, it = { name: n, dose: sv.dose || '' }; if (cat === 'med') it.withFood = !!sv.withFood; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; }), ...(cat === 'med' ? { noFollow: true } : {}) };
+  else if (cat === 'food') draft.d.food = { items: (L.items || []).map(n => ({ text: n })), tags: [] };
+  else if (cat === 'act') { const n = (L.act || '').trim(); draft.d.act = { text: n, minutes: 30, intensity: '', after: '' }; draft.min = Math.max(0, nowMin() - 30); }
+  else draft.d.note = { text: L.cat === 'note' ? r.text : '✓ ' + r.text };
+  ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); });
+  draft.remind = k; draft.keepDay = true; dirty = true; renderCats(); renderSecs(); setWheel(); syncWhen();
 }
+function remBanner() { const k = draft?.remind; if (!k) return ''; const [rid, d] = k.split('|'), r = store.rems.find(x => x.id === rid); if (!r) return '';
+  const due = lmOf(d, r.time), at = lmOf(draft.date, draft.min), same = due === at;
+  return '<div class="card" style="background:var(--tealbg);box-shadow:none;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px"><b style="font-size:15px">🔔 ' + esc(r.text) + '</b><span class="msg" style="margin:0">From your reminder. Set the time you actually did it, check the details, then Save to mark it done.</span>'
+    + '<div class="chips" style="gap:6px">' + (same ? '' : '<button class="chip" data-a="remAt" style="min-height:38px">Use reminder time · ' + esc(cap(lmText(due))) + '</button>') + '<button class="chip" data-a="remNow" style="min-height:38px">Now</button></div></div>'; }
 let remForm = null;
 function remFormHTML() {
   const f = remForm, L = f.log || (f.log = { cat: '', items: [] }), lists = { supp: store.lists.supps.map(x => x.name), med: store.lists.meds.map(x => x.name), food: store.lists.foods.map(x => x.text) };
@@ -1438,17 +1439,17 @@ function remFormHTML() {
     + '<span class="fl" style="font-size:13px">How often</span><div class="seg3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [['once', 'Once'], ['daily', 'Every day'], ['days', 'Some days']].map(([k, l]) => '<button data-a="rmRep" data-v="' + k + '" aria-pressed="' + (f.rep === k) + '">' + l + '</button>').join('') + '</div>'
     + (f.rep === 'days' ? '<div class="chips">' + WD3.map((w, i) => '<button class="chip" data-a="rmDay" data-v="' + i + '" aria-pressed="' + f.days.includes(i) + '" style="min-width:52px;justify-content:center">' + w + '</button>').join('') + '</div>' : '')
     + '<div style="display:grid;grid-template-columns:' + (f.rep === 'once' ? 'minmax(0,1.2fr) ' : '') + 'minmax(0,1fr);gap:8px">' + (f.rep === 'once' ? '<label class="fl">Day<input class="in" type="date" id="rmDate" value="' + esc(f.date) + '"></label>' : '') + '<label class="fl">Time<input class="in" type="time" id="rmTime" value="' + pad(Math.floor(f.time / 60)) + ':' + pad(f.time % 60) + '"></label></div>'
-    + '<span class="fl" style="font-size:13px">When I tap Done, log</span><p class="msg" style="margin:-6px 0 0">It always shows in that day’s list.</p><div class="chips">' + [['', 'Just mark it done'], ['supp', 'Supplements'], ['med', 'Medicine'], ['food', 'Food & drink'], ['act', 'Start an activity'], ['note', 'A note']].map(([k, l]) => '<button class="chip" data-a="rmCat" data-v="' + k + '" aria-pressed="' + ((L.cat || '') === k) + '">' + l + '</button>').join('') + '</div>';
+    + '<span class="fl" style="font-size:13px">When I tap Done, log</span><p class="msg" style="margin:-6px 0 0">Done opens this as a new entry you can adjust. It always shows in that day’s list.</p><div class="chips">' + [['', 'Just mark it done'], ['supp', 'Supplements'], ['med', 'Medicine'], ['food', 'Food & drink'], ['act', 'Start an activity'], ['note', 'A note']].map(([k, l]) => '<button class="chip" data-a="rmCat" data-v="' + k + '" aria-pressed="' + ((L.cat || '') === k) + '">' + l + '</button>').join('') + '</div>';
   if (lists[L.cat]) { const opts = [...new Set([...lists[L.cat], ...L.items])];
     h += (opts.length ? '<div class="chips">' + opts.map(n => '<button class="chip" data-a="rmItem" data-v="' + esc(n) + '" aria-pressed="' + L.items.includes(n) + '">' + (L.items.includes(n) ? '✓ ' : '+ ') + esc(n) + '</button>').join('') + '</div>' : '<p class="msg">No saved ' + esc(CNAME[L.cat].toLowerCase()) + ' yet. Type them below.</p>')
       + '<div class="bkadd"><input class="in" id="rmNew" placeholder="Add another, e.g. Vitamin D" autocomplete="off"><button class="btn bkb" data-a="rmAddItem">Add</button></div>'; }
-  if (L.cat === 'act') h += '<label class="fl">Which activity<input class="in" id="rmAct" value="' + esc(L.act || '') + '" list="dlRmA" placeholder="e.g. Walk" autocomplete="off"></label><datalist id="dlRmA">' + actChoices(14).map(a => '<option value="' + esc(a) + '"></option>').join('') + '</datalist><p class="msg" style="margin-top:-4px">Done starts it under Doing now.</p>';
+  if (L.cat === 'act') h += '<label class="fl">Which activity<input class="in" id="rmAct" value="' + esc(L.act || '') + '" list="dlRmA" placeholder="e.g. Walk" autocomplete="off"></label><datalist id="dlRmA">' + actChoices(14).map(a => '<option value="' + esc(a) + '"></option>').join('') + '</datalist><p class="msg" style="margin-top:-4px">Done opens it as finished, starting 30 minutes ago. Change the time, or pick Still doing it if you’re starting now.</p>';
   return h + '<div style="display:flex;gap:8px">' + (f.id ? '<button class="btn ghost" data-a="rmDel" style="color:#B42318">Delete</button>' : '<button class="btn ghost" data-a="rmCancel">Cancel</button>') + '<button class="btn" data-a="rmSave" style="flex:1">Save</button></div></div>';
 }
 function readRemForm() { if (!remForm || !$('rmText')) return; remForm.text = $('rmText').value.trim(); if ($('rmDate')) remForm.date = $('rmDate').value || remForm.date; const [h2, m2] = ($('rmTime').value || '').split(':').map(Number); if (num(h2)) remForm.time = h2 * 60 + (m2 || 0); if ($('rmAct')) remForm.log.act = $('rmAct').value.trim(); }
 function remsHTML() {
-  const t = todayId(), act = store.rems.filter(r => !(r.rep === 'once' && store.remLog[remKey(r, r.date)]?.st)), old = store.rems.filter(r => !act.includes(r));
-  let h = '<p class="msg" style="color:var(--ink);font-size:16px">Reminders show at the top of Today when you open the app. Tap <b>✓ Done</b> and the app logs it for you, like your supplements, so there is nothing else to type.</p>';
+  const t = todayId(), act = store.rems.filter(r => !(r.rep === 'once' && store.remLog[remKey(r, r.date)]?.st && remIsDone(remKey(r, r.date)))), old = store.rems.filter(r => !act.includes(r));
+  let h = '<p class="msg" style="color:var(--ink);font-size:16px">Reminders show at the top of Today when you open the app. Tap <b>✓ Done</b> and the entry opens already filled in, like your supplements. Set the time you actually did it, then <b>Save</b>. Delete that entry later and the reminder shows as not done again.</p>';
   h += remForm ? remFormHTML() : '<button class="btn" data-a="rmNew" style="width:100%">+ New reminder</button>';
   if (act.length) h += '<div class="card" style="padding:4px 14px;margin-top:12px">' + act.sort((a, b) => a.time - b.time).map(r => '<div class="rmr"><button class="t" data-a="rmEdit" data-v="' + esc(r.id) + '" style="text-align:left"><b>' + esc(r.text) + '</b><span>' + esc(remWhen(r)) + (remLogText(r) ? ' · ' + esc(remLogText(r)) : '') + '</span><span style="font-size:13px;color:var(--teal);font-weight:800;margin-top:2px">Edit ›</span></button><button class="sw" role="switch" data-a="rmOnOff" data-v="' + esc(r.id) + '" aria-checked="' + !r.off + '" aria-label="' + esc(r.text) + ' on or off"></button><button class="chip" data-a="rmDelRow" data-v="' + esc(r.id) + '" aria-label="Delete ' + esc(r.text) + '" style="color:light-dark(#B42318,#F58A80);min-width:44px;justify-content:center">🗑</button></div>').join('') + '</div>';
   if (old.length) h += '<div class="lab" style="margin:12px 4px 4px">Done (one-time)</div><div class="card" style="padding:4px 14px">' + old.map(r => '<div class="rmr"><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(remWhen(r)) + '</span></span><button class="chip" data-a="rmDelOld" data-v="' + esc(r.id) + '">Delete</button></div>').join('') + '</div>';
@@ -2323,7 +2324,7 @@ function suggestions() {
   return S;
 }
 function renderSecs() {
-  const d = draft.d, S = suggestions(); let h = '', ctxDone = false;
+  const d = draft.d, S = suggestions(); let h = remBanner(), ctxDone = false;
   if (needsCtx() && !draft.ctx) ctxPrefill();
   const dl = (id, set) => '<datalist id="' + id + '">' + [...set].slice(-80).map(v => '<option value="' + esc(v) + '"></option>').join('') + '</datalist>';
   for (const [c, l] of CATS) {
@@ -2431,6 +2432,7 @@ function saveEntry() {
   (d.sym || []).forEach(x => { if (!isAura(x.name)) delete x.aura; else if (x.aura) { if (x.aura.head !== 'Strong' && x.aura.head !== 'Mild') delete x.aura.after; Object.keys(x.aura).forEach(k => { const v2 = x.aura[k]; if (v2 === '' || v2 === null || v2 === 0 && k === 'len' || (Array.isArray(v2) && !v2.length)) delete x.aura[k]; }); if (!Object.keys(x.aura).length) delete x.aura; } if (x.helped && !x.helped.length) delete x.helped; });
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
+  { const rk = draft.remind || old?.remind; if (rk) { store.entries[id].remind = rk; if (draft.remind && !old) store.remLog[rk] = { st: 'done', ts: Date.now(), eid: id }; } }
   if ((cats.includes('sym') || cats.includes('pain')) && ctxHas(draft.ctx)) store.entries[id].ctx = { ...ctxCopy(draft.ctx), src: draft.ctx.auto || (old?.ctx && JSON.stringify(ctxCopy(old.ctx)) === JSON.stringify(ctxCopy(draft.ctx)) ? old.ctx.src || 'you' : 'you') };
   if (old?.wx && old.date === draft.date && Math.floor(old.min / 60) === Math.floor(draft.min / 60)) store.entries[id].wx = old.wx;
   if (!persist()) return;
@@ -2809,6 +2811,8 @@ document.addEventListener('click', async ev => {
     case 'actSkip': { const e = store.entries[v]; if (!e) break; const copy = JSON.parse(JSON.stringify(e)); delete store.entries[v]; persist(); render(); toast('Removed ' + actName(copy), () => { store.entries[v] = copy; persist(); render(); }); break; }
     case 'asPlan': { $('as').hidden = true; cur = todayId(); openEditor(null, 'act'); draft.d.act.text = asSel; draft.d.act.intensity = asInt; draft.d.act.open = true; draft.d.act.plan = true; draft.d.act.minutes = null; const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; dirty = true; renderSecs(); setWheel(); if (typeof syncWhen === 'function') syncWhen(); break; }
     case 'remDone': remDone(v); break;
+    case 'remAt': { const [rid, d] = (draft?.remind || '').split('|'), r = store.rems.find(x => x.id === rid); if (!r) break; draft.date = d; draft.min = r.time; if (draft.d.act && !draft.d.act.open) {} dirty = true; setWheel(); syncWhen(); renderSecs(); break; }
+    case 'remNow': { if (!draft) break; draft.date = todayId(); draft.min = nowMin(); dirty = true; setWheel(); syncWhen(); renderSecs(); break; }
     case 'remLater': { store.remLog[v] = { st: 'snooze', until: Date.now() + 3600000 }; persist(); render(); toast('OK, it stays here. Snoozed for an hour.'); break; }
     case 'remUndo': { delete store.remLog[v]; persist(); render(); break; }
     case 'rmNew': remForm = { text: '', rep: 'daily', days: [1, 2, 3, 4, 5], time: (Math.floor(nowMin() / 60) + 1) % 24 * 60, date: todayId(), log: { cat: '', items: [] } }; renderSheet(); setTimeout(() => $('rmText')?.focus(), 50); break;
