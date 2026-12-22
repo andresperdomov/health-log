@@ -203,3 +203,6 @@
 - Text left in the search box is added when Next is tapped, not lost.
 - Fixed: a symptom added while viewing a past day was saved on today.
 - store.pref[kind].grp = { nameKey: group } is new and included in backups.
+
+## v33 — Clearer label
+- Buttons that end an ongoing symptom now say "End" (Now card, entry details, hold menu, episode view). "Ended" stays where it describes something that already happened.

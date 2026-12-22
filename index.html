@@ -1107,7 +1107,7 @@ function dayDetail(e) { const d = e.d || {}, R = [], r = (k, v) => { if (v !== '
     else r(CNAME[c], t); });
   if (ctxHas(e.ctx)) r('Setting', ctxText(e.ctx)); if (e.wx) r('Weather', wxLine(e.wx));
   const id = esc(e.id), sv = has(e, 'sym') ? (d.sym || []).map(s => { const g = trailSVG(e, s, 150, 30); return g ? '<div class="sv" style="padding:4px 0 8px">' + g + '<span>' + esc(s.name) + '</span></div>' : ''; }).join('') : '';
-  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? s.name + ' ended' : 'Ended now') + '</button>' : '').join('') : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
+  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + s.name.toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
   return '<div class="det" id="det-' + id + '">' + sv + '<dl>' + R.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl><div class="bt">' + ex + '<button class="chip" data-a="edit" data-v="' + id + '">✎ Edit</button><button class="chip" data-a="amAgain" data-v="' + id + '">↻ Log again</button></div></div>'; }
 function dayRow(e) { const L = dayLines(e), b = badge(e), op = dOpen === e.id, id = esc(e.id), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
   return '<div class="dr' + (op ? ' open' : '') + '" data-id="' + id + '"><div class="swr"><div class="act"><button data-a="swRepeat" data-v="' + id + '" style="background:#0F766E">Repeat</button><button data-a="swDelete" data-v="' + id + '" style="background:#B42318">Delete</button></div>'
@@ -1293,7 +1293,7 @@ function renderOngoing() {
   const el = $('tOngoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
   const now = lmNow();
   el.innerHTML = openSyms().map(({ e, s, i }) => { const k = esc(e.id + '|' + i), sv = symNowSev(s), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s), d = durText(now - st, 1);
-    return nowRow('s' + e.id + '|' + i, cic('sym', 28), esc(s.name) + (num(sv) ? ' · <span style="color:' + sevTxt(sv) + '">' + sv + '</span>' : ''), stale ? 'Open for ' + d + '. Is it still going?' : now - st < 1 ? 'Just started' : 'Going for ' + d + (num(pk) && pk !== sv ? ' · peak ' + pk : ''), nowBtn('ogEnd', k, 'Ended'),
+    return nowRow('s' + e.id + '|' + i, cic('sym', 28), esc(s.name) + (num(sv) ? ' · <span style="color:' + sevTxt(sv) + '">' + sv + '</span>' : ''), stale ? 'Open for ' + d + '. Is it still going?' : now - st < 1 ? 'Just started' : 'Going for ' + d + (num(pk) && pk !== sv ? ' · peak ' + pk : ''), nowBtn('ogEnd', k, 'End'),
       (stale ? nowChip('ogYes', k, 'Yes, still going') : '') + nowChip('ogUp', k, 'Update how bad') + nowChip('ogEarlier', k, 'Ended earlier…') + nowChip('ep', k, 'Details'), stale); }).join('');
 }
 function endSym(k, lm) {
@@ -1354,7 +1354,7 @@ function epHTML() {
   if ((s.helped || []).length) h += '<p class="msg" style="margin:0 4px 12px">Helped: ' + esc(s.helped.join(', ')) + '</p>';
   if ((s.worse || []).length) h += '<p class="msg" style="margin:0 4px 12px">Made it worse: ' + esc(s.worse.join(', ')) + '</p>';
   if (actsAt(st).length) h += '<p class="msg" style="margin:0 4px 12px">Started during ' + esc(actsAt(st).join(', ').toLowerCase()) + '.</p>';
-  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ Ended</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ End</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
   return h;
 }
 let tlZoom = 'week', tlEnd = null, tlSel = null;
@@ -1812,7 +1812,7 @@ function qkCommit(save) {
 let amId = null;
 function openAm(id) { const e = store.entries[id]; if (!e) return; amId = id; const o = (a, v, ic, t, red) => '<button class="amo" data-a="' + a + '" data-v="' + esc(v) + '"' + (red ? ' style="color:#B42318"' : '') + '><span style="font-size:20px;width:26px;text-align:center" aria-hidden="true">' + ic + '</span>' + t + '</button>';
   let h = '<div style="padding:8px 4px 10px"><b style="font-size:14px;color:var(--mut)">' + fmtTime(e.min) + ' · ' + esc(summary(e).map(x => x.t).filter(Boolean).join(' · ').slice(0, 90)) + '</b></div><div class="card" style="overflow:hidden;padding:0">';
-  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', esc(s.name) + ' ended now') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
+  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', 'End ' + esc(s.name.toLowerCase()) + ' now') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
   if (has(e, 'act') && e.d.act?.open && lmOf(e.date, e.min) <= lmNow()) h += o('amStop', e.id, '⏹', 'Stop ' + esc(actName(e).toLowerCase()));
   if (has(e, 'sleep') && num(e.d.sleep?.start) && !num(e.d.sleep?.end)) h += o('amWake', e.id, '☀️', 'Set wake-up time');
   h += o('amAgain', e.id, '↻', 'Log it again') + o('edit', e.id, '✎', 'Edit') + o('amDel', e.id, '🗑', 'Delete', true) + '</div><button class="btn ghost" data-a="amClose" style="width:100%;margin-top:10px">Cancel</button>';
