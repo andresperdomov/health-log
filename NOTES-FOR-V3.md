@@ -231,3 +231,14 @@
 - Lengths are always written "7 h 13 m" (calendar squares stay short: 7h13). Starting an activity also saves the weather.
 - Fixed: a planned activity switched to "doing it" kept its future time; help text said "Ended" for the End button.
 - Strip under the tabs: it only shows the page color, so while the phone is too short the page takes the color of the tabs (or the open pop-up). My data shows version and screen height at the bottom, for checking.
+
+## v37 — One place for pain, waking and weight
+- Pain is a symptom (first in Body & muscles). On its own it opens one form: time, where, how bad, still going. Shown as "Pain (Neck)"; each body area is tracked separately while it is going on, and together as "Pain" in Insights. Another pain in the same place updates the one going on.
+- Waking is part of Sleep: sleep.feel (1–5) and sleep.feelNote, also in the Woke up pop-up. Counts on the day you woke up.
+- Weight is only in Weight & BMI; Vitals has "Add weight too". A weight pasted from Apple Health goes to Weight.
+- The pain, wake and cycle categories stay in the code (liveCat) so old entries show and open; no button makes new ones.
+- Tidy up past entries: a card on Today, a page with a preview from your own entries, Not now, Undo (My data keeps "undo"; store.tidy holds the originals). Entries changed after tidying keep the changes. Left as they are: pain rated 0, waking with no sleep that ended up to 6 hours before, and two different weights in one entry. Version 1 entries that held the same number twice become one symptom. Old pain has old:true and says "length not recorded"; it gets no follow-up question.
+- "Where things went" shows once in + Add.
+- Fixed: the safety copy made before restoring a backup was overwritten seconds later by the daily copy. Copies made before a restore, going back, or tidying up are now kept separately (last 5). Going back to a copy also saves the current log first.
+- Fixed: restoring a backup lost the link between an entry and its reminder.
+- Doctor report says "symptom level" where the number covers all symptoms.

@@ -179,6 +179,7 @@ html.short{background:var(--card)}html.short:has(.wp:not([hidden]),.ov.half:not(
 </style>
 <main class="wrap" id="vToday">
 <div class="note" id="nInstall" hidden><b>First, add this to your Home Screen</b><p>In Safari tap Share, then <b>Add to Home Screen</b>. Always open the log from that icon. Entries made in Safari are kept separately and can be erased.</p><div class="row"><button class="btn ghost" data-a="installOk">Got it</button></div></div>
+<div id="tTidy"></div>
 <div id="tNowH"></div>
 <div class="nowc"><div id="tSleep"></div><div id="tRem"></div><div id="tOngoing"></div><div id="tDoing"></div></div>
 <div id="tLater"></div>
@@ -264,6 +265,7 @@ html.short{background:var(--card)}html.short:has(.wp:not([hidden]),.ov.half:not(
 <div class="gr"><h2>What I log</h2><div class="card">
 <button class="rw" data-a="sheet" data-v="lists"><span class="tx">My lists</span><span class="v">and favorites</span><span class="c" aria-hidden="true">›</span></button>
 <button class="rw" data-a="sheet" data-v="rem"><span class="tx">Reminders &amp; medicine times</span><span class="v" id="remSub"></span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="sheet" data-v="tidy" id="tidyRow" hidden><span class="tx">Tidy up past entries</span><span class="v" id="tidySub"></span><span class="c" aria-hidden="true">›</span></button>
 <button class="rw" data-a="sheet" data-v="week"><span class="tx">My usual week &amp; places</span><span class="v" id="weekSub"></span><span class="c" aria-hidden="true">›</span></button>
 </div></div>
 <div class="gr"><h2>Settings</h2><div class="card">
@@ -649,7 +651,7 @@ const CCOL = { sym:'#C2410C', pain:'#DC2626', vit:'#E11D48', wt:'#0369A1', food:
 const GROUPS = [
   ['Head & nerves', ['Headache','Migraine','Visual migraine','Dizziness','Brain fog','Tingling','Numbness','Blurred vision']],
   ['Stomach & digestion', ['Nausea','Vomiting','Cramps','Bloating','Heartburn','Diarrhea','Constipation','Loss of appetite']],
-  ['Body & muscles', ['Back pain','Neck pain','Joint pain','Muscle ache','Stiffness','Swelling','Weakness','Fatigue']],
+  ['Body & muscles', ['Pain','Back pain','Neck pain','Joint pain','Muscle ache','Stiffness','Swelling','Weakness','Fatigue']],
   ['Heart, breath & temperature', ['Palpitations','Short of breath','Chest tightness','Cough','Fever','Chills','Sweating']],
   ['Skin', ['Rash','Itching','Hives','Flushing']],
   ['Mood & sleep', ['Anxiety','Low mood','Irritability','Insomnia','Restlessness']]
@@ -675,6 +677,8 @@ function parseVitals(txt) {
   }
   return out;
 }
+// Readings from Apple Health: weight goes to Weight, the rest to Vitals.
+function vitFill(got) { const w = got.weight; delete got.weight; if (Object.keys(got).length) Object.assign(draft.d.vit, got, { src: 'Apple Health' }); if (num(w)) { const u = wUnit(); if (!draft.cats.includes('wt')) draft.cats.push('wt'); draft.d.wt = { unit: u, ...(draft.d.wt || {}) }; draft.d.wt.w = draft.d.wt.unit === 'kg' ? r1n(w / 2.20462) : w; renderCats(); } }
 function vitTable(V) {
   const rows = VITS.filter(([k]) => V[k]?.length).map(([k, l, u]) => { const a = V[k].map(x => x.v), last = V[k].reduce((p, q) => q.t > p.t ? q : p); return '<tr><td>' + l + ' <span class="msg" style="font-size:12px">' + u + '</span></td><td class="n">' + r1n(last.v) + '</td><td class="n">' + r1n(avg(a)) + '</td><td class="n">' + r1n(Math.min(...a)) + '–' + r1n(Math.max(...a)) + '</td><td class="n">' + a.length + '</td></tr>'; });
   return rows.length ? '<table class="tbl"><thead><tr><th>Reading</th><th class="n">Latest</th><th class="n">Average</th><th class="n">Range</th><th class="n">Times</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' : '';
@@ -685,7 +689,9 @@ const ICO = { wt: 'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 
 const ico = c => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICO[c] || ICO.note) + '"/></svg>';
 const cic = (c, sz) => '<span class="cic" style="background:' + (CCOL[c] || '#64748B') + (sz ? ';width:' + sz + 'px;height:' + sz + 'px' : '') + '">' + ico(c) + '</span>';
 const ordCats = () => { const all = CATS.map(c => c[0]), o = Array.isArray(meta.catOrder) ? meta.catOrder : []; return all.slice().sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 99 + all.indexOf(a) : i) - (j < 0 ? 99 + all.indexOf(b) : j); }); };
-const shownCats = () => { const all = ordCats().filter(c => c !== 'cycle'); return Array.isArray(meta.shown) && meta.shown.length ? all.filter(c => meta.shown.includes(c)) : all; };
+// Pain is now a symptom and Waking is part of Sleep. Entries not tidied up yet still show and open.
+const liveCat = c => !['cycle', 'pain', 'wake'].includes(c);
+const shownCats = () => { const all = ordCats().filter(liveCat); return Array.isArray(meta.shown) && meta.shown.length ? all.filter(c => meta.shown.includes(c)) : all; };
 const dotCol = sc => sc === null ? '#FFFFFF' : sc <= 3 ? '#7BD38F' : sc <= 6 ? '#F2C14E' : '#F07B6E';
 const WXC = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
 const wxLine = w => w && num(w.p) ? Math.round(w.t) + '°F · ' + Math.round(w.p) + ' hPa · ' + WXC(w.code) : '';
@@ -744,7 +750,7 @@ function clean(entries) {
   for (const e of Object.values(entries || {})) {
     if (!e || typeof e !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(e.date) || !num(+e.min)) continue;
     const id = String(e.id || uid());
-    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, wx: (e.wx && typeof e.wx === 'object') ? e.wx : undefined, ctx: (e.ctx && typeof e.ctx === 'object') ? e.ctx : undefined, created: e.created, updated: e.updated };
+    out[id] = { id, date: e.date, min: Math.max(0, Math.min(1439, +e.min)), cats: Array.isArray(e.cats) ? e.cats.filter(c => CNAME[c]) : [], d: (e.d && typeof e.d === 'object') ? e.d : {}, wx: (e.wx && typeof e.wx === 'object') ? e.wx : undefined, ctx: (e.ctx && typeof e.ctx === 'object') ? e.ctx : undefined, ...(typeof e.remind === 'string' ? { remind: e.remind } : {}), created: e.created, updated: e.updated };
   }
   return out;
 }
@@ -785,11 +791,13 @@ function idb() { return new Promise((res, rej) => { const r = indexedDB.open('he
 async function snapOp(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('snaps', mode), st = tx.objectStore('snaps'); const out = fn(st); tx.oncomplete = () => res(out && 'result' in out ? out.result : undefined); tx.onerror = () => rej(tx.error); }); }
 let snapT;
 function snapSoon() { clearTimeout(snapT); snapT = setTimeout(snapshot, 1500); }
+// A copy made just before a big change, kept apart from the daily copy (which is replaced each time something is saved).
+async function snapBefore(why) { try { await snapOp('readwrite', st => st.put({ savedAt: Date.now(), count: Object.keys(store.entries).length, data: JSON.parse(JSON.stringify(store)) }, todayId() + ' ' + why)); const X = (await snapOp('readonly', st => st.getAllKeys())).filter(k => k.length > 10).sort(); if (X.length > 5) await snapOp('readwrite', st => { X.slice(0, -5).forEach(k => st.delete(k)); }); return true; } catch (e) { return false; } }
 async function snapshot() {
   try {
     const key = todayId();
     await snapOp('readwrite', st => st.put({ savedAt: Date.now(), count: Object.keys(store.entries).length, data: JSON.parse(JSON.stringify(store)) }, key));
-    const keys = (await snapOp('readonly', st => st.getAllKeys())).sort();
+    const keys = (await snapOp('readonly', st => st.getAllKeys())).filter(k => k.length === 10).sort();
     const old = keys.slice(0, Math.max(0, keys.length - 7));
     if (old.length) await snapOp('readwrite', st => { old.forEach(k => st.delete(k)); });
   } catch (e) {}
@@ -881,6 +889,8 @@ function sleepBar(s) {
   return h;
 }
 // What is inside More details, so nothing filled in for you is saved unseen.
+const feelHTML = (a, f, cur) => '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">' + REST.map((l, i) => '<button data-a="' + a + '" data-f="' + f + '" data-v="' + (i + 1) + '" aria-pressed="' + (cur === i + 1) + '" style="min-height:64px;border-radius:12px;border:1.5px solid ' + (cur === i + 1 ? '#0F766E' : 'var(--line2)') + ';background:' + (cur === i + 1 ? '#0F766E' : 'var(--card)') + ';color:' + (cur === i + 1 ? '#fff' : 'var(--ink)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0"><b style="font-size:18px">' + (i + 1) + '</b><span style="font-size:10.5px;letter-spacing:-.01em;font-weight:700;line-height:1.15;text-align:center">' + l + '</span></button>').join('') + '</div>';
+const feelW = v => num(v?.feel) && REST[v.feel - 1] ? 'felt ' + REST[v.feel - 1].toLowerCase() : '';
 const sleepMore = v => [num(v.lights) ? 'Lights out ' + fmtTime(v.lights) : 'Lights out not set', v.music ? 'music ' + (v.musicMin || 30) + ' min' : 'no music', wakeCount(v) ? 'woke ' + (wakeCount(v) === 1 ? 'once' : wakeCount(v) + ' times') : 'no night wakings'].join(' · ');
 function sleepInfoHTML(pe) {
   const s = pe.d.sleep, iss = sleepIssues(pe);
@@ -902,6 +912,7 @@ function dayStatsRaw(date) {
     if (num(e.wx?.p)) press.push(e.wx.p);
     if (has(e, 'mood')) { if (num(d.mood?.mood)) moods.push(d.mood.mood); if (num(d.mood?.stress)) stress.push(d.mood.stress); if (num(d.mood?.anx)) anx.push(d.mood.anx); }
   });
+  [...byDate(addDays(date, -1)), ...es].forEach(e => { const v = has(e, 'sleep') && e.d.sleep; if (v && num(v.feel) && (sleepKind(v) === 'nap' ? e.date : addDays(nightOf(e), 1)) === date) rested.push(v.feel); });
   return { n: es.length, nap, pain: avg(pains), score: pains.length ? avg(pains) : avg(sevs), sleep, water, mood: avg(moods), stress: avg(stress), anx: avg(anx), rested: avg(rested), press: avg(press), worst: pains.length || sevs.length ? Math.max(...pains, ...sevs) : null };
 }
 function summary(e) {
@@ -915,6 +926,7 @@ function summary(e) {
     if (c === 'med') t = medItems(v).map(x => [x.name, x.dose].filter(Boolean).join(' ') + (x.withFood ? ' (with food)' : '')).join(' + ') + (v.relief?.effect ? ' · ' + v.relief.effect.toLowerCase() + ' after' + (num(v.relief.pain) ? ' (pain ' + v.relief.pain + ')' : '') : '');
     if (c === 'sleep' && sleepKind(v) === 'nap') t = 'Nap' + (num(v.start) && num(v.end) ? ' · ' + fmtTime(v.start) + ' – ' + fmtTime(v.end) + ' (' + hrs(sleepMin(v)) + ')' : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
     else if (c === 'sleep') t = 'Night of ' + nightLabel(nightOf(e)) + (num(v.lights) ? ' · lights out ' + fmtTime(v.lights) : '') + (num(v.start) && num(v.end) ? ' · asleep ' + fmtTime(v.start) + ', up ' + fmtTime(v.end) + ' (slept ' + hrs(sleepMin(v)) + ')' : num(v.start) ? ' · asleep ' + fmtTime(v.start) + ' · wake-up time not set yet' : '') + (v.music ? ' · music ' + (v.musicMin || 30) + ' min' : '') + (wakeCount(v) ? ' · woke ' + wakeCount(v) + 'x' + (wakeList(v) ? ' (' + wakeList(v) + ')' : '') : '') + (num(v.quality) ? ' · quality ' + v.quality + '/5' : '');
+    if (c === 'sleep') t += (feelW(v) ? ' · ' + feelW(v) + ' after waking' : '') + (v.feelNote ? ' (' + v.feelNote + ')' : '');
     if (c === 'vit') t = vitText(v);
     if (c === 'wt') { const kg = toKg(v.w, v.unit), b = bmiOf(kg); t = [num(v.w) ? r1(+v.w) + ' ' + (v.unit || 'lb') : '', b ? 'BMI ' + r1(b) : '', num(v.fat) ? v.fat + '% body fat' : '', num(v.waist) ? 'waist ' + v.waist + (v.unit === 'kg' ? ' cm' : ' in') : ''].filter(Boolean).join(' · '); }
     if (c === 'wake') t = (num(v.level) ? 'Rested ' + v.level + '/5 (' + REST[v.level - 1] + ')' : '') + (v.note ? ' · ' + v.note : '');
@@ -998,6 +1010,8 @@ const lmOf = (date, m) => dayNo(date) * 1440 + m;
 const lmNow = () => lmOf(todayId(), nowMin());
 const lmDate = x => addDays('1970-01-01', Math.floor(x / 1440) - dayNo('1970-01-01'));
 const lmFromTs = ts => { const d = new Date(ts); return lmOf(ymd(d), d.getHours() * 60 + d.getMinutes()); };
+const isPain = n => (n || '').trim().toLowerCase() === 'pain';
+const sNm = s => s.name + (isPain(s.name) && s.area ? ' (' + s.area + ')' : '');
 const isOpen = s => !!(s && s.open && !num(s.end) && !s.brief);
 function symEndLM(e, s) { if (!s || !num(s.end)) return null; return s.endDate ? lmOf(s.endDate, s.end) : lmOf(e.date, e.min) + span(e.min, s.end); }
 function symDur(e, s) { const z = symEndLM(e, s); return z === null ? null : Math.max(0, z - lmOf(e.date, e.min)); }
@@ -1093,6 +1107,55 @@ function renderQuick() {
   if (!two) { const k = ['act', 'food', ...sh].find(k => sh.includes(k) && k !== first); if (k) two = of(k); }
   $('quick').innerHTML = '<div class="qs">' + out.join('') + two + '</div>';
 }
+
+/* ================= one place for pain, waking and weight: moving past entries ================= */
+const PT = p => JSON.parse(JSON.stringify(p));
+// Works out the changes without making them: { id: changed entry, or null when it joined another entry }.
+function tidyPlan(E) {
+  const ch = {}, n = { pain: 0, wake: 0, wt: 0 }, into = {}, L = Object.values(E), hs = (e, c) => (e.cats || []).includes(c), cp = e => ch[e.id] || (ch[e.id] = PT(e)), drop = (x, c) => { x.cats = x.cats.filter(k => k !== c); delete x.d[c]; };
+  if (!L.some(e => hs(e, 'pain') || hs(e, 'wake') || (hs(e, 'vit') && num(e.d.vit?.weight)))) return { ch, n, into, total: 0 };
+  L.forEach(e => {
+    if (hs(e, 'pain') && num(e.d.pain?.v) && e.d.pain.v > 0) { const x = cp(e), p = e.d.pain, S = hs(e, 'sym') ? x.d.sym || [] : [], i = x.cats.indexOf('pain');
+      // The first version of the app wrote a symptom's number twice, once as pain. That is one symptom, not two.
+      const twice = e.id.startsWith('v1-') && S.some(s => s.sev === p.v);
+      if (!hs(e, 'sym')) x.cats.splice(i, 0, 'sym'); drop(x, 'pain'); x.d.sym = twice ? S : [...S, { name: 'Pain', sev: p.v, area: p.area || '', old: true }]; n.pain++; }
+    if (hs(e, 'vit') && num(e.d.vit?.weight)) { const w = e.d.vit.weight, own = hs(e, 'wt') ? toKg(e.d.wt?.w, e.d.wt?.unit) : null; if (own === null || Math.abs(own - toKg(w, 'lb')) < .1) { const x = cp(e); delete x.d.vit.weight; if (own === null) { x.d.wt = { ...(x.d.wt || {}), w, unit: 'lb' }; if (!x.cats.includes('wt')) x.cats.splice(x.cats.indexOf('vit') + 1, 0, 'wt'); } if (!VITS.some(([k]) => num(x.d.vit[k]))) drop(x, 'vit'); n.wt++; } } });
+  // How you felt after waking joins the sleep that ended just before it.
+  const N = L.filter(e => hs(e, 'sleep') && num(e.d.sleep?.start) && num(e.d.sleep?.end)).map(e => { const g = segsAbs(e); return { e, end: g.length ? g[g.length - 1][1] : null }; }).filter(x => x.end !== null);
+  L.forEach(e => { if (!hs(e, 'wake') || !num(e.d.wake?.level)) return; const at = lmOf(e.date, e.min), free = x => !num((ch[x.e.id] || x.e).d.sleep.feel);
+    const t = N.find(x => x.e.id === e.id && free(x)) || N.filter(x => at - x.end >= -90 && at - x.end <= 360 && free(x)).sort((a, b) => Math.abs(at - a.end) - Math.abs(at - b.end))[0]; if (!t) return;
+    const y = cp(t.e); y.d.sleep.feel = e.d.wake.level; if (e.d.wake.note) y.d.sleep.feelNote = e.d.wake.note; const x = cp(e); drop(x, 'wake'); if (!x.cats.length) { ch[e.id] = null; into[e.id] = t.e.id; } n.wake++; });
+  return { ch, n, into, total: n.pain + n.wake + n.wt };
+}
+let tdC = null, tdV = -1;
+const tidyNow = () => { if (tdV !== dataVer) { tdV = dataVer; tdC = tidyPlan(store.entries); } return tdC; };
+const tidyCount = n => [n.pain && n.pain + ' pain', n.wake && n.wake + ' waking', n.wt && n.wt + ' weight'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1');
+async function tidyDo() {
+  const P = tidyNow(); if (!P.total) return; const ok = await snapBefore('before tidying up'), at = Date.now(), b = {}, rl = [];
+  Object.entries(P.ch).forEach(([id, x]) => { b[id] = store.entries[id]; if (x) { x.updated = at; store.entries[id] = x; } else { delete store.entries[id]; Object.entries(store.remLog).forEach(([k, r]) => { if (r?.eid === id) { rl.push([k, id]); r.eid = P.into[id]; } }); } });
+  const fv = {}; store.favs.forEach((f, i) => { if (!f.cats.includes('pain')) return; fv[f.id] = PT(f); const p = f.d.pain || {}; if (!f.cats.includes('sym')) f.cats.splice(f.cats.indexOf('pain'), 0, 'sym'); f.cats = f.cats.filter(c => c !== 'pain'); f.d.sym = [...(f.d.sym || []), { name: 'Pain', sev: num(p.v) ? p.v : null, area: p.area || '', open: true }]; delete f.d.pain; });
+  store.tidy = { at, b, into: P.into, rl, fv, n: P.total }; delete meta.tidyNo; saveMeta(); if (!persist()) { tidyUndo(true); return; }
+  $('ls').hidden = true; lsStack = []; render(); toast('Moved ' + P.total + (P.total === 1 ? ' entry' : ' entries') + (ok ? '. A safety copy is in My data' : ''), () => tidyUndo());
+}
+// Puts entries back as they were. Ones you changed since then keep your changes.
+function tidyUndo(quiet) {
+  const T = store.tidy; if (!T) return; let kept = 0; const same = id => store.entries[id] && store.entries[id].updated === T.at;
+  Object.entries(T.b).forEach(([id, old]) => { const to = T.into[id]; if (to) { if (!store.entries[to] || same(to) || store.entries[to] === T.b[to]) store.entries[id] = old; else kept++; } });
+  Object.entries(T.b).forEach(([id, old]) => { if (T.into[id]) return; if (same(id)) store.entries[id] = old; else if (store.entries[id]) kept++; });
+  T.rl.forEach(([k, id]) => { if (store.remLog[k] && store.entries[id]) store.remLog[k].eid = id; });
+  store.favs = store.favs.map(f => T.fv[f.id] || f); delete store.tidy; meta.tidyNo = true; saveMeta(); persist(); render(); if (!$('ls').hidden) { $('ls').hidden = true; lsStack = []; }
+  if (!quiet) toast('Put back' + (kept ? '. ' + kept + ' you changed since then stay as they are' : ''));
+}
+function renderTidy() { const P = cur === todayId() && !meta.tidyNo && meta.welcomed ? tidyNow() : null;
+  $('tTidy').innerHTML = P?.total ? '<div class="card" style="padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px"><b style="font-size:17px">Tidy up past entries?</b><span class="msg" style="margin:0">Pain is now a symptom, waking up is part of sleep, and weight has one place. ' + cap(tidyCount(P.n)) + (P.total === 1 ? ' entry' : ' entries') + ' can move.</span><div class="ogb"><button class="chip" data-a="tidyNo">Not now</button><button class="chip og1" data-a="sheet" data-v="tidy">See what changes</button></div></div>' : ''; }
+function tidyHTML() { const P = tidyNow(), T = store.tidy;
+  if (!P.total) return T ? '<p class="msg" style="font-size:16px;color:var(--ink)">' + T.n + (T.n === 1 ? ' entry was' : ' entries were') + ' moved on ' + new Date(T.at).toLocaleDateString([], { month: 'long', day: 'numeric' }) + '.</p><button class="btn ghost" data-a="tidyUndo" style="width:100%">Put them back as they were</button><p class="msg">Entries you changed since then keep your changes.</p>' : '<p class="msg">Everything is in its place.</p>';
+  const ids = Object.keys(P.ch), E = store.entries, last = f => ids.filter(id => f(E[id])).sort((a, b) => (E[a].cats.length > 1) - (E[b].cats.length > 1) || tsOf(E[b]) - tsOf(E[a]))[0], pick = [...new Set([last(e => has(e, 'pain')), last(e => has(e, 'wake')), last(e => has(e, 'vit'))].filter(Boolean))];
+  const bef = [], aft = []; pick.forEach(id => { const to = P.into[id]; if (to && !bef.includes(E[to])) bef.push(E[to]); if (!bef.includes(E[id])) bef.push(E[id]); }); bef.forEach(e => { const x = e.id in P.ch ? P.ch[e.id] : e; if (x) aft.push(x); });
+  const list = L => '<div class="dgc">' + L.sort((a, b) => tsOf(a) - tsOf(b)).map(e => '<div class="dr"><div class="ent" style="cursor:default">' + rowIn(e, rowMin(e, logDay(e)), parse(logDay(e)).toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</div></div>').join('') + '</div>', h2 = t => '<h2 style="font-size:15px;font-weight:800;margin:4px 4px 0">' + t + '</h2>';
+  return '<p class="msg" style="font-size:15px;margin:0 4px">Nothing is deleted. ' + cap(tidyCount(P.n)) + (P.total === 1 ? ' entry goes' : ' entries go') + ' to ' + (P.total === 1 ? 'its' : 'their') + ' new place, like these:</p>' + h2('Now') + list(bef) + h2('After') + list(aft)
+    + '<div class="card" style="padding:12px 14px"><p class="msg" style="margin:0;font-size:14px">A safety copy is saved first, and you can undo from My data. Dates, numbers and notes stay the same.' + (P.n.pain ? ' Pain had no end time, so its length says “not recorded”. It now counts as a symptom in Calendar and Insights.' : '') + '</p></div>'
+    + '<div style="display:flex;gap:8px"><button class="btn ghost" data-a="tidyNo" style="flex:1">Not now</button><button class="btn" data-a="tidyDo" style="flex:1.5">Tidy up</button></div>'; }
 /* ================= the day list ================= */
 let dOpen = null, dFil = 'all', dDay = null, dIds = new Set();
 const DFIL = [['sym', 'Symptoms', ['sym', 'pain']], ['food', 'Food', ['food', 'water']], ['med', 'Meds', ['med', 'supp']], ['sleep', 'Sleep', ['sleep', 'wake']]];
@@ -1100,9 +1163,9 @@ const isPlan = e => has(e, 'act') && e.d?.act?.open && lmOf(e.date, e.min) > lmN
 const sevEdge = v => 'light-dark(' + sevCol(v) + ',' + TINT[v] + ')';
 const timesWord = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
 function symSub(e, s, multi) { const tr = trailText(e, s), dur = symDur(e, s);
-  return [tr || (multi && num(s.sev) ? s.sev + '/10' : ''), wakeWord(s), isOpen(s) ? (lmOf(e.date, e.min) <= lmNow() ? 'still going' + (lmNow() > lmOf(e.date, e.min) ? ' · ' + durText(lmNow() - lmOf(e.date, e.min), 1) : '') : '') : s.brief ? 'came and went' : dur !== null ? 'lasted ' + (s.wake === 'with' ? 'at least ' : '') + durText(dur) : ''].filter(Boolean).join(' · '); }
+  return [tr || (multi && num(s.sev) ? s.sev + '/10' : ''), wakeWord(s), isOpen(s) ? (lmOf(e.date, e.min) <= lmNow() ? 'still going' + (lmNow() > lmOf(e.date, e.min) ? ' · ' + durText(lmNow() - lmOf(e.date, e.min), 1) : '') : '') : s.brief ? 'came and went' : dur !== null ? 'lasted ' + (s.wake === 'with' ? 'at least ' : '') + durText(dur) : s.old ? 'length not recorded' : ''].filter(Boolean).join(' · '); }
 // What a medicine was taken for, as timing only: the latest symptom going on at that moment.
-function medAfter(e) { const t = lmOf(e.date, e.min), x = episodes(t, t).filter(p => p.st < t && t - p.st <= 1440 && !p.pt).sort((a, b) => b.st - a.st)[0]; return x ? durText(t - x.st) + ' after ' + x.s.name.toLowerCase() + ' began' : ''; }
+function medAfter(e) { const t = lmOf(e.date, e.min), x = episodes(t, t).filter(p => p.st < t && t - p.st <= 1440 && !p.pt).sort((a, b) => b.st - a.st)[0]; return x ? durText(t - x.st) + ' after ' + sNm(x.s).toLowerCase() + ' began' : ''; }
 // Each category in an entry becomes one or more lines: main fact + small details.
 function dayLines(e) { const out = [], d = e.d || {}, P = summary(e);
   P.sort((a, b) => (b.c === 'sym' || b.c === 'pain') - (a.c === 'sym' || a.c === 'pain'));
@@ -1110,7 +1173,7 @@ function dayLines(e) { const out = [], d = e.d || {}, P = summary(e);
     if (c === 'sym') { const S = d.sym || []; S.forEach(s => L(s.name + (s.area ? ' (' + s.area + ')' : ''), cap(symSub(e, s, S.length > 1)), 1)); return; }
     if (c === 'pain') { L('Pain' + (v.area ? ' (' + v.area + ')' : ''), '', 1); return; }
     if (c === 'sleep') { const nap = sleepKind(v) === 'nap', full = num(v.start) && num(v.end), w = wakeCount(v);
-      L(full ? (nap ? 'Nap ' : 'Slept ') + hrs(sleepMin(v)) : nap ? 'Nap' : num(v.start) ? 'Asleep since ' + fmtTime(v.start) : 'Sleep', [full ? fmtTime(v.start) + ' – ' + fmtTime(v.end) : !nap ? 'wake-up time not set yet' : '', w ? 'woke ' + timesWord(w) : '', num(v.quality) ? 'quality ' + v.quality + '/5' : ''].filter(Boolean).join(' · ').replace(/^wake/, 'Wake'), 1); return; }
+      L(full ? (nap ? 'Nap ' : 'Slept ') + hrs(sleepMin(v)) : nap ? 'Nap' : num(v.start) ? 'Asleep since ' + fmtTime(v.start) : 'Sleep', [full ? fmtTime(v.start) + ' – ' + fmtTime(v.end) : !nap ? 'wake-up time not set yet' : '', w ? 'woke ' + timesWord(w) : '', num(v.quality) ? 'quality ' + v.quality + '/5' : '', feelW(v)].filter(Boolean).join(' · ').replace(/^wake/, 'Wake'), 1); return; }
     if (c === 'food') { const n = foodItems(v).map(x => x.text.trim()).join(', '), tg = (v.tags || []).join(', '); L(n || tg, n ? tg : ''); return; }
     if (c === 'supp' || c === 'med') { const I = ITEMS(c, v); if (!I.length) return; const ds = I.map(x => x.dose).filter(Boolean); L(I.map(x => x.name.trim()).join(', '), [I.length === 1 || ds.length === 0 ? ds.join('') : I.filter(x => x.dose).map(x => x.name.trim() + ' ' + x.dose).join(', '), c === 'med' ? medAfter(e) : '', c === 'med' && v.relief?.effect ? v.relief.effect.toLowerCase() + ' after' : ''].filter(Boolean).join(' · ')); return; }
     if (c === 'note') { L(t); return; }
@@ -1121,17 +1184,19 @@ function dayDetail(e) { const d = e.d || {}, R = [], r = (k, v) => { if (v !== '
     if (c === 'sym') (d.sym || []).forEach(s => { const n = (d.sym.length > 1 || !one) ? s.name + ': ' : '', k = x => n ? n + x : cap(x), P = symPts(e, s).map(p => p[1]), z = symEndLM(e, s);
       r(k('how bad'), P.length > 1 ? trailText(e, s) + ' (worst ' + Math.max(...P) + ')' : num(s.sev) ? s.sev + '/10' : 'not rated'); r(k('started'), fmtTime(e.min) + (wakeWord(s) ? ', ' + wakeWord(s) : '')); r(k('ended'), isOpen(s) ? 'still going' : s.brief ? 'came and went' : z !== null ? (lmDate(z) === e.date ? fmtTime(((z % 1440) + 1440) % 1440) : lmText(z)) : ''); r(k('details'), auraText(s)); r(k('worse with'), (s.worse || []).join(', ').toLowerCase()); r(k('helped by'), (s.helped || []).map(x => typeof x === 'string' ? x : x?.name || '').filter(Boolean).join(', ').toLowerCase()); });
     else if (c === 'pain') r('Pain', v.v + '/10' + (v.area ? ', ' + v.area.toLowerCase() : ''));
-    else if (c === 'sleep') { if (sleepKind(v) !== 'nap') r('Night of', nightLabel(nightOf(e))); if (num(v.lights)) r('Lights out', fmtTime(v.lights)); if (num(v.start)) r('Fell asleep', fmtTime(v.start)); r('Woke in the night', wakeList(v) || (wakeCount(v) ? timesWord(wakeCount(v)) : '')); r('Up', num(v.end) ? fmtTime(v.end) : 'not set yet'); if (num(v.start) && num(v.end)) r('Slept', hrs(sleepMin(v))); if (v.music) r('Music', (v.musicMin || 30) + ' min'); if (num(v.quality)) r('Quality', v.quality + '/5'); }
+    else if (c === 'sleep') { if (sleepKind(v) !== 'nap') r('Night of', nightLabel(nightOf(e))); if (num(v.lights)) r('Lights out', fmtTime(v.lights)); if (num(v.start)) r('Fell asleep', fmtTime(v.start)); r('Woke in the night', wakeList(v) || (wakeCount(v) ? timesWord(wakeCount(v)) : '')); r('Up', num(v.end) ? fmtTime(v.end) : 'not set yet'); if (num(v.start) && num(v.end)) r('Slept', hrs(sleepMin(v))); if (v.music) r('Music', (v.musicMin || 30) + ' min'); if (num(v.quality)) r('Quality', v.quality + '/5'); if (feelW(v)) r('After waking', REST[v.feel - 1] + ' (' + v.feel + '/5)'); r('Waking note', v.feelNote); }
     else if (c === 'food') { r('Food & drink', foodItems(v).map(x => x.text.trim()).join('\n')); r('Tags', (v.tags || []).join(', ')); }
     else if (c === 'supp' || c === 'med') { ITEMS(c, v).forEach(x => r(x.name.trim(), [x.dose, itTags(x)].filter(Boolean).join('\n') || 'taken')); if (c === 'med' && v.relief?.effect) r('Did it help?', v.relief.effect + (num(v.relief.pain) ? ', pain ' + v.relief.pain : '')); }
     else r(CNAME[c], t); });
   if (ctxHas(e.ctx)) r('Setting', ctxText(e.ctx)); if (e.wx) r('Weather', wxLine(e.wx));
-  const id = esc(e.id), sv = has(e, 'sym') ? (d.sym || []).map(s => { const g = trailSVG(e, s, 150, 30); return g ? '<div class="sv" style="padding:4px 0 8px">' + g + '<span>' + esc(s.name) + '</span></div>' : ''; }).join('') : '';
-  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + s.name.toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'act') && d.act?.open && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amStop" data-v="' + id + '">⏹ Stop now</button>' : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
+  const id = esc(e.id), sv = has(e, 'sym') ? (d.sym || []).map(s => { const g = trailSVG(e, s, 150, 30); return g ? '<div class="sv" style="padding:4px 0 8px">' + g + '<span>' + esc(sNm(s)) + '</span></div>' : ''; }).join('') : '';
+  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + sNm(s).toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'act') && d.act?.open && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amStop" data-v="' + id + '">⏹ Stop now</button>' : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
   return '<div class="det" id="det-' + id + '">' + sv + '<dl>' + R.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl><div class="bt">' + ex + '<button class="chip" data-a="edit" data-v="' + id + '">✎ Edit</button><button class="chip" data-a="amAgain" data-v="' + id + '">↻ Log again</button></div></div>'; }
+function rowIn(e, rm, day) { const L = dayLines(e), b = badge(e), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
+  return (bi === null ? '' : '<span class="edge" style="background:' + sevEdge(bi) + '"></span>') + '<span class="t">' + (rm === null ? '–' : fmtTime(rm)) + (day ? '<br>' + esc(day) : '') + '</span>' + cic(L[0].c, 28) + '<span class="bd">' + L.map((x, i) => '<span class="ln' + (x.b ? ' b' : '') + '"><span class="mn">' + (i && x.c !== L[i - 1].c ? cic(x.c, 20) : '') + esc(x.m) + '</span>' + (x.s ? '<span class="sb">' + esc(x.s) + '</span>' : '') + '</span>').join('') + '</span>' + (bi === null ? '' : '<span class="bg" style="background:' + TINT[bi] + '" aria-label="worst ' + esc(b) + ' out of 10">' + esc(b) + '</span>'); }
 function dayRow(e) { const rm = rowMin(e, cur), L = dayLines(e), b = badge(e), op = dOpen === e.id, id = esc(e.id), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
   return '<div class="dr' + (op ? ' open' : '') + '" data-id="' + id + '"><div class="swr"><div class="act"><button data-a="swRepeat" data-v="' + id + '" style="background:#0F766E">Repeat</button><button data-a="swDelete" data-v="' + id + '" style="background:#B42318">Delete</button></div>'
-    + '<button class="ent" data-a="entTog" data-v="' + id + '" aria-expanded="' + op + '">' + (bi === null ? '' : '<span class="edge" style="background:' + sevEdge(bi) + '"></span>') + '<span class="t">' + (rm === null ? '–' : fmtTime(rm)) + '</span>' + cic(L[0].c, 28) + '<span class="bd">' + L.map((x, i) => '<span class="ln' + (x.b ? ' b' : '') + '"><span class="mn">' + (i && x.c !== L[i - 1].c ? cic(x.c, 20) : '') + esc(x.m) + '</span>' + (x.s ? '<span class="sb">' + esc(x.s) + '</span>' : '') + '</span>').join('') + '</span>' + (bi === null ? '' : '<span class="bg" style="background:' + TINT[bi] + '" aria-label="worst ' + esc(b) + ' out of 10">' + esc(b) + '</span>') + '</button></div>' + (op ? dayDetail(e) : '') + '</div>'; }
+    + '<button class="ent" data-a="entTog" data-v="' + id + '" aria-expanded="' + op + '">' + rowIn(e, rm) + '</button></div>' + (op ? dayDetail(e) : '') + '</div>'; }
 // One weather line per part of the day. The full reading stays on each entry.
 function groupWx(g, before) { const W = g.map(e => e.wx).filter(w => w && num(w.p) && num(w.t)); if (!W.length) return '';
   const T = W.map(w => Math.round(w.t)), lo = Math.min(...T), hi = Math.max(...T), n = {}; W.forEach(w => { const k = WXC(w.code); n[k] = (n[k] || 0) + 1; }); const sky = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
@@ -1188,7 +1253,7 @@ function dayJump(ev) { const tk = document.querySelector('#tStrip .tk'), es = da
     const dist = q => { let k = Math.abs((rowMin(q, cur) ?? q.min) - m); if (has(q, 'sym')) (q.d.sym || []).forEach(s => { const a = lmOf(q.date, q.min), z = isOpen(s) ? lmNow() : symEndLM(q, s); if (z !== null && x >= a && x <= z) k = Math.min(k, 20); }); if (has(q, 'sleep') && segsAbs(q).some(([a, z]) => x >= a && x <= z)) k = Math.min(k, 10); return k; };
     e = [...es].sort((a, b) => dist(a) - dist(b))[0]; }
   if (dFil !== 'all') { dFil = 'all'; renderDay(); } const el = dayEl(e.id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.remove('fl2'); void el.offsetWidth; el.classList.add('fl2'); }
-function renderToday() {
+function renderToday() { renderTidy();
   const d = parse(cur), t = todayId();
   $('tDate').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
   $('tTitle').textContent = cur === t ? 'Today' : cur === addDays(t, -1) ? 'Yesterday' : WD[d.getDay()];
@@ -1307,7 +1372,7 @@ function renderTodo() {
     h += '<button class="trow2" data-a="followOpen" aria-expanded="' + followOpen + '"><span class="cic" style="background:#7C3AED">' + ico('med') + '</span><span class="t"><b>Did ' + esc(medNames(m)) + ' help?</b><span>Taken at ' + fmtTime(e.min) + (e.date !== t ? ' yesterday' : '') + ' · tap to answer</span></span><span aria-hidden="true" style="color:var(--mut);font-size:18px">' + (followOpen ? '▴' : '›') + '</span></button>';
     if (followOpen) h += '<div style="padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px"><p class="msg">How is the pain now? (optional)</p><div class="scale">' + TINT.map((c, i) => '<button data-a="fPain" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (fPain === i) + '" aria-label="Pain now ' + i + '">' + i + '</button>').join('') + '</div><div class="seg3">' + ['Better', 'Same', 'Worse'].map(x => '<button data-a="relief" data-v="' + x + '">' + x + '</button>').join('') + '</div><button data-a="fSkip" style="color:var(--mut);font-weight:700;min-height:40px">Don’t ask about this one</button></div>';
   }
-  if (se) { const ss = se.d.sym.filter(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !(s.helped || []).length && !s.noFollow); h += '<div class="trow2"><span class="cic" style="background:#C2410C">' + ico('sym') + '</span><button class="t" data-a="edit" data-v="' + esc(se.id) + '" style="text-align:left"><b>Did the ' + esc(ss.map(s => s.name.toLowerCase()).join(' and ')) + ' ease?</b><span>Logged at ' + fmtTime(se.min) + (se.date !== t ? ' yesterday' : '') + ' · tap to add when it eased and what helped</span></button><button class="chip" data-a="symNoFollow" data-v="' + esc(se.id) + '">Don’t ask</button></div>'; }
+  if (se) { const ss = se.d.sym.filter(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !s.old && !(s.helped || []).length && !s.noFollow); h += '<div class="trow2"><span class="cic" style="background:#C2410C">' + ico('sym') + '</span><button class="t" data-a="edit" data-v="' + esc(se.id) + '" style="text-align:left"><b>Did the ' + esc(ss.map(s => s.name.toLowerCase()).join(' and ')) + ' ease?</b><span>Logged at ' + fmtTime(se.min) + (se.date !== t ? ' yesterday' : '') + ' · tap to add when it eased and what helped</span></button><button class="chip" data-a="symNoFollow" data-v="' + esc(se.id) + '">Don’t ask</button></div>'; }
   if (due) h += '<div class="trow2"><span class="cic" style="background:#0F766E">' + ico('backup') + '</span><span class="t"><b>Back up your log</b><span>' + esc(why) + '</span></span><button class="chip" data-a="backup" style="background:#0F766E;color:#fff;border-color:#0F766E">Back up</button><button class="chip" data-a="snooze">Later</button></div>';
   $('tTodo').innerHTML = h + '</div>';
 }
@@ -1323,20 +1388,20 @@ function renderOngoing() {
   const el = $('tOngoing'); if (cur !== todayId()) { el.innerHTML = ''; return; }
   const now = lmNow();
   el.innerHTML = openSyms().map(({ e, s, i }) => { const k = esc(e.id + '|' + i), sv = symNowSev(s), st = lmOf(e.date, e.min), stale = Date.now() - lastSeen(e, s) > DAY, pk = symPeak(s), d = durText(now - st, 1);
-    return nowRow('s' + e.id + '|' + i, cic('sym', 28), esc(s.name) + (num(sv) ? ' · <span style="color:' + sevTxt(sv) + '">' + sv + '</span>' : ''), stale ? 'Open for ' + d + '. Is it still going?' : now - st < 1 ? 'Just started' : 'Going for ' + d + (num(pk) && pk !== sv ? ' · peak ' + pk : ''), nowBtn('ogEnd', k, 'End'),
+    return nowRow('s' + e.id + '|' + i, cic('sym', 28), esc(sNm(s)) + (num(sv) ? ' · <span style="color:' + sevTxt(sv) + '">' + sv + '</span>' : ''), stale ? 'Open for ' + d + '. Is it still going?' : now - st < 1 ? 'Just started' : 'Going for ' + d + (num(pk) && pk !== sv ? ' · peak ' + pk : ''), nowBtn('ogEnd', k, 'End'),
       (stale ? nowChip('ogYes', k, 'Yes, still going') : '') + nowChip('ogUp', k, 'Update how bad') + nowChip('ogEarlier', k, 'Ended earlier…') + nowChip('ep', k, 'Details'), stale); }).join('');
 }
 function endSym(k, lm) {
   const r = symRef(k); if (!r) return; const { e, s } = r, st = lmOf(e.date, e.min), old = JSON.stringify(s);
   const z = Math.max(st, lm ?? lmNow()); s.end = ((z % 1440) + 1440) % 1440; s.endDate = lmDate(z); delete s.open; delete s.brief; e.updated = Date.now();
   if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet();
-  toast(s.name + ' ended · lasted ' + durText(z - st), () => { const r2 = symRef(k); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); });
+  toast(sNm(s) + ' ended · lasted ' + durText(z - st), () => { const r2 = symRef(k); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); });
 }
 let upRef = null, upSev = null, upHelp = [], upWorse = [], upPrev = null, upAuto = false;
 function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upPrev = symNowSev(r.s) ?? null; upSev = upPrev; upHelp = [...(r.s.helped || [])]; upWorse = []; upAuto = false; renderUp(); $('up').hidden = false; }
 function renderUp() {
   const r = symRef(upRef); if (!r) { $('up').hidden = true; return; }
-  $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(r.s.name) + ' · how bad now?</b><span style="width:64px"></span></div>'
+  $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(sNm(r.s)) + ' · how bad now?</b><span style="width:64px"></span></div>'
     + '<p class="msg" style="text-align:center;margin-top:4px">Going for ' + durText(lmNow() - lmOf(r.e.date, r.e.min)) + (num(r.s.sev) ? ' · started at ' + r.s.sev : '') + '</p>'
     + '<div class="scale" style="margin-top:10px">' + TINT.map((c, i) => '<button data-a="upSev" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (upSev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
     + (() => { const jump = num(upSev) && num(upPrev) && upSev - upPrev >= 2, run = runningActs(); if (jump && !upAuto) { upAuto = true; run.forEach(x => { if (!upWorse.includes(x.name)) upWorse.push(x.name); }); }
@@ -1353,7 +1418,7 @@ function saveUp(andEnd) {
   if (upWorse.length) s.worse = [...new Set([...(s.worse || []), ...upWorse])];
   s.helped = [...upHelp]; if (!s.helped.length) delete s.helped; e.updated = Date.now(); $('up').hidden = true;
   if (andEnd) { endSym(upRef); return; }
-  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + s.name + (num(upSev) ? ' is ' + upSev + ' now' : ' is still going'));
+  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + sNm(s) + (num(upSev) ? ' is ' + upSev + ' now' : ' is still going'));
 }
 let epRef = null;
 function epChart(e, s, st, end, open) {
@@ -1373,7 +1438,7 @@ function epChart(e, s, st, end, open) {
 function epHTML() {
   const r = symRef(epRef); if (!r) return '<p class="msg">This symptom was removed.</p>';
   const { e, s } = r, k = esc(epRef), st = lmOf(e.date, e.min), open = isOpen(s), z = symEndLM(e, s), end = open ? Math.max(st, lmNow()) : z, pk = symPeak(s);
-  let h = '<div class="card box"><b style="font-size:21px">' + esc(s.name) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + (wakeWord(s) ? esc(cap(wakeWord(s))) + ' · ' : '') + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
+  let h = '<div class="card box"><b style="font-size:21px">' + esc(sNm(s)) + (num(pk) ? ' <span style="font-size:15px;color:' + sevTxt(pk) + '">· peak ' + pk + '</span>' : '') + '</b><p class="msg" style="margin-top:4px;font-size:15px">' + (wakeWord(s) ? esc(cap(wakeWord(s))) + ' · ' : '') + esc(cap(lmText(st))) + ' → ' + (open ? '<b style="color:#B42318">still going</b> · ' + durText(end - st) + ' so far' : s.brief ? 'came and went' : z !== null ? esc(lmText(z)) + ' · lasted <b style="color:var(--ink)">' + durText(z - st) + '</b>' : 'no end time set') + '</p></div>';
   if (end !== null && end > st) h += '<div class="card box"><h3 style="font-size:15px">How bad, over time</h3>' + epChart(e, s, st, end, open) + '</div>';
   const rows = [[st, 'Started' + (num(s.sev) ? ' · ' + s.sev : '') + (ctxHas(e.ctx) ? ' · ' + ctxText(e.ctx) : '')]];
   (s.ups || []).forEach(u => { const t = lmFromTs(u.ts); if (open || z === null || t <= z) rows.push([t, (num(u.sev) ? 'Still here · ' + u.sev : 'Still going') + ((u.worse || []).length ? ' · worse with ' + u.worse.join(', ').toLowerCase() : '')]); });
@@ -1410,7 +1475,7 @@ function tlChart(R, print) {
   if (AC.length) E.forEach(x => { if (!names.includes(x.s.name)) return; AC.forEach(a => { if (a.st <= x.st && x.st <= a.en + 360) bg.push('<i style="left:' + P(a.st) + '%;width:' + Math.max(0.3, P(x.st) - P(a.st)).toFixed(2) + '%;background:rgba(180,35,24,.08);border-left:1px dashed rgba(180,35,24,.45)"></i>'); }); });
   if (now < Z && now > A) bg.push('<i style="left:' + P(now) + '%;right:0;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--soft) 4px 6px);opacity:.7"></i>');
   if (now >= A && now <= Z) bg.push('<i style="left:' + P(now) + '%;width:2px;background:#B42318"></i>');
-  const bar = x => { const c = sevCol(x.peak), l = P(x.st), w = Math.max(0, P(x.en) - l).toFixed(2), lab = x.s.name + ', ' + cap(lmText(x.st)) + ', ' + (x.open ? 'still going' : x.pt ? (x.s.brief ? 'came and went' : 'no end time') : 'lasted ' + durText(x.en - x.st)) + (num(x.peak) ? ', peak ' + x.peak : '');
+  const bar = x => { const c = sevCol(x.peak), l = P(x.st), w = Math.max(0, P(x.en) - l).toFixed(2), lab = sNm(x.s) + ', ' + cap(lmText(x.st)) + ', ' + (x.open ? 'still going' : x.pt ? (x.s.brief ? 'came and went' : 'no end time') : 'lasted ' + durText(x.en - x.st)) + (num(x.peak) ? ', peak ' + x.peak : '');
     const st = 'left:' + l + '%;width:' + w + '%;background:' + (x.open ? 'linear-gradient(90deg,' + (x.s.wake === 'with' ? c + '40,' + c + ' 12px,' : '') + c + ' 70%,' + c + '40)' : x.pt ? 'transparent' : x.s.wake === 'with' ? 'linear-gradient(90deg,' + c + '40,' + c + ' 12px)' : c) + ';border:' + (x.open ? '2px dashed ' + c : x.pt ? '3px solid ' + c : '0') + (x.pt ? ';border-radius:50%;width:12px;min-width:12px;height:12px;top:5px;margin-left:-6px' : '');
     return print ? '<i class="tlb" style="' + st + '"></i>' : '<button class="tlb" data-a="tlBar" data-v="' + esc(x.k) + '" aria-pressed="' + (tlSel === x.k) + '" aria-label="' + esc(lab) + '" style="' + st + '"></button>'; };
   let h = '<div class="tlax">' + ax.join('') + '</div><div class="tlg"><div class="tlbg">' + bg.join('') + '</div>'
@@ -1447,7 +1512,7 @@ function rpEpisodes(A) {
   const tracked = E.filter(x => x.open || !x.pt || x.s.brief); if (!tracked.length) return '';
   const f = x => { const d = lmDate(x); return parse(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + fmtTime(((x % 1440) + 1440) % 1440); };
   return '<h2>Symptom episodes</h2><div class="tlc" style="border:1px solid #ccc;border-radius:10px;margin-bottom:10px;--lw:110px">' + tlChart(R, true) + '</div><table class="tbl"><thead><tr><th>Symptom</th><th>Started</th><th>Ended</th><th class="n">Lasted</th><th class="n">Peak</th></tr></thead><tbody>'
-    + tracked.slice(0, 60).map(x => '<tr><td>' + esc(x.s.name) + '</td><td>' + f(x.st) + (x.s.wake === 'with' ? ' (on waking)' : x.s.wake === 'woke' ? ' (woke me)' : '') + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
+    + tracked.slice(0, 60).map(x => '<tr><td>' + esc(sNm(x.s)) + '</td><td>' + f(x.st) + (x.s.wake === 'with' ? ' (on waking)' : x.s.wake === 'woke' ? ' (woke me)' : '') + '</td><td>' + (x.open ? '<b>still going</b>' : x.s.brief ? 'came and went' : f(x.en)) + '</td><td class="n">' + (x.open ? durText(x.en - x.st) + ' so far' : x.s.brief ? '–' : durText(x.en - x.st)) + '</td><td class="n">' + (num(x.peak) ? x.peak : '–') + '</td></tr>').join('') + '</tbody></table>' + (tracked.length > 60 ? '<p class="msg">Showing the latest 60 of ' + tracked.length + '.</p>' : '');
 }
 
 /* ================= activities: start/stop, what made it worse, what comes before it, tests ================= */
@@ -1804,9 +1869,9 @@ function renderSleepNow() {
   const o = cur === todayId() ? openSleep() : null, id = o && esc(o.e.id);
   $('tSleep').innerHTML = o ? nowRow('z' + o.e.id, cic('sleep', 28), 'Asleep since ' + esc(lmText(o.st).replace(/^(today|yesterday) /, '')), nowMin() >= 240 && nowMin() < 720 ? 'Good morning. Are you up?' : 'Tap Woke up when you’re up for the day', nowBtn('wkOpen', id, 'Woke up'), nowChip('edit', id, 'Edit this sleep')) : '';
 }
-let wkId = null, wkMin = null;
-function wkEnd(id, endMin) { const e = store.entries[id]; if (!e) return; const s = e.d.sleep, old = JSON.stringify(s); s.end = endMin; delete s._auto; e.updated = Date.now();
-  if (span(s.start, s.end) > 960) { s.end = null; toast('That would be more than 16 hours of sleep. Check the time.'); return; }
+let wkId = null, wkMin = null, wkFeel = null;
+function wkEnd(id, endMin) { const e = store.entries[id]; if (!e) return; const s = e.d.sleep, old = JSON.stringify(s); s.end = endMin; if (num(wkFeel)) s.feel = wkFeel; else delete s.feel; delete s._auto; e.updated = Date.now();
+  if (span(s.start, s.end) > 960) { e.d.sleep = JSON.parse(old); toast('That would be more than 16 hours of sleep. Check the time.'); return; }
   if (!persist()) return; $('wk').hidden = true; render(); toast('Slept ' + hrs(sleepMin(s)) + (wakeCount(s) ? ' · ' + wakeCount(s) + ' night waking' + (wakeCount(s) > 1 ? 's' : '') : ''), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.sleep = JSON.parse(old); persist(); render(); }); }
 function renderWk() { const e = store.entries[wkId]; if (!e) { $('wk').hidden = true; return; } const s = e.d.sleep, m = wkMin, sl = { ...s, end: m };
   const pend = (s.wakes || []).filter(w => num(w.woke) && !num(w.back));
@@ -1816,9 +1881,10 @@ function renderWk() { const e = store.entries[wkId]; if (!e) { $('wk').hidden = 
     + '<button class="btn ghost" data-a="wkPick" style="width:100%;margin-top:8px">🕘 ' + fmtTime(m) + ' · pick another time</button>'
     + '<p style="text-align:center;margin:10px 0 0;font-size:15px"><b>Slept ' + hrs(sleepMin(sl)) + '</b>' + (wakeCount(s) ? ' · ' + wakeCount(s) + ' night waking' + (wakeCount(s) > 1 ? 's' : '') : '') + '</p>'
     + (pend.length ? '<div class="card" style="margin-top:10px;padding:10px 12px;border:1px solid #F2D49B;box-shadow:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px"><b>Woke at ' + fmtTime(pend[0].woke) + '</b> · back to sleep: <b style="color:#B45309">not set</b></span><button class="chip" data-a="edit" data-v="' + esc(e.id) + '">Set</button></div>' : '')
+    + '<p class="fl" style="font-size:14px;color:var(--ink);display:block;margin:12px 0 6px">How do you feel? <span style="color:var(--mut)">optional</span></p>' + feelHTML('wkFeel', '', wkFeel)
     + '<button class="btn" data-a="wkSave" style="width:100%;margin-top:12px">Save · then any symptoms?</button>';
 }
-function openWk(id) { wkId = id; wkMin = nowMin(); renderWk(); $('wk').hidden = false; }
+function openWk(id) { wkId = id; wkFeel = store.entries[id]?.d.sleep?.feel ?? null; wkMin = nowMin(); renderWk(); $('wk').hidden = false; }
 let qkPicking = null;
 $('qkTime').addEventListener('change', e => { if (!qk) return; const [h, m] = (e.target.value || '').split(':').map(Number); if (!num(h)) return; const v = h * 60 + (m || 0), now = nowMin();
   if (qkPicking === 'end') { qk.endMin = v; qk.endDate = qk.past ? (v < qk.min ? addDays(qk.past, 1) : qk.past) : todayId(); } else { qk.min = v; qk.date = qk.past || (v > now ? addDays(todayId(), -1) : todayId()); } renderQk(); });
@@ -1835,8 +1901,9 @@ function qkDots(k) { const n = qk.syms.length + 1, cur = k === 'start' ? n - 1 :
 function renderQk() {
   if (!qk) { $('qk').hidden = true; return; } let h = '';
   const names = qk.syms.map(x => x.name).join(', ');
-  if (qk.step === 'sev') { const s = qk.syms[qk.i];
-    h = '<div class="wh"><button class="rb" data-a="qkBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="qkT">' + esc(s.name) + ' · how bad?</b><button class="rb" data-a="qkClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + qkDots('sev') + '<p class="msg" style="text-align:center;margin:6px 0 10px">Tap a number. It moves on by itself.</p>'
+  if (qk.step === 'pain') h = painHTML();
+  else if (qk.step === 'sev') { const s = qk.syms[qk.i];
+    h = '<div class="wh"><button class="rb" data-a="qkBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="qkT">' + esc(s.name) + ' · how bad?</b><button class="rb" data-a="qkClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + qkDots('sev') + (isPain(s.name) ? '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:10px 0 7px">Where does it hurt?</p>' + areaHTML(s, 8) : '') + '<p class="msg" style="text-align:center;margin:6px 0 10px">Tap a number. It moves on by itself.</p>'
       + '<div class="qkg">' + TINT.map((c, k) => '<button data-a="qkSev" data-v="' + k + '" style="background:' + c + '" aria-pressed="' + (s.sev === k) + '">' + k + '<span>' + SEVL[k] + '</span></button>').join('') + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-a="qkSkip" style="flex:1">Skip</button><button class="btn ghost" data-a="qkSave" style="flex:1">Save now</button></div>'; }
   else { const lw = lastWakeLM(), at = lmOf(qk.date, qk.min), o = (k, ic, t, sub) => '<button class="qko" data-a="qkHow" data-v="' + k + '" aria-pressed="' + (qk.how === k) + '"><span style="font-size:22px" aria-hidden="true">' + ic + '</span><span style="flex:1"><b>' + t + '</b><span class="s">' + sub + '</span></span>' + (qk.how === k ? '<b style="color:var(--teal)">✓</b>' : '') + '</button>';
@@ -1851,16 +1918,27 @@ function renderQk() {
       + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-a="qkMore" style="flex:1">More details</button><button class="btn" data-a="qkSave" style="flex:1.4">✓ Save</button></div><p class="msg" style="text-align:center;margin-top:6px;font-size:12px">More details: body area, setting, what made it worse, aura.</p>'; }
   $('qkBody').innerHTML = h; $('qk').hidden = false;
 }
+// Pain on its own: where, how bad and still going, on one form.
+const areaHTML = (s, n) => { const L = painAreas(s.area).slice(0, n); if (s.area && !L.includes(s.area)) L[n - 1] = s.area; return '<div class="w3">' + L.map(a => '<button class="chip" data-a="qkArea" data-v="' + esc(a) + '" aria-pressed="' + (s.area === a) + '">' + esc(a) + '</button>').join('') + '<select id="qkAr" class="chip" aria-label="Another body area" style="min-height:44px;font-size:16px;width:auto;border-radius:18px"><option value="">Other…</option>' + AREAS.filter(a => !L.includes(a)).map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div>'; };
+$('qk').addEventListener('change', e => { if (e.target.id === 'qkAr' && qk) { qk.syms[qk.i].area = e.target.value; renderQk(); } });
+function painHTML() { const s = qk.syms[0], at = lmOf(qk.date, qk.min), now = qk.how === 'now', lb = (t, x) => '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:14px 0 7px">' + t + (x ? ' <span style="color:var(--mut)">' + x + '</span>' : '') + '</p>';
+  return '<div class="wh"><button class="rb" data-a="qkBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="qkT">Pain</b><button class="rb" data-a="qkClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    + '<div class="card" style="padding:4px 12px 10px;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px"><span style="font-size:15px;font-weight:800">' + (now ? fmtTime(nowMin()) + ' <span style="color:var(--mut);font-weight:600">· Now</span>' : esc(cap(lmText(at))) + (qk.how === 'with' ? ' <span style="color:var(--mut);font-weight:600">· when you woke up</span>' : '')) + '</span><button data-a="qkHow" data-v="earlier" style="color:var(--teal);font-weight:800;font-size:14px;min-height:44px;padding:0 4px">Change</button></div>' + (qk.past ? '' : backRow('qkBackBy')) + '</div>'
+    + lb('Where does it hurt?') + areaHTML(s, 8) + lb('How bad?', '0 none · 10 worst') + '<div class="p11">' + TINT.map((t, i) => '<button data-a="qkSev" data-v="' + i + '" style="background:' + t + '" aria-pressed="' + (s.sev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
+    + lb('Is it still going?') + qkGoing()
+    + '<button class="btn" data-a="qkSave" style="width:100%;height:54px;margin-top:16px">Save pain' + (s.area ? ' · ' + esc(s.area.toLowerCase()) : '') + '</button><button data-a="qkMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details ›</button>'; }
+const qkGoing = () => '<div class="seg3 dur3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came & went']].map(([k, ic, l]) => '<button data-a="qkState" data-v="' + k + '" aria-pressed="' + (qk.state === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>' + (qk.state === 'ended' ? '<button class="chip" data-a="qkEndPick" style="margin-top:8px">Ended ' + esc(lmText(lmOf(qk.endDate || todayId(), qk.endMin ?? nowMin()))) + ' · change</button>' : '');
+const painOnly = () => !!qk && qk.syms.length === 1 && isPain(qk.syms[0].name);
 function qkNext() { if (qk.step === 'sev' && qk.i < qk.syms.length - 1) qk.i++; else qk.step = 'start'; renderQk(); }
 // Turns the answers into a normal entry (same rules as + Add), then saves it or opens the full form.
 function qkCommit(save) {
   const q = qk; if (!q) return; qk = null; $('qk').hidden = true;
   let date = q.date, min = q.min; if (q.how === 'now') { date = todayId(); min = nowMin(); } if (q.how === 'with') { const lw = lastWakeLM(); if (lw !== null) { date = lmDate(lw); min = ((lw % 1440) + 1440) % 1440; } else { date = todayId(); min = nowMin(); } }
-  const syms = q.syms.map(x => { const o = { name: x.name, sev: x.sev, area: '' }; if (q.how === 'with') o.wake = 'with'; if (q.how === 'woke') o.wake = 'woke';
+  const syms = q.syms.map(x => { const o = { name: x.name, sev: x.sev, area: x.area || '' }; if (q.how === 'with') o.wake = 'with'; if (q.how === 'woke') o.wake = 'woke';
     if (q.state === 'open') o.open = true; else if (q.state === 'brief') o.brief = true; else { let z = lmOf(q.endDate || todayId(), q.endMin ?? nowMin()); if (q.past && z < lmOf(date, min)) z = lmOf(date, min) + 60; z = Math.max(lmOf(date, min), z); o.end = ((z % 1440) + 1440) % 1440; o.endDate = lmDate(z); } return o; });
-  if (save && q.state === 'open' && !q.past) { const O = openSyms(), dup = [], rest = syms.filter(x => { const o = O.find(y => actKey(y.s.name) === actKey(x.name)); if (o) dup.push([o, x]); return !o; });
+  if (save && q.state === 'open' && !q.past) { const O = openSyms(), dup = [], rest = syms.filter(x => { const o = O.find(y => actKey(y.s.name) === actKey(x.name) && (!isPain(x.name) || (y.s.area || '') === (x.area || ''))); if (o) dup.push([o, x]); return !o; });
     if (dup.length) { const old = dup.map(([o]) => [o.e.id, o.i, JSON.stringify(o.s)]); dup.forEach(([o, x]) => { if (num(x.sev)) { (o.s.ups = o.s.ups || []).push({ ts: Date.now(), sev: x.sev }); o.e.updated = Date.now(); } });
-      const say = dup.map(([o, x]) => o.s.name + ' was already going' + (num(x.sev) ? ' and is ' + x.sev + ' now' : ' since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', ''))).join('. ') + '.', undo = () => { old.forEach(([id, i, t]) => { const e = store.entries[id]; if (e) e.d.sym[i] = JSON.parse(t); }); persist(); render(); };
+      const say = dup.map(([o, x]) => sNm(o.s) + ' was already going' + (num(x.sev) ? ' and is ' + x.sev + ' now' : ' since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', ''))).join('. ') + '.', undo = () => { old.forEach(([id, i, t]) => { const e = store.entries[id]; if (e) e.d.sym[i] = JSON.parse(t); }); persist(); render(); };
       if (!rest.length) { if (!persist()) return; render(); toast(say, undo); return; }
       syms.length = 0; syms.push(...rest); setTimeout(() => toast(say), 1200); } }
   const back = cur; cur = date; openEditor(null); cur = back; draft.date = date; draft.min = min; draft.cats = ['sym']; draft.d.sym = syms; draft.keepDay = !q.past; dirty = true;
@@ -1871,7 +1949,7 @@ function qkCommit(save) {
 let amId = null;
 function openAm(id) { const e = store.entries[id]; if (!e) return; amId = id; const o = (a, v, ic, t, red) => '<button class="amo" data-a="' + a + '" data-v="' + esc(v) + '"' + (red ? ' style="color:#B42318"' : '') + '><span style="font-size:20px;width:26px;text-align:center" aria-hidden="true">' + ic + '</span>' + t + '</button>';
   let h = '<div style="padding:8px 4px 10px"><b style="font-size:14px;color:var(--mut)">' + fmtTime(e.min) + ' · ' + esc(summary(e).map(x => x.t).filter(Boolean).join(' · ').slice(0, 90)) + '</b></div><div class="card" style="overflow:hidden;padding:0">';
-  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', 'End ' + esc(s.name.toLowerCase()) + ' now') + o('ogEarlier', e.id + '|' + i, '🕘', esc(s.name) + ' ended earlier…') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
+  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', 'End ' + esc(sNm(s).toLowerCase()) + ' now') + o('ogEarlier', e.id + '|' + i, '🕘', esc(sNm(s)) + ' ended earlier…') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
   if (has(e, 'act') && e.d.act?.open && lmOf(e.date, e.min) <= lmNow()) h += o('amStop', e.id, '⏹', 'Stop ' + esc(actName(e).toLowerCase()) + ' now') + o('actEarlier', e.id, '🕘', 'Stopped earlier…');
   if (has(e, 'sleep') && num(e.d.sleep?.start) && !num(e.d.sleep?.end)) h += o('amWake', e.id, '☀️', 'Set wake-up time');
   h += o('amAgain', e.id, '↻', 'Log it again') + o('edit', e.id, '✎', 'Edit') + o('amDel', e.id, '🗑', 'Delete', true) + '</div><button class="btn ghost" data-a="amClose" style="width:100%;margin-top:10px">Cancel</button>';
@@ -2165,9 +2243,10 @@ function insHTML() {
 }
 
 /* ================= my data ================= */
-const VER = 36;
+const VER = 37;
 async function renderData() { $('dVer').textContent = 'Version ' + VER + ' · screen ' + window.innerHeight + ' of ' + Math.max(screen.height, screen.width) + (document.documentElement.classList.contains('short') ? ' (short)' : '');
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
+  { const P = tidyNow(); $('tidyRow').hidden = !P.total && !store.tidy; $('tidySub').textContent = P.total || 'undo'; }
   const n = all().length, last = meta.lastBackup, dg = last ? dayNo(todayId()) - dayNo(ymd(new Date(last))) : 0;
   $('dLast').textContent = !last ? 'No backup yet' : dg <= 0 ? 'Backed up today' : dg === 1 ? 'Backed up yesterday' : 'Backed up ' + dg + ' days ago'; $('dLast').style.color = !last || dg > 7 ? 'light-dark(#B45309,#F5B455)' : ''; $('dCount').textContent = n + (n === 1 ? ' entry' : ' entries');
   $('swRemind').setAttribute('aria-checked', meta.remind !== false); $('swVis').setAttribute('aria-checked', meta.remind !== false);
@@ -2178,7 +2257,7 @@ async function renderData() { $('dVer').textContent = 'Version ' + VER + ' · sc
     const keys = (await snapOp('readonly', st => st.getAllKeys())).sort().reverse();
     if (!keys.length) { $('dSnaps').innerHTML = '<p class="msg">No copies yet. One is made each day you use the app.</p>'; return; }
     const vals = await Promise.all(keys.map(k => snapOp('readonly', st => st.get(k))));
-    $('dSnaps').innerHTML = keys.map((k, i) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><span><b>' + parse(k).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</b><br><span class="msg">' + (vals[i]?.count ?? 0) + ' entries</span></span><button class="chip" data-a="snapRestore" data-v="' + k + '">Restore</button></div>').join('');
+    $('dSnaps').innerHTML = keys.map((k, i) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><span><b>' + parse(k.slice(0, 10)).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</b>' + (k.length > 10 ? ' · ' + esc(k.slice(11)) : '') + '<br><span class="msg">' + (vals[i]?.count ?? 0) + ' entries</span></span><button class="chip" data-a="snapRestore" data-v="' + k + '">Restore</button></div>').join('');
   } catch (e) { $('dSnaps').innerHTML = '<p class="msg">Safety copies are not available on this phone.</p>'; }
 }
 async function sendFile(name, text, type) {
@@ -2206,7 +2285,7 @@ $('fRestore').addEventListener('change', async e => {
   let b; try { b = readBackup(j); } catch (x) { toast('That is not a Health Log backup'); return; }
   const n = Object.keys(b.entries).length;
   if (!await ask('Restore this backup with ' + n + ' entries? It replaces the ' + all().length + ' entries on this phone. A safety copy of the current log is kept.', 'Replace', true)) return;
-  await snapshot(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; store.tests = b.tests || []; store.pref = b.pref || (b.actPref ? { act: b.actPref } : {}); store.rems = b.rems || []; store.remLog = b.remLog || {}; store.profile = b.profile || store.profile || {}; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
+  await snapBefore('before restoring'); delete store.tidy; delete meta.tidyNo; saveMeta(); store.entries = b.entries; store.lists = b.lists; store.favs = b.favs; store.questions = b.questions; store.meds = b.meds; store.doses = b.doses; store.places = b.places || store.places; store.routine = b.routine; store.routineRest = b.routineRest; store.checks = b.checks; store.ctxOpts = b.ctxOpts; store.tests = b.tests || []; store.pref = b.pref || (b.actPref ? { act: b.actPref } : {}); store.rems = b.rems || []; store.remLog = b.remLog || {}; store.profile = b.profile || store.profile || {}; normStore(); persist(); markBig('You restored a backup'); toast('Log restored'); render();
 });
 $('fImport').addEventListener('change', async e => {
   const j = await fileJSON(e.target); if (!j) return;
@@ -2237,6 +2316,7 @@ function csv() {
     if (has(e, 'supp')) suppItems(d.supp).forEach(it => P('Supplement', it.name, it.dose, ''));
     if (has(e, 'med')) medItems(d.med).forEach(it => P('Medicine', it.name, it.dose, [it.withFood ? 'with food' : '', d.med?.relief?.effect ? 'felt ' + d.med.relief.effect.toLowerCase() + ' after' + (num(d.med.relief.pain) ? ' (pain ' + d.med.relief.pain + ')' : '') : ''].filter(Boolean).join('; ')));
     if (has(e, 'sleep') && num(d.sleep?.end)) P('Sleep', sleepKind(d.sleep) === 'nap' ? 'Nap hours' : 'Hours asleep', r1(sleepMin(d.sleep) / 60), (sleepKind(d.sleep) === 'nap' ? 'nap on ' : 'night of ') + nightOf(e) + (num(d.sleep?.lights) ? '; lights out ' + fmtTime(d.sleep.lights) : '') + (num(d.sleep?.lights) && num(d.sleep?.start) && span(d.sleep.lights, d.sleep.start) <= 720 ? '; fell asleep after ' + span(d.sleep.lights, d.sleep.start) + ' min' : '') + (d.sleep?.music ? '; relaxing music ' + (d.sleep.musicMin || 30) + ' min' : '') + (num(d.sleep?.start) ? '; asleep ' + fmtTime(d.sleep.start) + ' to ' + fmtTime(d.sleep.end) : '') + (awakeMin(d.sleep) ? '; awake ' + awakeMin(d.sleep) + ' min' : '') + (wakeCount(d.sleep) ? '; woke ' + wakeCount(d.sleep) + 'x' + (wakeList(d.sleep) ? ' (' + wakeList(d.sleep) + ')' : '') : '') + (num(d.sleep?.quality) ? '; quality ' + d.sleep.quality + '/5' : ''));
+    if (has(e, 'sleep') && num(d.sleep?.feel)) P('Waking up', 'Rested', d.sleep.feel, [(REST[d.sleep.feel - 1] || '') + ' (1 exhausted - 5 full of energy)', d.sleep.feelNote].filter(Boolean).join('; '));
     if (has(e, 'vit')) VITS.forEach(([k, l, u]) => num(d.vit?.[k]) && P('Vitals', l + ' (' + u + ')', d.vit[k], d.vit.src || ''));
     if (has(e, 'wt') && num(d.wt?.w)) { P('Weight', 'Weight (' + (d.wt.unit || 'lb') + ')', d.wt.w, ''); const b = bmiOf(toKg(d.wt.w, d.wt.unit)); if (b) P('Weight', 'BMI', r1(b), ''); if (num(d.wt.fat)) P('Weight', 'Body fat (%)', d.wt.fat, ''); if (num(d.wt.waist)) P('Weight', 'Waist (' + (d.wt.unit === 'kg' ? 'cm' : 'in') + ')', d.wt.waist, ''); }
     if (has(e, 'wake')) P('Waking up', 'Rested', d.wake?.level, [num(d.wake?.level) ? REST[d.wake.level - 1] + ' (1 exhausted - 5 full of energy)' : '', d.wake?.note].filter(Boolean).join('; '));
@@ -2291,7 +2371,7 @@ function renderReport() {
   const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
   let h = '<h1>Health log report</h1><p class="msg" style="color:#56636F">' + f(A.start) + ' to ' + f(A.end) + ' · made ' + f(todayId()) + '</p>';
   h += reportCharts(A);
-  h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average pain (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day pain</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
+  h += '<h2>Overview</h2><table class="tbl"><tbody><tr><td>Days with entries</td><td class="n">' + A.logged + ' of ' + rpRange + '</td></tr><tr><td>Average symptom level (0–10)</td><td class="n">' + r1(avg(sc)) + '</td></tr><tr><td>Worst day</td><td class="n">' + (sc.length ? r1(Math.max(...sc)) : '–') + '</td></tr><tr><td>Average rested on waking (1–5)</td><td class="n">' + r1(avg(A.stats.map(s => s.rested).filter(v => v !== null))) + '</td></tr><tr><td>Average sleep</td><td class="n">' + (sl.length ? r1(avg(sl)) + ' h' : '–') + '</td></tr></tbody></table>';
   const oq = store.questions.filter(x => !x.done);
   if (oq.length) h += '<h2>Questions to ask</h2><ul style="margin:0;padding-left:18px">' + oq.map(x => '<li style="margin-bottom:6px">' + esc(x.text) + '</li>').join('') + '</ul>';
   h += '<h2>Symptoms</h2>' + (top.length ? '<table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) + (S.dur.length > 1 ? ' (longest ' + durText(Math.max(...S.dur)) + ')' : '') : '–') + '</td></tr>').join('') + '</tbody></table>' + rpEpisodes(A) + rpActs(A) : '<p class="msg">None logged.</p>');
@@ -2313,7 +2393,7 @@ function renderReport() {
   const ef = Object.entries(A.eff);
   if (ef.length) h += '<h2>Did medicines help?</h2><table class="tbl"><thead><tr><th>Medicine</th><th class="n">Times rated</th><th class="n">Helped</th><th class="n">Avg pain after</th></tr></thead><tbody>' + ef.map(([n, x]) => '<tr><td>' + esc(n) + '</td><td class="n">' + x.n + '</td><td class="n">' + Math.round(x.better / x.n * 100) + '%</td><td class="n">' + r1(avg(x.pains)) + '</td></tr>').join('') + '</tbody></table>';
   h += '<h2>Patterns noticed</h2>' + (A.pats.length ? '<ul style="margin:0;padding-left:18px">' + A.pats.map(p => '<li style="margin-bottom:6px">' + esc(p.text) + ' <span style="color:#56636F">(' + esc(p.count) + ')</span></li>').join('') + '</ul><p class="msg" style="color:#56636F;margin-top:6px">Patterns come from the patient’s own entries and are not a diagnosis.</p>' : '<p class="msg">Not enough data for patterns yet.</p>');
-  h += '<h2>Day by day</h2><table class="tbl"><thead><tr><th>Date</th><th class="n">Pain</th><th class="n">Sleep that night</th><th class="n">Naps</th><th>Symptoms</th></tr></thead><tbody>' + A.stats.filter(s => s.n).reverse().map(s => {
+  h += '<h2>Day by day</h2><table class="tbl"><thead><tr><th>Date</th><th class="n">Symptom level</th><th class="n">Sleep that night</th><th class="n">Naps</th><th>Symptoms</th></tr></thead><tbody>' + A.stats.filter(s => s.n).reverse().map(s => {
     const ss = {}; byDate(s.id).forEach(e => has(e, 'sym') && (e.d.sym || []).forEach(x => ss[x.name] = Math.max(ss[x.name] ?? -1, num(x.sev) ? x.sev : -1)));
     return '<tr><td>' + parse(s.id).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</td><td class="n">' + r1(s.score) + '</td><td class="n">' + (s.sleep ? hrs(s.sleep) : '–') + '</td><td class="n">' + (s.nap ? hrs(s.nap) : '–') + '</td><td>' + esc(Object.entries(ss).map(([n, v]) => n + (v >= 0 ? ' ' + v : '')).join(', ')) + '</td></tr>';
   }).join('') + '</tbody></table>';
@@ -2419,7 +2499,7 @@ function auraText(s) {
 // Symptoms that deserve a "did it ease?" question on Today.
 function pendingSymFollow() {
   const now = Date.now();
-  return all().filter(e => has(e, 'sym') && now - tsOf(e) >= 2 * 3600e3 && now - tsOf(e) <= DAY && (e.d.sym || []).some(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !(s.helped || []).length && !s.noFollow)).sort((a, b) => tsOf(b) - tsOf(a))[0];
+  return all().filter(e => has(e, 'sym') && now - tsOf(e) >= 2 * 3600e3 && now - tsOf(e) <= DAY && (e.d.sym || []).some(s => (isAura(s.name) || (num(s.sev) && s.sev >= 6)) && !num(s.end) && !s.open && !s.brief && !s.old && !(s.helped || []).length && !s.noFollow)).sort((a, b) => tsOf(b) - tsOf(a))[0];
 }
 
 /* ================= quick check-ins ================= */
@@ -2688,10 +2768,10 @@ function edMode() {
 const detBtn = (k, sum) => '<button class="mrow" data-a="edDet" data-v="' + k + '" aria-expanded="' + edDet.has(k) + '"><span>' + (edDet.has(k) ? 'Fewer details' : 'More details') + (edDet.has(k) ? '' : '<span class="s">' + esc(sum) + '</span>') + '</span><span aria-hidden="true">' + (edDet.has(k) ? '▴' : '▾') + '</span></button>';
 const r5 = (label, f, v, lo, hi) => '<div class="r5"><div>' + label + '<span>1 ' + lo + ' · 5 ' + hi + '</span></div><div>' + [1, 2, 3, 4, 5].map(i => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" aria-pressed="' + (v === i) + '" aria-label="' + label + ' ' + i + '">' + i + '</button>').join('') + '</div></div>';
 // Body areas used most for pain, then common ones.
-function painAreas(sel) { const n = {}; all().forEach(e => { const a = has(e, 'pain') && e.d.pain?.area; if (a) n[a] = (n[a] || 0) + 1; }); const L = [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'Head', 'Neck', 'Shoulders', 'Lower back', 'Stomach', 'Knees', 'Hips', 'Hands', 'Upper back'])].slice(0, 9); if (sel && !L.includes(sel)) L[L.length - 1] = sel; return L; }
+function painAreas(sel) { const n = {}; all().forEach(e => { const a = has(e, 'pain') && e.d.pain?.area; if (a) n[a] = (n[a] || 0) + 1; if (has(e, 'sym')) (e.d.sym || []).forEach(s => { if (isPain(s.name) && s.area) n[s.area] = (n[s.area] || 0) + 1; }); }); const L = [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'Head', 'Neck', 'Shoulders', 'Lower back', 'Stomach', 'Knees', 'Hips', 'Hands', 'Upper back'])].slice(0, 9); if (sel && !L.includes(sel)) L[L.length - 1] = sel; return L; }
 // One way in for every category, wherever the button is.
 const pkNamesIn = c => c === 'sym' ? (draft.d.sym || []).map(x => x.name) : c === 'act' ? [draft.d.act?.text].filter(Boolean) : ITEMS(c, draft.d[c] || {}).map(x => x[pkField(c)]);
-function newOf(c) { if (c === 'sym') return qkStart(); if (c === 'act') return openAs(); if (PK[c]) { fromMenu = false; return openPk(c, 'new'); } openEditor(null, c); }
+function newOf(c) { if (c === 'pain') c = 'sym'; if (c === 'wake') c = 'sleep'; if (c === 'sym') return qkStart(); if (c === 'act') return openAs(); if (PK[c]) { fromMenu = false; return openPk(c, 'new'); } openEditor(null, c); }
 function openEditor(e, cat, fav) {
   hideToast(); edPk = ''; edGrid = false; edDet = new Set(); fromMenu = false; edKind = e ? 'edit' : fav ? 'fav' : 'new'; edFav = fav ? fav.name : '';
   arranging = false; prefEd = {}; wtHtEdit = false; symUpForm = null;
@@ -2752,8 +2832,8 @@ function quickOpen(k) { const q = quickLogs(true).find(x => x.k === k); if (!q) 
   document.addEventListener('pointermove', e => { if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) { clearTimeout(t); p = null; } }); ['pointerup', 'pointercancel', 'scroll'].forEach(k => document.addEventListener(k, () => { clearTimeout(t); p = null; }, true));
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.qbt')) e.preventDefault(); }); }
 function renderCats() {
-  const sh = shownCats(), list = ordCats().filter(c => (c !== 'cycle' && (edMore || sh.includes(c))) || draft.cats.includes(c));
-  const hidden = CATS.map(c => c[0]).filter(c => c !== 'cycle' && !list.includes(c)).length;
+  const sh = shownCats(), list = ordCats().filter(c => (liveCat(c) && (edMore || sh.includes(c))) || draft.cats.includes(c));
+  const hidden = CATS.map(c => c[0]).filter(c => liveCat(c) && !list.includes(c)).length;
   $('edCats').innerHTML = arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + list.map(c => { const on = draft.cats.includes(c); return '<button class="tile" data-a="cat" data-v="' + c + '" data-k="' + c + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + CCOL[c] + ';border-color:' + CCOL[c] : '') + '">' + cic(c, 34) + '<span>' + (on ? '✓ ' : '') + esc(CNAME[c]) + '</span></button>'; }).join('') + '</div>' + (hidden ? '<button data-a="catMore" style="width:100%;min-height:44px;color:var(--teal);font-weight:800;margin-top:4px">More categories (' + hidden + ' hidden) ›</button>' : '');
 }
 const opt = (list, v, ph) => '<option value="">' + ph + '</option>' + list.map(a => '<option' + (a === v ? ' selected' : '') + '>' + esc(a) + '</option>').join('');
@@ -2793,20 +2873,22 @@ function renderSecs() {
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">' + timeIn('sleep.start', v.start, 'Fell asleep') + timeIn('sleep.end', v.end, 'Woke up') + '</div>'
         + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="msg" style="margin:0">' + (k === 'nap' ? 'Counts toward the day, separately from night sleep.' : nightLabel(nd) + ' night → ' + nightLabel(addDays(nd, 1)) + ' morning') + '</span>' + (k === 'night' ? '<button class="chip" data-a="notUp" aria-pressed="' + !num(v.end) + '" style="flex:none;min-height:40px">Not up yet</button>' : '') + '</div>'
         + '<div id="sleepInfo">' + sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: v } }) + '</div>'
-        + r5('How well did you sleep?', 'sleep.quality', v.quality, 'badly', 'great');
+        + r5('How well did you sleep?', 'sleep.quality', v.quality, 'badly', 'great')
+        + (num(v.end) ? '<div id="sFeel" class="r5"><div>How did you feel after waking up?</div>' + feelHTML('set', 'sleep.feel', v.feel) + '</div>' : '');
       if (k === 'night') h += detBtn('sleep', sleepMore(v)) + (edDet.has('sleep') ? '<label class="fl">Night of (counts toward this day)<input class="in" type="date" data-f="sleep.night" value="' + esc(nd) + '"></label>'
           + timeIn('sleep.lights', v.lights, 'Lights out')
           + '<label class="fl" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px"><input type="checkbox" data-f="sleep.music" data-bool="1" ' + (v.music ? 'checked' : '') + ' style="width:24px;height:24px;accent-color:#0F766E">Relaxing music to fall asleep</label>'
           + (v.music ? '<div class="step"><button data-a="step" data-f="sleep.musicMin" data-v="-5" aria-label="5 minutes less">−</button><b>' + (v.musicMin || 30) + ' min of music</b><button data-a="step" data-f="sleep.musicMin" data-v="5" aria-label="5 minutes more">+</button></div>' : '')
           + '<div class="lab" style="margin-top:4px">During the night</div>'
           + (W.length ? W.map((w, i) => '<div class="symr"><div class="hd" style="font-size:15px">Wake-up ' + (i + 1) + '<button data-a="wakeDel" data-v="' + i + '">Remove</button></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + timeIn('sleep.wakes.' + i + '.woke', w.woke, 'Woke at') + timeIn('sleep.wakes.' + i + '.back', w.back, 'Back asleep') + '</div></div>').join('') : (v.wake ? '<p class="msg">Woke ' + v.wake + ' time' + (v.wake > 1 ? 's' : '') + ' (times not recorded)</p>' : '<p class="msg">Slept through? Leave this empty.</p>'))
-          + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>' : ''); }
+          + '<button class="btn ghost" data-a="wakeAdd" style="min-height:44px">+ Add a wake-up</button>' + txt('sleep.feelNote', v.feelNote, 'Anything else about waking up? (optional)', null, 'e.g. groggy, stiff') : ''); }
     if (c === 'vit') {
       const ni = (k, l, u) => '<label class="fl">' + l + '<span style="display:flex;align-items:center;gap:6px"><input class="in" type="number" inputmode="decimal" step="any" data-f="vit.' + k + '" data-num="1" value="' + (num(v[k]) ? v[k] : '') + '"><span class="msg" style="min-width:42px">' + u + '</span></span></label>';
       h += '<button class="btn ghost" data-a="vitPaste" style="width:100%">Paste from Apple Health</button><button data-a="sheet" data-v="health" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">How to set up Apple Health / Apple Watch ›</button>'
         + '<div id="vitBox" hidden style="display:flex;flex-direction:column;gap:6px"><p class="msg">The phone blocked reading the clipboard. Paste the text here instead:</p><textarea id="vitTxt" rows="3"></textarea><button class="btn" data-a="vitParse">Fill in</button></div>'
         + '<span class="fl" style="font-size:13px">Blood pressure</span><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + ni('sys', 'Top (systolic)', 'mmHg') + ni('dia', 'Bottom (diastolic)', 'mmHg') + '</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + ni('hr', 'Heart rate', 'bpm') + ni('spo2', 'Blood oxygen', '%') + ni('temp', 'Temperature', '°F') + ni('resp', 'Breathing rate', '/min') + ni('weight', 'Weight', 'lb') + ni('glu', 'Blood sugar', 'mg/dL') + '</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + ni('hr', 'Heart rate', 'bpm') + ni('spo2', 'Blood oxygen', '%') + ni('temp', 'Temperature', '°F') + ni('resp', 'Breathing rate', '/min') + (num(v.weight) ? ni('weight', 'Weight', 'lb') : '') + ni('glu', 'Blood sugar', 'mg/dL') + '</div>'
+        + (draft.cats.includes('wt') ? '' : '<button class="mrow" data-a="cat" data-v="wt">' + cic('wt', 26) + '<span style="flex:1">Add weight too</span><span aria-hidden="true" style="color:var(--teal);font-size:20px">+</span></button>')
         + (v.src ? '<p class="msg">Filled in from ' + esc(v.src) + '. Check the numbers before saving.</p>' : '');
     }
     if (c === 'wt') { const u = v.unit || wUnit(), hcm = +store.profile.heightCm;
@@ -2890,7 +2972,7 @@ function saveEntry() {
   (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
   const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Add something before saving'); return; }
-  const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = guessNight(); delete d.sleep._autoN; } }
+  const d = {}; cats.forEach(c => d[c] = draft.d[c]); ['food', 'supp', 'med'].forEach(c => { if (d[c]) d[c].items = ITEMS(c, d[c]).map(x => ({ ...x, ...(x.text !== undefined ? { text: x.text.trim() } : { name: x.name.trim(), dose: (x.dose || '').trim() }) })); }); if (d.sleep) { if (!num(d.sleep.end)) delete d.sleep.feel; ['feel', 'feelNote'].forEach(k => { if (!d.sleep[k]) delete d.sleep[k]; }); delete d.sleep._auto; if (d.sleep._autoN) { if (!d.sleep.night) d.sleep.night = guessNight(); delete d.sleep._autoN; } }
   (d.sym || []).forEach(x => { if (!isAura(x.name)) delete x.aura; else if (x.aura) { if (x.aura.head !== 'Strong' && x.aura.head !== 'Mild') delete x.aura.after; Object.keys(x.aura).forEach(k => { const v2 = x.aura[k]; if (v2 === '' || v2 === null || v2 === 0 && k === 'len' || (Array.isArray(v2) && !v2.length)) delete x.aura[k]; }); if (!Object.keys(x.aura).length) delete x.aura; } if (x.helped && !x.helped.length) delete x.helped; });
   const id = draft.id || uid(), old = store.entries[id];
   store.entries[id] = { id, date: draft.date, min: draft.min, cats, d, created: old?.created || Date.now(), updated: Date.now() };
@@ -2904,7 +2986,7 @@ function saveEntry() {
   toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''), () => { if (old) store.entries[id] = old; else delete store.entries[id]; if (rk1) delete store.remLog[rk1]; persist(); render(); });
   if (tab !== 'today') setTab('today'); else render();
 }
-function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.endDate; delete s.ups; delete s.brief; delete s.helped; delete s.noFollow; s.open = true; }); return x; }
+function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.feel; delete x.sleep.feelNote; delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.endDate; delete s.ups; delete s.brief; delete s.helped; delete s.noFollow; s.open = true; }); return x; }
 async function saveFav() {
   readWheel(); flushPend(); const cats = draft.cats.filter(hasData);
   if (!cats.length) { toast('Fill something in first'); return; }
@@ -2957,7 +3039,7 @@ function remHTML() {
     + '<div class="card box"><h3>When the reminder comes</h3><p class="msg" style="color:var(--ink)">Open the log from the <b>Health Log icon</b> on the Home Screen. Do not open it from a web link: that opens Safari, which keeps a separate, empty log.</p></div>';
 }
 let pickSel = new Set();
-function pickHTML() { return '<div class="pks">' + CATS.map(c => c[0]).filter(c => c !== 'cycle').map(c => { const on = pickSel.has(c); return '<button class="pk" data-a="catPick" data-v="' + c + '" aria-pressed="' + on + '">' + cic(c) + '<span>' + esc(CNAME[c]) + '</span><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>'; }).join('') + '</div>'; }
+function pickHTML() { return '<div class="pks">' + CATS.map(c => c[0]).filter(liveCat).map(c => { const on = pickSel.has(c); return '<button class="pk" data-a="catPick" data-v="' + c + '" aria-pressed="' + on + '">' + cic(c) + '<span>' + esc(CNAME[c]) + '</span><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>'; }).join('') + '</div>'; }
 const TS = [['Standard', 1, 18], ['Large', 1.12, 24], ['Larger', 1.25, 30], ['Largest', 1.4, 36]];
 function applyLook() { const z = TS[meta.ts || 0][1]; document.body.style.zoom = z === 1 ? '' : z; document.documentElement.classList.toggle('bold', !!meta.bold); }
 function lookHTML() {
@@ -2966,7 +3048,7 @@ function lookHTML() {
     + '<div class="card" style="overflow:hidden">'
     + '<button class="row2" data-a="bold" role="switch" aria-checked="' + !!meta.bold + '"><span class="t"><b>Bolder text</b><span>Easier to read in bright light</span></span><span class="sw" aria-checked="' + !!meta.bold + '" aria-hidden="true"></span></button>'
     + '<button class="row2" data-a="sheet" data-v="btns"><span class="t"><b>Buttons: order, favorites & hide</b><span>Arrange categories, star or hide activities, symptoms and foods</span></span><span aria-hidden="true">›</span></button>'
-    + '<button class="row2" data-a="sheet" data-v="cats"><span class="t"><b>Categories to show</b><span>' + sh.length + ' of ' + CATS.filter(c => c[0] !== 'cycle').length + ' · ' + esc(sh.slice(0, 3).map(c => CNAME[c]).join(', ')) + (sh.length > 3 ? '…' : '') + '</span></span><span aria-hidden="true">›</span></button>'
+    + '<button class="row2" data-a="sheet" data-v="cats"><span class="t"><b>Categories to show</b><span>' + sh.length + ' of ' + CATS.filter(c => liveCat(c[0])).length + ' · ' + esc(sh.slice(0, 3).map(c => CNAME[c]).join(', ')) + (sh.length > 3 ? '…' : '') + '</span></span><span aria-hidden="true">›</span></button>'
     + '<button class="row2" data-a="welcome"><span class="t"><b>Show welcome again</b><span>Home Screen, categories, reminders</span></span><span aria-hidden="true">›</span></button></div>'
     + '<p class="msg">The app also follows the iPhone’s own dark mode.</p>';
 }
@@ -3024,7 +3106,7 @@ let shMode = 'sym', lsStack = [];
 function lsGo(mode, set) { const o = $('ls').querySelector('.ovb'); if ($('ls').hidden || shMode === 'add') lsStack = []; else lsStack.push({ m: shMode, y: o.scrollTop, i: insSec, a: insActSym, c: ctxSym }); set?.(); shMode = mode; renderSheet(); $('ls').hidden = false; o.scrollTop = 0; }
 function lsBack() { const p = lsStack.pop(); if (!p) return false; shMode = p.m; insSec = p.i; insActSym = p.a; ctxSym = p.c; medForm = null; remForm = null; rtForm = null; arranging = false; renderSheet(); $('ls').querySelector('.ovb').scrollTop = p.y; return true; }
 function renderSheet() {
-  const T = { ins: shMode === 'ins' ? insTitle() : '', lists: 'My lists', item: 'Details', btns: 'Order and hide categories', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My other buttons', fav: 'Entries I repeat', q: 'Questions for my doctor', rem: 'Reminders', add: cur === todayId() ? 'Add' : 'Add to ' + parse(cur).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), quick: 'One-tap saves', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { ins: shMode === 'ins' ? insTitle() : '', lists: 'My lists', tidy: 'Tidy up past entries', item: 'Details', btns: 'Order and hide categories', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My other buttons', fav: 'Entries I repeat', q: 'Questions for my doctor', rem: 'Reminders', add: cur === todayId() ? 'Add' : 'Add to ' + parse(cur).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), quick: 'One-tap saves', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b>' + (kind === 'supps' || kind === 'meds' ? (() => { const x = store.lists[kind][i], c = kind === 'supps' ? 'supp' : 'med', l = stockLeft(c, x), t = [itTags(x), l !== null ? fq(Math.max(0, l)) + ' left' : '', x.stop ? 'stopped' : ''].filter(Boolean).join(' · '); return t ? '<span>' + esc(t) + '</span>' : ''; })() : '') + '</span>' + (kind === 'supps' || kind === 'meds' ? '<button class="chip" data-a="itEdit" data-c="' + kind + '" data-v="' + i + '">Edit</button>' : '') + '<button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
@@ -3040,12 +3122,14 @@ function renderSheet() {
   if (shMode === 'add') { const Q = cur === todayId() && !arranging ? quickLogs().slice(0, 3) : [];
     h = (Q.length ? '<div class="mlab"><span>Tap to save right away <span>· hold for details</span></span><button data-a="sheet" data-v="quick">Change</button></div><div class="qrw">' + Q.map(q => '<button class="qbt" data-a="qSave" data-v="' + esc(q.k) + '">' + cic(q.c, 26) + '<span><b>' + esc(q.n) + '</b><i>' + esc(q.s) + '</i></span></button>').join('') + '</div><div class="mlab"><span>Open a form</span></div>' : '')
       + arrBar() + '<div class="tiles' + (arranging ? ' arr' : '') + '" data-arr="1">' + shownCats().map(c => '<button class="tile" data-a="newFrom" data-v="' + c + '" data-k="' + c + '">' + cic(c, 32) + '<span>' + esc(QNAME[c] || CNAME[c]) + '</span></button>').join('') + '</div>'
+      + (movedShow ? '<div class="card" style="padding:12px 14px"><b style="font-size:15px">Where things went</b>' + [['sym', 'Pain is under Symptom', 'With where it hurts, and “still going”'], ['sleep', 'Waking is under Sleep', 'How you felt after waking up'], ['wt', 'Weight has one place', 'No longer asked in Vitals']].map(([k, t, x]) => '<div style="display:flex;align-items:center;gap:10px;padding:8px 0 0">' + cic(k, 28) + '<span><b style="display:block;font-size:15px">' + t + '</b><span class="msg" style="margin:0;font-size:13px">' + x + '</span></span></div>').join('') + '</div>' : '')
       + (store.favs.length ? '<div class="lab" style="margin:8px 4px 0">Favorites</div><div class="card" style="overflow:hidden">' + store.favs.map(f => '<button class="row2" data-a="newFav" data-v="' + esc(f.id) + '"><span class="cic" style="background:#B45309">' + ico('star') + '</span><span class="t"><b>' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span></button>').join('') + '</div>' : '')
       + '<button class="mrow" data-a="sheet" data-v="rem"><span>Reminders</span><span aria-hidden="true">›</span></button><button data-a="sheet" data-v="cats" style="min-height:44px;color:var(--teal);font-weight:800;font-size:15px">Arrange or hide buttons</button>'; }
   if (shMode === 'quick') { const A = quickLogs(true), off = meta.qkOff || {};
     h = '<p class="msg" style="font-size:15px">These save with one tap, at the current time, with Undo. The first three that are on show at the top of <b>+ Add</b>. Medicines, symptoms and sleep always open a form, so nothing important is saved by accident.</p>'
       + (A.length ? '<div class="card" style="overflow:hidden">' + A.map(q => '<div class="row2">' + cic(q.c) + '<span class="t"><b>' + esc(q.n) + '</b><span>' + esc(q.d || q.s) + '</span></span><button class="sw" role="switch" data-a="qkOff" data-v="' + esc(q.k) + '" aria-checked="' + !off[q.k] + '" aria-label="' + esc(q.n) + '"></button></div>').join('') + '</div>' : '') + '<p class="msg">A usual meal or set of supplements appears here after you log the same one 3 times. Favorites show here too.</p>'; }
   if (shMode === 'cats') h = '<p class="msg" style="color:var(--ink);font-size:16px">Only these show when you add an entry. Hidden ones stay one tap away under “More categories”.</p>' + pickHTML();
+  if (shMode === 'tidy') h = tidyHTML();
   if (shMode === 'look') h = lookHTML();
   if (shMode === 'pat') h = patHTML();
   if (shMode === 'meds') h = medsHTML();
@@ -3067,7 +3151,9 @@ $('lsBody').addEventListener('keydown', e => { if (e.target.id === 'qIn' && e.ke
 
 async function closeEditor(back) { if (dirty && !await ask('Discard this entry? Nothing will be saved.', 'Discard', true)) return; $('ed').hidden = true; draft = null; if (back && fromMenu) openMenu(); }
 const hideToast = () => { $('toast').hidden = true; undoFn = null; };
-function openMenu() { hideToast(); arranging = false; fromMenu = false; shMode = 'add'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; }
+let movedShow = false;
+function movedOnce() { movedShow = !meta.movedSeen && all().length > 0; if (!meta.movedSeen) { meta.movedSeen = true; saveMeta(); } }
+function openMenu() { hideToast(); movedOnce(); arranging = false; fromMenu = false; shMode = 'add'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; }
 // Tapping outside a half-screen pop-up closes it.
 ['ed', 'ls'].forEach(k => $(k).addEventListener('click', e => { if (e.target !== $(k) || !$(k).classList.contains('half') || Date.now() - halfAt < 350) return; k === 'ed' ? closeEditor() : document.querySelector('#ls .x').click(); }));
 let halfAt = 0; new MutationObserver(L => { if (L.some(m => !m.target.hidden)) halfAt = Date.now(); }).observe($('ed'), { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(() => { if (!$('ls').hidden) halfAt = Date.now(); }).observe($('ls'), { attributes: true, attributeFilter: ['hidden'] });
@@ -3079,7 +3165,7 @@ $('ed').addEventListener('input', e => {
   if (e.target.dataset?.it) return;
   const pd = e.target.dataset?.pend; if (pd && draft) { const [c, k] = pd.split('|'); (pend[c] = pend[c] || {})[k] = e.target.value; dirty = true; if (k !== 'dose' && e.target.value.trim()) bkStatus(c, 'Not in the list yet · tap Add'); return; }
   const f = e.target.dataset.f; if (!f || !draft) return;
-  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.start') { delete sl._auto; if (!draft.id && !edDet.has('sleep') && num(sl.lights) && num(sl.start) && span(sl.lights, sl.start) > 720) { sl.lights = null; } } if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); if (/^sleep\.(start|end)$/.test(f)) { if (num(sl.start) && num(sl.end) && sleepIssues({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }).some(x => /Lights|Wake-up/i.test(x))) edDet.add('sleep'); renderSecs(); } } return; }
+  if (e.target.dataset.time) { const [h, m] = (e.target.value || '').split(':').map(Number); setPath(f, num(h) ? h * 60 + m : null); if (f.startsWith('sym.')) { const me = f.match(/^sym\.(\d+)\.end$/), x = me && draft.d.sym[+me[1]]; if (x && !num(x.end) && !x.brief) { x.open = true; delete x.endDate; } renderSecs(); return; } if (f.startsWith('sleep')) { const sl = draft.d.sleep; if (f === 'sleep.end' && num(sl.end) !== !!$('sFeel')) { delete sl._auto; renderSecs(); return; } if (f === 'sleep.start') { delete sl._auto; if (!draft.id && !edDet.has('sleep') && num(sl.lights) && num(sl.start) && span(sl.lights, sl.start) > 720) { sl.lights = null; } } if (f === 'sleep.lights' && sl._auto && num(sl.lights)) { sl.start = (sl.lights + 30) % 1440; const si = document.querySelector('[data-f="sleep.start"]'); if (si) si.value = pad(Math.floor(sl.start / 60)) + ':' + pad(sl.start % 60); } if ($('sleepInfo')) $('sleepInfo').innerHTML = sleepInfoHTML({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }); if (/^sleep\.(start|end)$/.test(f)) { if (num(sl.start) && num(sl.end) && sleepIssues({ id: draft.id, date: draft.date, min: draft.min, d: { sleep: sl } }).some(x => /Lights|Wake-up/i.test(x))) edDet.add('sleep'); renderSecs(); } } return; }
   if (e.target.dataset.bool) { setPath(f, e.target.checked); if (f === 'sleep.music') renderSecs(); return; }
   if (e.target.dataset.num) { setPath(f, e.target.value === '' ? null : +e.target.value); if (f === 'wt.w') wtLive(); return; }
   setPath(f, e.target.value);
@@ -3169,7 +3255,7 @@ function pkGo(now) { const { k, mode, sel } = pk, S = [...sel]; if (pk.org) { pk
   if ($('spQ').value.trim()) { spNew(); toast('Added “' + [...pk.sel].pop() + '”. Tap ' + (now ? PK[k].now : mode === 'into' ? 'Done' : 'Next') + ' again to go on.'); return; } if (!S.length && mode === 'new') { toast('Pick at least one ' + PK[k].one); return; }
   if (mode === 'into') { pkFill(k, S); draft.wakeWith = false; if (S.length || (draft.d[k]?.items || draft.d.sym || []).length === 0) dirty = true; $('sp').hidden = true; pk = null; renderCats(); renderSecs(); return; }
   const fm = fromMenu; $('sp').hidden = true;
-  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null })); pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { const o = qk.syms.length === 1 && !qk.past && openSyms().find(y => actKey(y.s.name) === actKey(S[0])); if (o) { qk = null; openUp(o.e.id + '|' + o.i); toast(o.s.name + ' is already going since ' + lmText(lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Update it here.'); return; } qk.step = 'sev'; qk.i = 0; renderQk(); } return; }
+  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null, area: qk.syms.find(x => x.name === n)?.area || '' })); if (painOnly()) { pk = null; qk.i = 0; qk.step = 'pain'; renderQk(); return; } pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { const o = qk.syms.length === 1 && !qk.past && openSyms().find(y => actKey(y.s.name) === actKey(S[0])); if (o) { qk = null; openUp(o.e.id + '|' + o.i); toast(sNm(o.s) + ' is already going since ' + lmText(lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Update it here.'); return; } qk.step = 'sev'; qk.i = 0; renderQk(); } return; }
   if (k === 'act') { const same = asSel && actKey(asSel) === actKey(S[0]); pk = null; if (!same && !asKeep) asReset(S[0]); else if (!same) asMin = usualMin(S[0]); if (!asKeep) asStSet = false; asSel = S[0]; asKeep = false; if (now) { asWhen = 'now'; asFrom = null; asStart(); } else { renderAs(); $('as').hidden = false; } return; }
   pk = null; const before = new Set(Object.keys(store.entries)); openEditor(null, k); pkFill(k, S); draft.cats = [k]; dirty = true; fromMenu = fm; edPk = k; renderSecs(); syncWhen();
   if (now) { saveEntry(); const id = Object.keys(store.entries).find(x => !before.has(x)); if (id) toast(S.slice(0, 2).join(', ') + (S.length > 2 ? ' +' + (S.length - 2) : '') + ' saved at ' + fmtTime(store.entries[id].min), () => { delete store.entries[id]; persist(); render(); }); } }
@@ -3258,8 +3344,8 @@ document.addEventListener('click', async ev => {
     case 'rpClose': $('rp').hidden = true; break;
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
-    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } if (v === 'add') hideToast(); lsGo(v, () => { if (v === 'cats') pickSel = new Set(shownCats()); }); break;
+    case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v.slice(0, 10)).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed. A copy of the log as it is now is kept.', 'Restore', true)) { await snapBefore('before going back'); delete meta.tidyNo; saveMeta(); store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
+    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } if (v === 'add') { hideToast(); movedOnce(); } lsGo(v, () => { if (v === 'cats') pickSel = new Set(shownCats()); }); break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -3294,14 +3380,14 @@ document.addEventListener('click', async ev => {
     case 'mfSave': { readMedForm(); const f = medForm; if (!f.name) { toast('Add the medicine name'); break; } const times = [...new Set(f.times.filter(num))].sort((a, b) => a - b); if (!times.length) { toast('Add at least one time'); break; } if (f.id) { const m = store.meds.find(x => x.id === f.id), t0 = todayId(); if (m.added < t0 && m.times.join() !== times.join()) { const tk = takenMap(), usedToday = m.times.some(tm => tk[doseKey(t0, m, tm)] || store.doses[doseKey(t0, m, tm)]), from = usedToday ? addDays(t0, 1) : t0; m.stopped = from; store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: from, stopped: null }); if (usedToday) toast('New times start tomorrow, so today’s doses stay as logged'); } else Object.assign(m, { name: f.name, dose: f.dose, times, withFood: f.withFood }); } else store.meds.push({ id: uid(), name: f.name, dose: f.dose, times, withFood: f.withFood, added: todayId(), stopped: null }); medForm = null; persist(); markBig('You changed your medicine schedule'); renderSheet(); toast('Schedule saved'); break; }
     case 'mfStop': { const m = store.meds.find(x => x.id === v); if (!m) break; m.stopped = todayId(); persist(); markBig('You changed your medicine schedule'); renderSheet(); toast(m.name + ' stopped from today', () => { m.stopped = null; persist(); renderSheet(); }); break; }
     case 'mfRestart': { const m = store.meds.find(x => x.id === v); if (m) { m.stopped = null; if (m.added > todayId()) m.added = todayId(); persist(); markBig('You changed your medicine schedule'); renderSheet(); } break; }
-    case 'vitPaste': { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { $('vitBox').hidden = false; $('vitTxt').focus(); break; } const got = parseVitals(txt), n = Object.keys(got).length; if (!n) { toast('No readings found on the clipboard. Run the shortcut first.'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
-    case 'vitParse': { const got = parseVitals($('vitTxt').value), n = Object.keys(got).length; if (!n) { toast('No readings found in that text'); break; } Object.assign(draft.d.vit, got, { src: 'Apple Health' }); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
+    case 'vitPaste': { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { $('vitBox').hidden = false; $('vitTxt').focus(); break; } const got = parseVitals(txt), n = Object.keys(got).length; if (!n) { toast('No readings found on the clipboard. Run the shortcut first.'); break; } vitFill(got); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
+    case 'vitParse': { const got = parseVitals($('vitTxt').value), n = Object.keys(got).length; if (!n) { toast('No readings found in that text'); break; } vitFill(got); dirty = true; renderSecs(); toast(n + ' reading' + (n > 1 ? 's' : '') + ' filled in'); break; }
     case 'undo': { const f = undoFn; undoFn = null; $('toast').hidden = true; if (f) { f(); toast('Undone'); } break; }
     case 'newFrom': if (arranging) break; $('ls').hidden = true; newOf(v); fromMenu = true; if (!$('ed').hidden) edMode(); break;
     case 'qSave': quickSave(v); break;
     case 'qkOff': meta.qkOff = meta.qkOff || {}; if (meta.qkOff[v]) delete meta.qkOff[v]; else meta.qkOff[v] = 1; saveMeta(); renderSheet(); break;
     case 'newFav': { $('ls').hidden = true; const f = store.favs.find(x => x.id === v); if (f) { openEditor(null, null, f); fromMenu = true; edMode(); } break; }
-    case 'relief': { const e = store.entries[followId]; if (e) { e.d.med.relief = { effect: v, pain: fPain, at: Date.now() }; persist(); toast('Noted: ' + v.toLowerCase()); fPain = null; renderToday(); } break; }
+    case 'relief': { const e = store.entries[followId]; if (e) { e.d.med.relief = { effect: v, pain: fPain, at: Date.now() }; e.updated = Date.now(); persist(); toast('Noted: ' + v.toLowerCase()); fPain = null; renderToday(); } break; }
     case 'fSkip': { const e = store.entries[followId]; if (e) { e.d.med.noFollow = true; persist(); renderToday(); } break; }
     case 'wx': if (meta.weather) { meta.weather = false; saveMeta(); render(); } else { try { meta.loc = await getPos(); meta.weather = true; saveMeta(); toast('Weather will be added to new entries'); } catch (e) { toast('Location permission was not given'); } render(); } break;
     case 'pin': if (!meta.pin) { await newPin(); } else { const c = await askText('Enter your current PIN.', 'Current PIN', { pin: true }); if (c === null) break; if (!await checkPin(c)) { toast('Wrong PIN'); break; } const old = meta.pin; if (!await newPin()) { meta.pin = old; saveMeta(); } } break;
@@ -3395,7 +3481,8 @@ document.addEventListener('click', async ev => {
     case 'qkState': if (qk) { qk.state = v; if (v === 'ended' && qk.endMin === null) { qk.endMin = nowMin(); qk.endDate = todayId(); } renderQk(); } break;
     case 'qkBackBy': { if (!qk) break; if (!+v) { qk.how = 'now'; qk.date = todayId(); qk.min = nowMin(); } else { const z = (qk.how === 'now' ? lmNow() : lmOf(qk.date, qk.min)) + +v; qk.how = 'earlier'; qk.date = lmDate(z); qk.min = clk(z); } renderQk(); break; }
     case 'qkEndPick': if (qk) { qkPicking = 'end'; $('qkTime').value = pad(Math.floor(qk.endMin / 60)) + ':' + pad(qk.endMin % 60); openWheelPicker($('qkTime')); } break;
-    case 'qkSave': qkCommit(true); break;
+    case 'qkSave': if (qk?.step === 'pain' && !num(qk.syms[0].sev) && !qk.syms[0].area) { toast('Pick where it hurts or how bad it is'); break; } qkCommit(true); break;
+    case 'qkArea': { const x = qk?.syms[qk.i]; if (!x) break; x.area = x.area === v ? '' : v; renderQk(); break; }
     case 'qkMore': qkCommit(false); break;
     case 'qkClose': qk = null; $('qk').hidden = true; break;
     case 'wkNow': { const e = store.entries[v]; if (e) wkEnd(v, nowMin()); break; }
@@ -3403,6 +3490,10 @@ document.addEventListener('click', async ev => {
     case 'wkLater': $('wk').hidden = true; break;
     case 'wkBackBy': wkMin = +v ? clk(wkMin + +v) : nowMin(); renderWk(); break;
     case 'wkPick': $('wkTime').value = pad(Math.floor(wkMin / 60)) + ':' + pad(wkMin % 60); openWheelPicker($('wkTime')); break;
+    case 'tidyNo': meta.tidyNo = true; saveMeta(); $('ls').hidden = true; lsStack = []; render(); toast('You can do this later in My data'); break;
+    case 'tidyDo': b.disabled = true; await tidyDo(); break;
+    case 'tidyUndo': tidyUndo(); break;
+    case 'wkFeel': wkFeel = wkFeel === +v ? null : +v; renderWk(); break;
     case 'wkSave': wkEnd(wkId, wkMin); break;
     case 'amClose': $('am').hidden = true; break;
     case 'amEnd': $('am').hidden = true; endSym(v); break;
@@ -3472,7 +3563,7 @@ document.addEventListener('click', async ev => {
     case 'testStop': { const t = store.tests.find(x => !x.closed); if (!t) break; if (!(await ask('Stop this test? The days so far are kept, and the result shows what they say.', 'Stop test'))) break; t.stopped = todayId(); persist(); renderSheet(); render(); break; }
     case 'testClose': { const t = store.tests.find(x => !x.closed); if (t) { t.closed = true; persist(); } renderSheet(); render(); break; }
     case 'ogEnd': endSym(v); break;
-    case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + r.s.name + ' is still going'); break; }
+    case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + sNm(r.s) + ' is still going'); break; }
     case 'ogUp': openUp(v); break;
     case 'ogEarlier': case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = $('am').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
       if (a === 'ogEarlier' && x && !num(x.end)) { delete x.open; delete x.brief; const st = lmOf(draft.date, draft.min), z = Math.max(st, lmNow()); x.end = z % 1440; x.endDate = lmDate(z); dirty = true; renderSecs(); }
@@ -3500,6 +3591,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hid
 load(); buildWheel();
 { const fit = () => { const h = $('dock').offsetHeight + document.querySelector('.tabs').offsetHeight; document.documentElement.style.setProperty('--dockH', Math.max(120, h) + 'px'); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('dock')); setTimeout(fit, 50); }
 if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
+if (Array.isArray(meta.shown) && meta.shown.length) { const S = meta.shown, a = S.includes('pain') && !S.includes('sym'), b = S.includes('wake') && !S.includes('sleep'); if (a || b) { if (a) S.push('sym'); if (b) S.push('sleep'); saveMeta(); } }
 applyLook(); lockNow(); setTab('today'); snapSoon();
 // iPhone: while the keyboard is open, fit full-screen panels into the space above it so the top bar (Save) stays visible,
 // and hide the bottom Save bar that the keyboard toolbar would cover.
