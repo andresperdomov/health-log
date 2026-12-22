@@ -53,11 +53,11 @@ textarea{resize:vertical}
 .thead h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
 .thead small{display:block;font-size:13px;font-weight:600;opacity:.92}
 .tbtn{min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
-.week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:4px;align-items:center}
+.week{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr)) 34px;gap:4px;align-items:center}.week.last{grid-template-columns:34px repeat(7,minmax(0,1fr))}
 .week .d{height:60px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .week .d span{font-size:11px;font-weight:700}
 .week .d b{font-size:18px;font-weight:800}
-.week .d i{width:8px;height:8px;border-radius:50%;background:transparent}
+.week .d i{width:9px;height:9px;border-radius:50%;background:transparent;box-sizing:border-box}
 .week .d.on{background:#fff;color:#0F766E}
 .week .d.today:not(.on){box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
 .week .ar{height:44px;color:#fff;display:grid;place-items:center}
@@ -212,10 +212,11 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 <div id="qF" class="qf"></div>
 <div id="qRes" class="tl" style="margin-top:0"></div>
 <div id="calBody">
+<div class="dfil" id="cMode" role="group" aria-label="Show" style="margin-bottom:12px"></div>
 <div class="mnav"><button data-a="mon" data-v="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cMon"></b><button data-a="mon" data-v="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="grid" id="cGrid"></div>
-<div class="leg"><span style="margin-right:6px">Pain</span><span id="cLeg" style="display:flex;gap:3px;flex:1"></span></div>
-<div class="stats" id="cStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"></div>
+<p class="msg" id="cCap" style="text-align:center;margin-top:10px;font-weight:600"></p>
+<div class="stats" id="cStats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"></div>
 </div>
 </main>
 
@@ -252,45 +253,23 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .sw[aria-checked=true]::after{left:23px}
 </style>
 <main class="wrap" id="vData" hidden style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
-<div class="stats" id="dStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"></div>
-<div class="lab" style="margin:4px 4px 6px">Backup</div>
-<div class="card" style="overflow:hidden;margin-bottom:14px">
-<button class="row2" data-a="backup"><span class="ic" style="background:#0F766E;color:#fff">↑</span><span class="t"><b>Back up now</b><span id="dLast">Save to iCloud Drive</span></span></button>
-<label class="row2" style="cursor:pointer"><span class="ic" style="background:var(--tealbg);color:var(--teal)">↓</span><span class="t"><b>Restore a backup</b><span>Replace this log with a saved file</span></span><input type="file" id="fRestore" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
-</div>
-<div class="lab" style="margin:4px 4px 6px">Safety copies</div>
-<div class="card" style="padding:12px;margin-bottom:14px">
-<p class="msg" style="margin-bottom:8px">The app keeps a copy of your log from each of the last 7 days, here on the phone. Use one to undo a mistake. These do not protect against losing the phone, so keep making backups.</p>
-<div id="dSnaps"></div>
-</div>
-<div class="lab" style="margin:4px 4px 6px">Export &amp; import</div>
-<div class="card" style="overflow:hidden;margin-bottom:14px">
-<button class="row2" data-a="report"><span class="ic" style="background:#FCE5C2;color:#7C2D12">PDF</span><span class="t"><b>Doctor report</b><span>Summary, symptoms, medicines and patterns</span></span></button>
-<button class="row2" data-a="csv"><span class="ic" style="background:var(--tealbg);color:var(--teal)">CSV</span><span class="t"><b>Spreadsheet</b><span>Numbers, Excel or Google Sheets</span></span></button>
-<button class="row2" data-a="json"><span class="ic" style="background:#EDEFFC;color:#3730A3">JSON</span><span class="t"><b>Full analysis file</b><span>Every entry with every detail</span></span></button>
-<label class="row2" style="cursor:pointer"><span class="ic" style="background:var(--soft);color:var(--ink)">+</span><span class="t"><b>Import entries</b><span>Add entries from a backup file, keeping what is here</span></span><input type="file" id="fImport" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
-</div>
-<div class="lab" style="margin:4px 4px 6px">For appointments</div>
-<div class="card" style="overflow:hidden;margin-bottom:14px">
-<button class="row2" data-a="sheet" data-v="meds"><span class="ic" style="background:#EDE9FE;color:#6D28D9">Rx</span><span class="t"><b>My medicine schedule</b><span>Regular medicines with Taken and Skip buttons on Today</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="q"><span class="ic" style="background:#FCE5C2;color:#7C2D12">?</span><span class="t"><b>Questions for my doctor</b><span id="qSub">Printed in the doctor report</span></span><span aria-hidden="true">›</span></button>
-</div>
-<div class="lab" style="margin:4px 4px 6px">Settings</div>
-<div class="card" style="overflow:hidden;margin-bottom:14px">
-<button class="row2" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="t"><b>Weekly backup reminder</b><span>A banner on Today after 7 days</span></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
-<button class="row2" data-a="sheet" data-v="week"><span class="t"><b>My usual week</b><span id="weekSub">Work, sleep and other regular times, plus check-ins</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="places"><span class="t"><b>My places</b><span id="plcSub">Home, Work and others, with optional location</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="rem"><span class="t"><b>Reminders</b><span>Shown at the top of Today, with a Done button that logs it</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="btns"><span class="t"><b>Buttons: order, favorites &amp; hide</b><span>Arrange categories; star or hide activities, symptoms and foods</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="look"><span class="t"><b>Look &amp; feel</b><span>Text size, bolder text, categories to show</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="health"><span class="t"><b>Apple Health &amp; Apple Watch</b><span>Bring in heart rate, blood oxygen and more</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="wx" role="switch" id="swWx" aria-checked="false"><span class="t"><b>Add weather &amp; air pressure</b><span>Uses location and internet when saving</span></span><span class="sw" id="swWxVis" aria-hidden="true"></span></button>
-<button class="row2" data-a="pin"><span class="t"><b id="pinT">Lock with a PIN</b><span id="pinSub">Ask for a PIN when the app opens</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="pinOff" id="pinOffRow" hidden><span class="t"><b>Turn off PIN lock</b><span>Needs your current PIN</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="fav"><span class="t"><b>My favorites</b><span id="favSub">Saved entries you log often</span></span><span aria-hidden="true">›</span></button>
-<button class="row2" data-a="sheet" data-v="sym"><span class="t"><b>My saved lists</b><span id="dListsSub">Symptoms, foods, supplements, medicines</span></span><span aria-hidden="true">›</span></button>
-</div>
-<p class="msg" style="text-align:center">Everything stays on this iPhone. Nothing is uploaded.</p>
+<div class="card bkc2"><div class="a"><b id="dLast"></b><span id="dCount"></span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="backup" style="flex:1;padding:0 4px;white-space:nowrap;font-size:15px">Back up now</button><button class="btn ghost" data-a="bxOpen" style="flex:1;padding:0 4px;white-space:nowrap;font-size:15px">Restore, export…</button></div></div>
+<div class="gr"><h2>For my doctor</h2><div class="card">
+<button class="rw" data-a="report"><span class="tx">Doctor report</span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="sheet" data-v="q"><span class="tx">Questions to ask</span><span class="v" id="qSub"></span><span class="c" aria-hidden="true">›</span></button>
+</div></div>
+<div class="gr"><h2>What I log</h2><div class="card">
+<button class="rw" data-a="sheet" data-v="lists"><span class="tx">My lists</span><span class="v">and favorites</span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="sheet" data-v="rem"><span class="tx">Reminders &amp; medicine times</span><span class="v" id="remSub"></span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="sheet" data-v="week"><span class="tx">My usual week &amp; places</span><span class="v" id="weekSub"></span><span class="c" aria-hidden="true">›</span></button>
+</div></div>
+<div class="gr"><h2>Settings</h2><div class="card">
+<button class="rw" data-a="sheet" data-v="look"><span class="tx">Look &amp; feel</span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="pin"><span class="tx" id="pinT">Lock with a PIN</span><span class="v" id="pinSub"></span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="pinOff" id="pinOffRow" hidden><span class="tx">Turn off PIN lock</span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="sheet" data-v="health"><span class="tx">Apple Health &amp; Watch</span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="wx" role="switch" id="swWx" aria-checked="false"><span class="tx">Weather &amp; air pressure<small>Uses location and internet when saving</small></span><span class="sw" id="swWxVis" aria-hidden="true"></span></button>
+</div></div>
 </main>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap">
@@ -475,7 +454,26 @@ html.kb #ed .kbsave{display:block}html.kb #ed .rb.x{display:none}
 html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 #sp .srch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 8px var(--bg)}
 .btn:disabled{opacity:.45}
+#toast{pointer-events:none}#toast button{pointer-events:auto}
 .pks2{display:flex;flex-direction:column;gap:14px}
+#ls:not(.half)>.ovh,#bx>.ovh{background:#0F766E;color:#fff;border-bottom:0;justify-content:flex-start;gap:12px;padding-bottom:12px;padding-left:16px}
+#ls:not(.half)>.ovh h2,#bx>.ovh h2{text-align:left;font-size:22px;line-height:1.2}
+#ls:not(.half) .tl2,#bx .tl2{min-width:44px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;flex:none}
+#ls:not(.half) .tl2 svg,#bx .tl2 svg{width:20px;height:20px}
+#ls:not(.half) .lsp,#ls:not(.half) .lsp2{display:none}
+.quick .qs{-webkit-mask-image:none !important;mask-image:none !important;padding-right:0 !important}
+.quick .qs .chip{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media (max-width:359px){.quick .qs .chip{font-size:13px;padding:0 5px;gap:4px}.dock .wrap{gap:6px}.add{padding:0 13px !important}}
+.gr{margin-bottom:12px}.gr h2{font-size:14px;font-weight:800;margin:0 4px 6px}.gr .card{overflow:hidden}
+.rw{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border-top:1px solid var(--line);padding:6px 12px;min-height:48px;font-size:15.5px;font-weight:700}
+.card>.rw:first-child{border-top:0}.rw .tx{flex:1;min-width:0;overflow-wrap:anywhere}.rw small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px;line-height:1.3}
+.rw .v{font-size:13.5px;font-weight:600;color:var(--mut);text-align:right;flex:none;max-width:45%}.rw .c{color:var(--mut);font-size:20px;line-height:1;flex:none}
+.bkc2{padding:12px 14px;margin-bottom:12px}.bkc2 .a{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bkc2 .a b{font-size:17px}.bkc2 .a span{font-size:13px;font-weight:600;color:var(--mut)}
+.ans{padding:12px 14px 4px;margin-bottom:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.ans b{font-size:17px;line-height:1.3;overflow-wrap:anywhere}.ans p{margin:0;font-size:14px;line-height:1.4;color:var(--mut)}.ans button{min-height:42px;color:var(--teal);font-weight:800;font-size:14px;margin-right:18px}
+.tg{font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--tealbg);color:var(--teal)}.tg.m{background:light-dark(#FCE9CC,#3A2C14);color:light-dark(#8A4B00,#F5B455)}
+.b8{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;align-items:end}.b8 div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700}.b8 i{width:100%;border-radius:5px 5px 2px 2px;background:var(--line2)}.b8 i.t{background:#0F766E}.b8 span{font-size:11.5px;font-weight:600;color:var(--mut)}
+.kv>div{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:9px 0;border-top:1px solid var(--line)}.kv>div:first-child{border-top:0}.kv span{color:var(--mut);font-weight:600}.kv b{text-align:right;overflow-wrap:anywhere}
+.cell{align-items:center;justify-content:center !important;gap:2px;text-align:center !important;padding:2px !important}.cell span{font-size:12px !important;white-space:nowrap}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 7px;font-size:14px;font-weight:800}.pkh button{color:var(--teal);font-weight:800;font-size:14px;min-height:32px}
 .pkc{display:flex;flex-wrap:wrap;gap:8px}
 .pkc .chip{min-height:44px;border-radius:14px;font-size:15px;padding:5px 13px;text-align:left;max-width:100%;overflow-wrap:anywhere}
@@ -590,6 +588,22 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 <div class="ovf"><p class="msg" id="spSel" role="status" style="margin-bottom:8px"></p><div style="display:flex;gap:8px"><button class="btn ghost" data-a="spNow" id="spNow" style="flex:1">Save now</button><button class="btn" data-a="spAdd" id="spBtn" style="flex:1.3">Next</button></div></div>
 </div>
 
+<div class="ov" id="bx" hidden role="dialog" aria-modal="true" aria-labelledby="bxT" style="z-index:30">
+<div class="ovh"><button class="tl2" data-a="bxClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="bxT">Restore and export</h2></div>
+<div class="ovb"><div class="wrap">
+<div class="gr" style="margin:0"><h2>Backup</h2><div class="card">
+<label class="rw" style="cursor:pointer"><span class="tx">Restore a backup<small>Replace this log with a saved file</small></span><span class="c" aria-hidden="true">›</span><input type="file" id="fRestore" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+<label class="rw" style="cursor:pointer"><span class="tx">Import entries<small>Add entries from a backup file, keeping what is here</small></span><span class="c" aria-hidden="true">›</span><input type="file" id="fImport" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+<button class="rw" data-a="remind" role="switch" id="swRemind" aria-checked="true"><span class="tx">Weekly backup reminder<small>A banner on Today after 7 days</small></span><span class="sw" id="swVis" aria-hidden="true"></span></button>
+</div></div>
+<div class="gr" style="margin:0"><h2>Export</h2><div class="card">
+<button class="rw" data-a="csv"><span class="tx">Spreadsheet<small>For Numbers, Excel or Google Sheets</small></span><span class="c" aria-hidden="true">›</span></button>
+<button class="rw" data-a="json"><span class="tx">Full analysis file<small>Every entry with every detail</small></span><span class="c" aria-hidden="true">›</span></button>
+</div></div>
+<div class="gr" style="margin:0"><h2>Safety copies</h2><div class="card" style="padding:12px"><p class="msg" style="margin-bottom:8px">The app keeps a copy of your log from each of the last 7 days, here on the phone. Use one to undo a mistake. These do not protect against losing the phone, so keep making backups.</p><div id="dSnaps"></div></div></div>
+</div></div>
+</div>
+
 <div class="ov" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpT" style="z-index:30">
 <div class="ovh"><button class="tl2" data-a="rpClose">Close</button><h2 id="rpT">Doctor report</h2><span style="min-width:72px"></span></div>
 <div class="ovb"><div class="wrap"><div class="chips" id="rpRng" style="margin-bottom:4px"></div><div class="card rep" id="rpBody" style="padding:16px"></div></div></div>
@@ -597,7 +611,7 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 </div>
 
 <div class="ov" id="ls" hidden role="dialog" aria-modal="true" aria-labelledby="lsT" style="z-index:30">
-<div class="ovh"><span class="lsp2"></span><button class="tl2" data-a="lsClose">Done</button><h2 id="lsT">My own symptoms</h2><span class="lsp" style="min-width:72px"></span><button class="rb x" data-a="lsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="ovh"><span class="lsp2"></span><button class="tl2" data-a="lsClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="lsT">My own symptoms</h2><span class="lsp" style="min-width:72px"></span><button class="rb x" data-a="lsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="ovb"><div class="wrap" id="lsBody"></div></div>
 </div>
 
@@ -1061,17 +1075,18 @@ function render() {
 function banners() { $('nInstall').hidden = isApp() || meta.installSeen === true; }
 const QNAME = { sym: 'Symptom', food: 'Food', supp: 'Supps', med: 'Meds', wt: 'Weight', wake: 'Waking' };
 function renderQuick() {
-  const f = store.favs.map(x => '<button class="chip" data-a="fav" data-v="' + esc(x.id) + '" style="border:1.5px solid #B45309">★ ' + esc(x.name) + '</button>');
-  const m = nowMin(), os = openSleep(), x = [], sh = shownCats(), lastNight = all().some(e => has(e, 'sleep') && sleepKind(e.d.sleep) === 'night' && nightOf(e) === addDays(todayId(), -1));
+  const sh = shownCats(), m = nowMin(), chip = (a, x, k, l, on) => '<button class="chip' + (on ? ' ctxq' : '') + '" data-a="' + a + '" ' + x + '>' + cic(k, 22) + esc(l) + '</button>', of = (k, l, on) => chip('new', 'data-c="' + k + '" aria-label="Add ' + esc(CNAME[k].toLowerCase()) + '"', k, l || QNAME[k] || CNAME[k], on);
+  const first = sh.includes('sym') ? 'sym' : sh.includes('pain') ? 'pain' : sh[0], out = first ? [of(first)] : []; let two = '';
   if (cur === todayId()) {
-    if (os) x.push('<button class="chip ctxq" data-a="wkOpen" data-v="' + esc(os.e.id) + '">☀️ Woke up</button>');
-    else if (m >= 240 && m < 720 && !lastNight && sh.includes('sleep')) x.push('<button class="chip ctxq" data-a="new" data-c="sleep">🛌 Last night</button>');
-    if (!os && (m >= 1170 || m < 180) && sh.includes('sleep')) x.push('<button class="chip ctxq" data-a="bedNow">🛏 Going to bed</button>');
-    if (((m >= 360 && m < 570) || (m >= 690 && m < 840) || (m >= 1020 && m < 1230)) && sh.includes('food')) x.push('<button class="chip ctxq" data-a="new" data-c="food">🍽 Meal</button>');
+    const os = openSleep(), es = byDate(cur), meal = MEALS.find(x => m >= x[1] && m < x[2]), ate = meal && es.some(e => has(e, 'food') && e.min >= meal[1] && e.min < meal[2]);
+    const lastNight = all().some(e => has(e, 'sleep') && sleepKind(e.d.sleep) === 'night' && nightOf(e) === addDays(todayId(), -1)), sl = sh.includes('sleep');
+    if (os) two = chip('wkOpen', 'data-v="' + esc(os.e.id) + '"', 'sleep', 'Woke up', 1);
+    else if (sl && m >= 240 && m < 720 && !lastNight) two = of('sleep', 'Last night', 1);
+    else if (meal && !ate && sh.includes('food') && first !== 'food') two = of('food', 'Meal', 1);
+    else if (sl && (m >= 1170 || m < 180)) two = chip('bedNow', '', 'sleep', 'Bedtime', 1);
   }
-  const xs = x.join(''), pick = sh.filter(k => !xs.includes('data-c="' + k + '"') && !(k === 'sleep' && /bedNow|wkOpen/.test(xs))), top = pick.slice(0, Math.max(1, 3 - store.favs.length)); if (pick.includes('act') && !top.includes('act')) top.splice(1, 0, 'act');
-  const c = top.map(k => '<button class="chip" data-a="new" data-c="' + k + '" aria-label="Add ' + esc(CNAME[k].toLowerCase()) + '" style="display:flex;align-items:center;gap:6px">' + cic(k, 22) + esc(QNAME[k] || CNAME[k]) + '</button>');
-  $('quick').innerHTML = '<div class="qs">' + x.join('') + f.join('') + c.join('') + '</div>';
+  if (!two) { const k = ['act', 'food', ...sh].find(k => sh.includes(k) && k !== first); if (k) two = of(k); }
+  $('quick').innerHTML = '<div class="qs">' + out.join('') + two + '</div>';
 }
 /* ================= the day list ================= */
 let dOpen = null, dFil = 'all', dDay = null, dIds = new Set();
@@ -1165,11 +1180,13 @@ function renderToday() {
   $('tDate').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
   $('tTitle').textContent = cur === t ? 'Today' : cur === addDays(t, -1) ? 'Yesterday' : WD[d.getDay()];
   $('tToday').hidden = cur === t; $('tPick').value = cur;
-  const mon0 = addDays(cur, -((d.getDay() + 6) % 7));
+  // Seven days ending today, or the seven-day block that holds an older or later day.
+  const back = Math.floor((dayNo(t) - dayNo(cur)) / 7), wEnd = addDays(t, -7 * back), mon0 = addDays(wEnd, -6);
   const dates = new Set(all().map(e => e.date));
-  let w = '<button class="ar" data-a="wk" data-v="-7" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
-  for (let i = 0; i < 7; i++) { const id = addDays(mon0, i), dd = parse(id), hasD = dates.has(id), sc = hasD ? dayStats(id).score : null; w += '<button class="d' + (id === cur ? ' on' : '') + (id === t ? ' today' : '') + '" data-a="day" data-v="' + id + '" aria-label="' + WD[dd.getDay()] + ' ' + MON[dd.getMonth()] + ' ' + dd.getDate() + (sc === null ? '' : ', pain ' + r1(sc)) + '"><span>' + 'MTWTFSS'[i] + '</span><b>' + dd.getDate() + '</b><i' + (hasD ? ' style="background:' + dotCol(sc) + ';box-shadow:0 0 0 1.5px ' + (id === cur ? '#0F766E' : 'rgba(255,255,255,.9)') + '"' : '') + '></i></button>'; }
-  w += '<button class="ar" data-a="wk" data-v="7" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+  let w = '<button class="ar" data-a="wk" data-v="-7" aria-label="Earlier days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+  for (let i = 0; i < 7; i++) { const id = addDays(mon0, i), dd = parse(id), hasD = dates.has(id), sc = hasD ? dayStats(id).worst : null; w += '<button class="d' + (id === cur ? ' on' : '') + (id === t ? ' today' : '') + '" data-a="day" data-v="' + id + '" aria-label="' + WD[dd.getDay()] + ' ' + MON[dd.getMonth()] + ' ' + dd.getDate() + (sc === null ? (hasD ? ', no symptoms' : ', nothing logged') : ', worst symptom ' + r1(sc)) + '"><span>' + 'SMTWTFS'[dd.getDay()] + '</span><b>' + dd.getDate() + '</b><i' + (hasD ? ' style="' + (sc === null ? 'border:1.5px solid ' + (id === cur ? '#0F766E' : 'rgba(255,255,255,.8)') : 'background:' + TINT[Math.max(0, Math.min(10, Math.round(sc)))] + ';border:1px solid #0F5E57') + '"' : '') + '></i></button>'; }
+  const last = wEnd >= t; if (!last) w += '<button class="ar" data-a="wk" data-v="7" aria-label="Later days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+  $('week').classList.toggle('last', last);
   $('week').innerHTML = w;
   renderDay();
   renderQuick();
@@ -1543,10 +1560,10 @@ function actCardHTML(A) {
         return '<span class="c" title="' + c.hit + ' of ' + c.n + ' vs ' + c.hb + ' of ' + c.nb + '" style="background:' + (!show ? 'var(--soft)' : v >= 3 ? '#B42318' : v >= 2 ? '#E97B60' : '#FBCF92') + ';color:' + (!show ? 'var(--mut)' : v >= 2 ? '#fff' : '#5A2A00') + '">' + (show ? (v >= 9.9 ? '9×+' : r1(v) + '×') : '–') + '</span>'; }).join('') + '</div>').join('')
       + '<p class="msg" style="font-size:12px;margin-top:8px">× = how many times more likely than at other times. – = no clear difference, or too few times to say. The number after each activity is how many times it was logged.</p>';
     R.leads.slice(0, 2).forEach(({ r, c }) => { const strong = c.lv === 'strong', col = strong ? '#B42318' : '#D9A21E';
-      h += '<div class="card lead" style="border-left-color:' + col + ';box-shadow:none"><span class="k" style="color:' + (strong ? 'light-dark(#B42318,#F58A80)' : 'light-dark(#8A6100,#F2C14E)') + '">' + (strong ? 'STRONG LEAD' : 'WORTH WATCHING') + '</span><b style="font-size:15px;line-height:1.3">' + esc(insActSym) + ' started ' + esc(winText(c.k, r.name.toLowerCase())) + ' ' + c.hit + ' of ' + c.n + ' times</b><span class="msg" style="margin:0">vs ' + c.hb + ' of ' + c.nb + ' at other times.' + (strong ? '' : ' Log a few more times to know.') + '</span>' + doseHTML(r, c, R.hasOn)
+      h += '<div class="card lead" style="border-left-color:' + col + ';box-shadow:none"><span class="k" style="color:' + (strong ? 'light-dark(#B42318,#F58A80)' : 'light-dark(#8A6100,#F2C14E)') + '">' + (strong ? 'CLEAR' : 'MAYBE') + '</span><b style="font-size:15px;line-height:1.3">' + esc(insActSym) + ' started ' + esc(winText(c.k, r.name.toLowerCase())) + ' ' + c.hit + ' of ' + c.n + ' times</b><span class="msg" style="margin:0">vs ' + c.hb + ' of ' + c.nb + ' at other times.' + (strong ? '' : ' Log a few more times to know.') + '</span>' + doseHTML(r, c, R.hasOn)
         + (r.worse ? '<span style="font-size:13px;color:light-dark(#8E1B12,#F8B4AC);font-weight:700">Marked “made it worse” ' + r.worse + ' time' + (r.worse > 1 ? 's' : '') + '</span>' : '')
         + '<div style="display:flex;gap:8px;margin-top:2px"><button class="btn" data-a="testNew" data-v="' + esc(r.name + '|' + insActSym) + '" style="flex:1;min-height:42px;font-size:14px">Test it for 3 weeks</button><button class="btn ghost" data-a="tlOpen" style="flex:1;min-height:42px;font-size:14px">See on timeline</button></div></div>'; });
-    if (!R.leads.length) h += '<p class="msg" style="margin-top:8px">No activity stands out yet. That is useful too: it means none of them clearly comes before ' + esc(insActSym.toLowerCase()) + ' so far.</p>';
+    if (!R.leads.length) h += '<p class="msg" style="margin-top:8px">' + (R.rows.some(r => r.cells.some(c => c.ratio !== null && c.ratio >= 1.4 && c.hit >= 2)) ? 'The colored numbers are only hints so far. None of them has happened often enough to count on.' : 'No activity stands out yet. That is useful too: none of them clearly comes before ' + esc(insActSym.toLowerCase()) + ' so far.') + '</p>';
   }
   if (R.worse.length) { const mx = R.worse[0].n; h += '<p class="fl" style="font-size:13px;margin:12px 0 6px">Most often marked “made it worse”</p>' + R.worse.slice(0, 5).map(w => '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px"><span style="width:118px;font-weight:700;overflow-wrap:anywhere">' + esc(w.name) + '</span><div style="flex:1;height:10px;background:var(--soft);border-radius:5px"><div style="width:' + Math.round(w.n / mx * 100) + '%;height:10px;border-radius:5px;background:#B42318"></div></div><b style="width:22px;text-align:right">' + w.n + '</b></div>').join(''); }
   if (!t) h += '<button class="chip" data-a="sheet" data-v="test" style="margin-top:10px">🧪 Test a suspect…</button>';
@@ -1700,7 +1717,9 @@ function itemPanel(c, i) {
     + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (sv ? (same ? '<span class="msg" style="flex:1;align-self:center">★ Saved like this</span>' : '<button class="chip" data-a="itSaveList" data-v="' + P + '" style="flex:1">★ Update the saved one</button>') : '<button class="chip" data-a="itSaveList" data-v="' + P + '" style="flex:1">☆ Save for next time</button>') + '<button class="chip" data-a="itAll" data-v="' + P + '">More details ›</button></div></div>';
 }
 // Full details of a saved supplement or medicine (from My saved lists, or "More details").
-let itRef = null;
+let itRef = null, itFrom = '';
+// After saving or removing a dose, go back to where it was opened from.
+function itBack() { const c = itFrom; itFrom = ''; if (!lsBack()) $('ls').hidden = true; if (c) openPk(c, 'org'); }
 function itemSheetHTML() {
   const L = store.lists[itRef.k], x = L[itRef.i]; if (!x) return '<p class="msg">This item was removed.</p>';
   const c = itRef.k === 'supps' ? 'supp' : 'med', left = stockLeft(c, x), pd = perDay(c, x), cnt = cntWord(x, left === null ? 2 : left);
@@ -1847,12 +1866,15 @@ function wakeCardHTML(A) {
 /* ================= arrange category tiles: long-press, then drag (like the iPhone Home Screen) ================= */
 let arranging = false, lpT = 0, lpP = null, drag = null, eatClick = false;
 let btnOpen = 'cats';
+function listsHTML() { const n = k => { const p = pref(k); return [p.pin.length ? p.pin.length + ' ★' : '', p.hide.length ? p.hide.length + ' hidden' : ''].filter(Boolean).join(' · '); }, g = (t, x) => '<div class="gr"><h2>' + t + '</h2><div class="card">' + x + '</div></div>', q = quickLogs(true), off = meta.qkOff || {}, other = Object.values(store.ctxOpts).filter(Array.isArray).reduce((a, x) => a + x.length, 0);
+  return g('Things you pick from', ['sym', 'act', 'food', 'med', 'supp'].map(c => '<button class="rw" data-a="pkOrg" data-v="' + c + '">' + cic(c, 30) + '<span class="tx">' + PK[c].t + '</span><span class="v">' + n(c) + '</span><span class="c" aria-hidden="true">›</span></button>').join('') + (other ? insRow('sheet', 'sym', 'My other buttons', '', String(other)) : ''))
+    + g('Whole entries you repeat', store.favs.length ? store.favs.map(f => insRow('sheet', 'fav', f.name, dayLines({ id: '', date: cur, min: 0, cats: f.cats, d: f.d }).map(x => x.m).join(', '))).join('') : '<p class="msg" style="padding:12px">None yet. Fill in an entry and tap <b>★ Save as a favorite</b>. It then shows in + Add.</p>')
+    + g('The + Add menu', insRow('sheet', 'btns', 'Order and hide categories', '', shownCats().length + ' shown') + insRow('sheet', 'quick', 'One-tap buttons', '', Math.min(3, q.filter(x => !off[x.k]).length) + ' shown'))
+    + '<p class="msg" style="padding:0 4px">Tap a list to star, reorder, group, rename or hide things. Doses and refills are inside Medicines and Supplements.</p>'; }
 function btnsHTML() {
-  const sec = (k, title, sub, body) => '<details class="card box" style="margin-bottom:10px"' + (btnOpen === k ? ' open' : '') + ' data-sec="' + k + '"><summary style="font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none">' + title + '<span style="font-size:13px;color:var(--mut);font-weight:600;text-align:right">' + sub + ' ›</span></summary><div style="margin-top:8px">' + body + '</div></details>';
+  const sec = (k, title, sub, body) => '<details class="card box" style="margin-bottom:10px"' + ' open' + ' data-sec="' + k + '"><summary style="font-size:17px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none">' + title + '<span style="font-size:13px;color:var(--mut);font-weight:600;text-align:right">' + sub + ' ›</span></summary><div style="margin-top:8px">' + body + '</div></details>';
   const sh = shownCats();
   let h = sec('cats', 'Category order', sh.length + ' shown', '<p class="msg" style="margin-bottom:8px">Press and hold a tile, then drag it. This order is used in New entry, + Add and the Today buttons.</p><div class="tiles" data-arr="1" data-always="1">' + sh.map(c => '<div class="tile" data-k="' + c + '" role="listitem">' + cic(c, 30) + '<span>' + esc(CNAME[c]) + '</span></div>').join('') + '</div><div style="display:flex;gap:8px;margin-top:10px"><button class="chip" data-a="sheet" data-v="cats">Show or hide categories ›</button>' + (Array.isArray(meta.catOrder) ? '<button class="chip" data-a="catReset">Reset order</button>' : '') + '</div>');
-  const n = k => pref(k).pin.length + ' ★ · ' + pref(k).hide.length + ' hidden';
-  h += '<div class="lab" style="margin:8px 4px 6px">Lists you pick from</div><div class="card" style="overflow:hidden">' + ['sym', 'act', 'food', 'supp', 'med'].map(c => '<button class="row2" data-a="pkOrg" data-v="' + c + '">' + cic(c) + '<span class="t"><b>' + PK[c].t + '</b><span>' + n(c) + '</span></span><span aria-hidden="true" style="color:var(--mut)">›</span></button>').join('') + '</div><p class="msg">Favorites, order, groups, names and hidden ones. All five work the same way.</p>';
   return h;
 }
 function arrBar() { return arranging ? '<div class="arrbar"><span>Drag the tiles to rearrange them</span><button class="btn" data-a="arrDone">Done</button></div>' : ''; }
@@ -1952,15 +1974,16 @@ function renderCal() {
   $('cMon').textContent = MON[m - 1] + ' ' + y;
   let h = 'SMTWTFS'.split('').map(w => '<div class="wd" aria-hidden="true">' + w + '</div>').join('');
   for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
-  const sc = [], sl = []; let logged = 0;
+  const slp = meta.calMode === 'sleep', t = todayId(), V = []; let logged = 0;
+  $('cMode').innerHTML = [['sym', 'Symptoms'], ['sleep', 'Sleep']].map(([k, l]) => '<button class="chip" data-a="calMode" data-v="' + k + '" aria-pressed="' + ((k === 'sleep') === slp) + '">' + l + '</button>').join('');
   for (let d = 1; d <= n; d++) {
-    const id = y + '-' + pad(m) + '-' + pad(d), s = dayStats(id);
-    if (s.n) logged++; if (s.score !== null) sc.push(s.score); if (s.sleep) sl.push(s.sleep / 60);
-    h += '<button class="cell' + (id === todayId() ? ' today' : '') + '" data-a="day" data-v="' + id + '" style="' + (s.score === null ? '' : 'background:' + TINT[Math.round(s.score)] + ';color:#1F2A37') + '" aria-label="' + MON[m - 1] + ' ' + d + (s.n ? ', ' + s.n + ' entries' + (s.score === null ? '' : ', pain ' + r1(s.score)) : ', nothing logged') + '"><b>' + d + '</b><span>' + (s.score === null ? (s.n ? '•' : '') : r1(s.score)) + (s.sleep ? '<br>' + hrs(s.sleep) : '') + '</span></button>';
+    const id = y + '-' + pad(m) + '-' + pad(d), s = dayStats(id), v = slp ? dayStats(addDays(id, -1)).sleep || null : s.worst;
+    if (id <= t && (slp ? v : s.n)) logged++; if (v !== null && id <= t && (slp || v > 0)) V.push(v);
+    const h2 = slp ? v / 60 : 0, bg = v === null ? '' : slp ? (h2 < 5 ? '#F0A592' : h2 < 6 ? '#F9CBA3' : h2 < 7 ? '#F6EFC2' : '#CFE0FA') : TINT[Math.max(0, Math.min(10, Math.round(v)))], tx = v === null ? (!slp && s.n && id <= t ? 'none' : '') : slp ? hrs(v) : r1(v);
+    h += '<button class="cell' + (id === t ? ' today' : '') + '" data-a="day" data-v="' + id + '" style="' + (bg ? 'background:' + bg + ';color:#1F2A37' : id > t ? 'color:var(--mut)' : '') + '" aria-label="' + MON[m - 1] + ' ' + d + (slp ? (v === null ? ', no sleep logged' : ', slept ' + hrs(v)) : v !== null ? ', worst symptom ' + r1(v) : s.n ? ', no symptoms' : ', nothing logged') + '"><b>' + d + '</b><span>' + tx + '</span></button>';
   }
-  $('cGrid').innerHTML = h;
-  $('cLeg').innerHTML = TINT.map((c, i) => '<i style="background:' + c + '">' + i + '</i>').join('');
-  $('cStats').innerHTML = [[logged, 'Days logged'], [r1(avg(sc)), 'Avg pain'], [sl.length ? r1(avg(sl)) + 'h' : '–', 'Avg sleep']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  $('cGrid').innerHTML = h; $('cCap').textContent = slp ? 'Hours slept, on the day you woke up' : 'Worst symptom each day, 0 to 10';
+  $('cStats').innerHTML = (slp ? [[V.length ? hrs(Math.round(avg(V))) : '–', 'Average sleep'], [V.filter(x => x < 360).length + ' of ' + V.length, 'Nights under 6 hours']] : [[V.length + ' of ' + logged, 'Days with symptoms'], [r1(avg(V)), 'Average on those days']]).map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
 }
 
 /* ================= insights ================= */
@@ -1983,7 +2006,7 @@ function analyzeRaw(days) {
   const pats = [];
   if (logged >= 14) {
     const W = 6 * 3600e3, exp = {};
-    const addX = (k, label, t) => { (exp[k] = exp[k] || { label, t: [] }).t.push(t); };
+    const addX = (k, label, t) => { (exp[k] = exp[k] || { label, t: [], k: k.split(':')[0] }).t.push(t); };
     es.forEach(e => {
       const t = tsOf(e), d = e.d || {};
       if (has(e, 'food')) { (d.food?.tags || []).forEach(g => addX('tag:' + g, g.toLowerCase(), t)); foodItems(d.food).forEach(it => { const f = it.text.trim().toLowerCase(); if (f) addX('food:' + f, f, t); }); }
@@ -2004,77 +2027,112 @@ function analyzeRaw(days) {
         const oN = anchors.length - inN;
         if (oN < 10 || hit < 3) continue;
         const rx = hit / X.t.length, r0 = (totalF - inF) / oN;
-        if (rx >= 0.5 && rx - r0 >= 0.25) pats.push({ kind: 'lag', strong: X.t.length >= 8 && rx - r0 >= 0.35, score: rx - r0, rx, r0, sym: name, xl: X.label, text: name + ' within 6 hours after ' + X.label, count: hit + ' of ' + X.t.length + ' times (' + Math.round(rx * 100) + '%) · ' + Math.round(r0 * 100) + '% after other entries', rows: X.t.slice().sort((p, q) => q - p).map(t => { const f = S.items.filter(x => x.t > t && x.t <= t + W).sort((p, q) => p.t - q.t)[0]; return { t, f }; }) });
+        if (rx >= 0.5 && rx - r0 >= 0.25) pats.push({ kind: 'lag', strong: X.t.length >= 8 && rx - r0 >= 0.35, score: rx - r0, rx, r0, sym: name, xl: X.label, xk: X.k, text: name + ' often starts within 6 hours after ' + X.label, count: hit + ' of ' + X.t.length + ' times (' + Math.round(rx * 100) + '%) · ' + Math.round(r0 * 100) + '% after other entries', rows: X.t.slice().sort((p, q) => q - p).map(t => { const f = S.items.filter(x => x.t > t && x.t <= t + W).sort((p, q) => p.t - q.t)[0]; return { t, f }; }) });
       }
     }
-    const dayPair = (label, test, unit) => {
+    const dayPair = (label, test, xk) => {
       const a = [], b = [];
       const ids = [];
       stats.forEach((s, i) => { const v = test(s, i); if (v === null || s.score === null) return; (v ? a : b).push(s.score); if (v) ids.push({ id: s.id, score: s.score }); });
-      if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= 1) pats.push({ kind: 'day', strong: a.length >= 6 && Math.abs(d) >= 1.5, score: Math.abs(d) / 5, ra: avg(a), rb: avg(b), label, text: label + ', pain averages ' + r1(avg(a)) + ' vs ' + r1(avg(b)) + ' otherwise', count: a.length + ' vs ' + b.length + ' days', rows: ids.reverse() }); }
+      if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= 1) pats.push({ kind: 'day', strong: a.length >= 6 && Math.abs(d) >= 1.5, score: Math.abs(d) / 5, ra: avg(a), rb: avg(b), label, xk, text: label + ', symptoms average ' + r1(avg(a)) + ' out of 10, vs ' + r1(avg(b)) + ' otherwise', count: a.length + ' vs ' + b.length + ' days', rows: ids.reverse() }); }
     };
-    dayPair('On days after less than 6 hours of sleep', (s, i) => i > 0 && stats[i - 1].sleep ? stats[i - 1].sleep < 360 : null);
-    dayPair('On days the air pressure dropped 5+ hPa from the day before', (s, i) => i > 0 && s.press !== null && stats[i - 1].press !== null ? stats[i - 1].press - s.press >= 5 : null);
-    dayPair('On mornings you woke up tired (1 or 2 out of 5)', s => s.rested === null ? null : s.rested <= 2);
-    dayPair('On very anxious days (4 or 5 out of 5)', s => s.anx === null ? null : s.anx >= 4);
-    dayPair('On high-stress days (4 or 5 out of 5)', s => s.stress === null ? null : s.stress >= 4);
-    dayPair('On days with fewer than 4 cups of water', s => s.n ? s.water < 4 : null);
+    dayPair('On days after less than 6 hours of sleep', (s, i) => i > 0 && stats[i - 1].sleep ? stats[i - 1].sleep < 360 : null, 'sleep');
+    dayPair('On days the air pressure dropped 5+ hPa from the day before', (s, i) => i > 0 && s.press !== null && stats[i - 1].press !== null ? stats[i - 1].press - s.press >= 5 : null, 'wx');
+    dayPair('On mornings you woke up tired (1 or 2 out of 5)', s => s.rested === null ? null : s.rested <= 2, 'sleep');
+    dayPair('On very anxious days (4 or 5 out of 5)', s => s.anx === null ? null : s.anx >= 4, 'mood');
+    dayPair('On high-stress days (4 or 5 out of 5)', s => s.stress === null ? null : s.stress >= 4, 'mood');
+    dayPair('On days with fewer than 4 cups of water', s => s.n ? s.water < 4 : null, 'food');
   }
   pats.sort((a, b) => b.score - a.score);
   const vit = {}; es.forEach(e => { if (has(e, 'vit')) VITS.forEach(([k]) => { if (num(e.d.vit?.[k])) (vit[k] = vit[k] || []).push({ t: tsOf(e), v: e.d.vit[k] }); }); });
   return { start, end, es, stats, logged, symCount, meds, eff, vit, adh: adherence(start, end), pats: pats.slice(0, 8) };
 }
 let lastA = null;
+// ---- Insights: sentences first, charts behind them ----
+let insSec = 'trend', insMore = false;
+const RNGT = () => 'in the last ' + (range === 365 ? 'year' : range === 90 ? '3 months' : range + ' days');
+const spanW = b => ['midnight and 3 AM', '3 and 6 AM', '6 and 9 AM', '9 AM and noon', 'noon and 3 PM', '3 and 6 PM', '6 and 9 PM', '9 PM and midnight'][b];
+// Everything about one symptom in the chosen period.
+function symFacts(A, n) {
+  const S = A.symCount[n], b = new Array(8).fill(0); if (!S) return null; S.times.forEach(t => b[Math.floor(new Date(t).getHours() / 3)]++);
+  const tot = S.times.length, mx = Math.max(...b), i = b.indexOf(mx), peak = tot >= 4 && mx / tot >= .5 ? { i, n: mx, tot } : null, L = [], pre = { n: 0, logged: false, d: new Set() }, p0 = addDays(A.start, -range), co = {};
+  all().forEach(e => { if (e.date >= p0 && e.date < A.start) { pre.d.add(e.date); if (has(e, 'sym')) pre.n += (e.d.sym || []).filter(s => s.name === n).length; } if (e.date >= A.start && e.date <= A.end && has(e, 'sym')) (e.d.sym || []).forEach((s, j) => { if (s.name === n) L.push({ e, s }); }); });
+  pre.logged = pre.d.size >= Math.max(5, A.logged * .7);
+  const days = new Set(L.map(x => x.e.date)); all().forEach(e => { if (days.has(e.date) && has(e, 'sym')) new Set((e.d.sym || []).map(s => s.name)).forEach(x => { if (x !== n) (co[x] = co[x] || new Set()).add(e.date); }); });
+  const c = Object.entries(co).sort((x, y) => y[1].size - x[1].size)[0];
+  const help = {}; L.forEach(({ s }) => (s.helped || []).forEach(x => { const k = typeof x === 'string' ? x : x?.name; if (k) help[k] = (help[k] || 0) + 1; }));
+  const pk = L.map(x => symPeak(x.s)).filter(num);
+  return { S, b, peak, L: L.sort((x, y) => tsOf(y.e) - tsOf(x.e)), pre, co: c && c[1].size >= 2 ? c[0] + ' · ' + c[1].size + ' of ' + days.size + ' days' : '', help: Object.entries(help).sort((x, y) => y[1] - x[1]), pk: pk.length ? avg(pk) : null };
+}
+const KINDS = [['act', 'Activities'], ['food', 'Food and drink'], ['sleep', 'Sleep'], ['mood', 'Mood and stress'], ['med', 'Medicines and supplements'], ['wx', 'Air pressure'], ['ctx', 'Places']];
+// The answers, best supported first. Clear = enough entries to trust; Maybe = worth watching.
+function insAnswers(A) {
+  const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n), out = [], low = x => x.toLowerCase();
+  if (top.length && top[0][1].n >= 2) { const [n, S] = top[0], F = symFacts(A, n), tie = top[1] && top[1][1].n === S.n ? top[1][0] : '', more = F.peak ? ' It usually starts between ' + spanW(F.peak.i) + (S.dur.length >= 3 ? ' and lasts about ' + durText(Math.round(median(S.dur))) : '') + '.' : S.dur.length >= 3 ? ' It usually lasts about ' + durText(Math.round(median(S.dur))) + '.' : '';
+    out.push({ lv: S.n >= 5 ? 2 : 1, r: 99, t: tie ? n + ' and ' + low(tie) + ' are your most common symptoms' : n + ' is your most common symptom', p: S.n + ' times ' + (tie ? 'each ' : '') + RNGT() + '.' + (tie && more ? more.replace(' It ', ' ' + n + ' ') : more), a: 'insWhy', v: n, k: 'sym' }); }
+  { const h = Math.floor(A.stats.length / 2), x = A.stats.slice(0, h).map(s => s.worst).filter(num), y = A.stats.slice(h).map(s => s.worst).filter(num); if (x.length >= 3 && y.length >= 3) { const a = avg(x), b = avg(y), d = b - a; if (Math.abs(d) >= .7) out.push({ lv: x.length >= 6 && y.length >= 6 && Math.abs(d) >= 1.5 ? 2 : 1, r: 50, t: d > 0 ? 'Symptoms look a little worse lately' : 'Symptoms look a little milder lately', p: 'On days with symptoms, the worst one averaged ' + r1(b) + ' in the second half of this period and ' + r1(a) + ' in the first half.', a: 'insOpen', v: 'trend', k: 'trend' }); } }
+  const hot = top.filter(([, S]) => S.n >= 3).slice(0, 4).map(x => x[0]);
+  hot.forEach(n => actAnalysis(A, n).leads.slice(0, 2).forEach(({ r, c }) => { const st = c.lv === 'strong', a = low(r.name); out.push({ lv: st ? 2 : 1, r: 20 + Math.min(9, c.ratio), t: n + (st ? ' often ' : ' sometimes ') + (c.k === 'during' ? 'starts during ' : c.k === 'after' ? 'starts after ' : 'comes the day after ') + a, p: 'It started ' + winText(c.k, a) + ' ' + c.hit + ' of ' + c.n + ' times, vs ' + c.hb + ' of ' + c.nb + ' at other times.' + (st ? '' : ' That’s too few to be sure.'), a: 'insAct2', v: n, k: 'act', act: actKey(r.name), sym: n, test: store.tests.some(x => !x.closed) ? '' : r.name + '|' + n }); }));
+  A.pats.forEach((p, i) => { if (p.xk === 'act' && out.some(o => o.k === 'act' && o.sym === p.sym && o.act === actKey(p.xl))) return; out.push({ lv: p.strong ? 2 : 1, r: 10 + p.score, t: p.text, p: cap(p.count) + '.' + (p.strong ? '' : ' Worth watching, not certain.'), a: 'pat', v: i, k: p.xk === 'tag' ? 'food' : p.xk === 'supp' ? 'med' : p.xk }); });
+  ctxSyms(A).slice(0, 4).forEach(([n]) => { const R = ctxAnalysis(A, n), f = R.flags[0]; if (f) out.push({ lv: 1, r: 15, t: symLabel(n) + ' starts more often ' + ctxPhrase(f.k, f.v), p: f.n + ' of ' + f.n0 + ' started there. You’re there about ' + Math.round(f.ex * 100) + '% of the time.', a: 'insCtx', v: n, k: 'ctx' }); });
+  return out.sort((a, b) => (b.r === 99) - (a.r === 99) || b.lv - a.lv || b.r - a.r);
+}
+// How much there is to compare for each kind, for the ones where nothing stood out.
+function insNone(A, ans) { const f = new Set(ans.map(x => x.k)), n = c => A.es.filter(e => c.some(k => has(e, k))).length, nd = g => A.stats.filter(g).length;
+  const C = { act: [n(['act']), 'activities logged', 10], food: [n(['food']), 'meals and drinks logged', 10], sleep: [nd(s => s.sleep), 'nights logged', 10], mood: [nd(s => s.mood !== null || s.stress !== null), 'days with mood', 10], med: [n(['med', 'supp']), 'times logged', 10], wx: [nd(s => s.press !== null), 'days with weather', 10], ctx: [ctxSyms(A).reduce((a, x) => a + x[1], 0), 'symptoms with a setting', 5] };
+  return KINDS.filter(([k]) => !f.has(k)).map(([k, l]) => ({ k, l, n: C[k][0], w: C[k][1], ok: C[k][0] >= C[k][2] })); }
+const insRow = (a, v, l, sub, val) => '<button class="rw" data-a="' + a + '" data-v="' + esc(v) + '"><span class="tx">' + esc(l) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (val ? '<span class="v">' + esc(val) + '</span>' : '') + '<span class="c" aria-hidden="true">›</span></button>';
 function renderIns() {
   $('oTitle').textContent = 'Insights'; $('oSub').textContent = '';
   $('oExtra').innerHTML = '<div class="rng" style="margin-top:10px">' + [[7, '7 days'], [30, '30 days'], [90, '3 months'], [365, 'Year']].map(([v, l]) => '<button data-a="rng" data-v="' + v + '" aria-pressed="' + (range === v) + '">' + l + '</button>').join('') + '</div>';
   const A = analyze(range); lastA = A;
-  if (!A.es.length) { $('vIns').innerHTML = '<div class="empty">No entries in this period yet.</div>'; return; }
-  const sc = A.stats.map(s => s.score).filter(v => v !== null), half = Math.floor(A.stats.length / 2);
-  const a1 = avg(A.stats.slice(0, half).map(s => s.score).filter(v => v !== null)), a2 = avg(A.stats.slice(half).map(s => s.score).filter(v => v !== null));
-  const trend = a1 === null || a2 === null ? 'Pain over time' : a2 < a1 - 0.4 ? 'Pain is easing' : a2 > a1 + 0.4 ? 'Pain is rising' : 'Pain is steady';
-  let h = '<div class="card box"><h3 style="display:flex;justify-content:space-between">' + trend + '<span style="font-size:14px;color:var(--mut);font-weight:600">' + (a1 !== null && a2 !== null ? 'avg ' + r1(a1) + ' → ' + r1(a2) : 'avg ' + r1(avg(sc))) + '</span></h3><div class="bars" role="img" aria-label="Daily pain bars">' +
-    A.stats.map(s => '<div style="height:' + (s.score === null ? 0 : Math.max(3, s.score * 10)) + '%;background:' + (s.score === null ? 'transparent' : TINT[Math.round(s.score)]) + '"></div>').join('') +
-    '</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>' + parse(A.start).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span><span>Today</span></div></div>';
-  const top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n);
-  if (top.length) {
-    const shade = ['var(--soft)', '#D5EBE7', '#9FD0C8', '#4FA69A', '#0F766E'];
-    h += '<div class="card box"><h3>When symptoms happen</h3><div class="heat">' + top.slice(0, 5).map(([n, S]) => {
-      const b = new Array(8).fill(0); S.times.forEach(t => { const d = new Date(t); b[Math.floor(d.getHours() / 3)]++; }); const mx = Math.max(...b);
-      return '<span>' + esc(n) + '</span>' + b.map(v => '<i style="background:' + shade[v ? Math.ceil(v / mx * 4) : 0] + '" title="' + v + '"></i>').join('');
-    }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div>';
-    h += '<div class="card box"><h3>Symptoms</h3><table class="tbl"><thead><tr><th>Symptom</th><th class="n">Times</th><th class="n">Avg severity</th><th class="n">Usually lasts</th></tr></thead><tbody>' + top.slice(0, 10).map(([n, S]) => '<tr><td>' + esc(n) + '</td><td class="n">' + S.n + '</td><td class="n">' + r1(avg(S.sev)) + '</td><td class="n">' + (S.dur.length ? durText(median(S.dur)) : '–') + '</td></tr>').join('') + '</tbody></table><button data-a="sheet" data-v="tl" style="color:var(--teal);font-weight:800;min-height:40px;font-size:14px;margin-top:4px">See them on the timeline ›</button></div>';
-  }
-  h += ctxCardHTML(A);
-  h += actCardHTML(A);
-  h += wakeCardHTML(A);
-  { const S = auraStats(A); if (S.n || S.help.length) h += '<div class="card box"><h3>' + (S.n ? 'Visual migraines' : 'What helped') + '</h3>' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
-  if (A.adh.length) h += '<div class="card box"><h3>Medicines on schedule</h3>' + adhTable(A.adh) + '</div>';
-  if (vitTable(A.vit)) h += '<div class="card box"><h3>Vitals</h3>' + vitTable(A.vit) + '</div>';
-  h += wtSummary(A);
-  const ef = Object.entries(A.eff).sort((a, b) => b[1].n - a[1].n);
-  if (ef.length) h += '<div class="card box"><h3>Did medicines help?</h3><table class="tbl"><thead><tr><th>Medicine</th><th class="n">Rated</th><th class="n">Helped</th><th class="n">Pain after</th></tr></thead><tbody>' + ef.map(([n, x]) => '<tr><td>' + esc(n) + '</td><td class="n">' + x.n + '</td><td class="n">' + Math.round(x.better / x.n * 100) + '%</td><td class="n">' + r1(avg(x.pains)) + '</td></tr>').join('') + '</tbody></table></div>';
-  h += '<div class="lab" style="margin:6px 4px 8px">Patterns worth a look</div>';
-  if (A.logged < 14) h += '<div class="card box"><p class="msg">Patterns appear after at least 14 days with entries in this period. So far: ' + A.logged + '.' + (range < 30 ? ' Try a longer period.' : '') + '</p></div>';
-  else if (!A.pats.length) h += '<div class="card box"><p class="msg">No clear patterns yet. Keep logging foods, medicines, sleep and stress so the app has more to compare.</p></div>';
-  else h += A.pats.map((p, i) => '<button class="card pat" data-a="pat" data-v="' + i + '" style="width:100%;text-align:left;display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="lv" style="background:' + (p.strong ? '#FCDAAE;color:#7C2D12' : 'var(--tealbg);color:var(--teal)') + '">' + (p.strong ? 'STRONGER' : 'POSSIBLE') + '</span><span style="font-size:12px;color:var(--mut);text-align:right">' + esc(p.count) + '</span></div><p>' + esc(p.text) + '</p><span style="display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--teal)">See the entries behind it ›</span></button>').join('');
-  h += '<p class="msg" style="margin:8px 4px 12px">These are patterns in your own entries, not diagnoses. Share them with your doctor.</p><button class="btn ghost" style="width:100%" data-a="report">Make a doctor report</button>';
-  $('vIns').innerHTML = h;
+  if (!A.es.length) { $('vIns').innerHTML = '<div class="empty">No entries in this period yet.</div>'; }
+  else { const ans = insAnswers(A), none = insNone(A, ans), show = insMore ? ans : ans.slice(0, 4), t = store.tests.find(x => !x.closed);
+    let h = t ? '<div class="gr"><div class="card"><button class="rw" data-a="sheet" data-v="test"><span class="tx">🧪 Test: ' + esc(t.act) + ' → ' + esc(t.sym) + '</span><span class="v">' + esc(testStatus(t)) + '</span><span class="c" aria-hidden="true">›</span></button></div></div>' : '';
+    h += '<div class="gr" style="margin-bottom:0"><h2>What stands out</h2></div>' + (show.length ? show.map(x => '<div class="card ans"><span class="tg' + (x.lv > 1 ? '' : ' m') + '">' + (x.lv > 1 ? 'Clear' : 'Maybe') + '</span><b>' + esc(x.t) + '</b><p>' + esc(x.p) + '</p><div><button data-a="' + x.a + '" data-v="' + esc(x.v) + '" aria-label="See why: ' + esc(x.t) + '">See why ›</button>' + (x.test && x.lv < 2 ? '<button data-a="testNew" data-v="' + esc(x.test) + '">Test it for 3 weeks ›</button>' : '') + '</div></div>').join('') : '<div class="card box"><p class="msg">Nothing stands out ' + RNGT() + '.</p></div>');
+    if (ans.length > 4) h += '<button class="chip" data-a="insMore" style="width:100%;justify-content:center;min-height:44px;margin-bottom:10px">' + (insMore ? 'Show fewer' : 'Show ' + (ans.length - 4) + ' more') + '</button>';
+    if (A.logged < 14) h += '<div class="card box"><p class="msg">Links between things need at least 14 days with entries in this period. So far: ' + A.logged + '.' + (range < 30 ? ' Try a longer period.' : '') + '</p></div>';
+    if (none.length) h += '<div class="gr"><div class="card">' + insRow('insOpen', 'none', 'Nothing clear yet', none.map((x, i) => i ? x.l.toLowerCase() : x.l).join(', ')) + '</div></div>';
+    h += '<div class="gr"><h2>Look closer</h2><div class="card">' + insList(A).map(([k, l]) => insRow('insOpen', k, l)).join('') + '</div></div>';
+    h += '<p class="msg" style="margin:8px 4px 12px">These are patterns in your own entries, not diagnoses. Share them with your doctor.</p><button class="btn ghost" style="width:100%" data-a="report">Make a doctor report</button>';
+    $('vIns').innerHTML = h; }
+  if (!$('ls').hidden && shMode === 'ins') { const o = $('ls').querySelector('.ovb'), y = o.scrollTop; renderSheet(); o.scrollTop = y; }
+}
+const INST = { trend: 'Symptoms over time', heat: 'Time of day', each: 'Each symptom', ctx: 'Where it happens', act: 'Activities and symptoms', wake: 'Waking up with symptoms', aura: 'Migraines and what helped', med: 'Medicines', vit: 'Vitals', wt: 'Weight & BMI', none: 'Nothing clear yet' };
+// Only the charts that have something in them, plus the ones that explain how to get started.
+function insList(A) { const S = auraStats(A), sy = Object.keys(A.symCount).length; return [['trend', 1], ['heat', sy], ['each', sy], ['act', 1], ['ctx', 1], ['wake', wakeCardHTML(A)], ['aura', S.n || S.help.length], ['med', A.adh.length || Object.keys(A.eff).length], ['vit', vitTable(A.vit)], ['wt', wtSummary(A)]].filter(x => x[1]).map(([k]) => [k, k === 'aura' && !S.n ? 'What helped' : INST[k]]); }
+function insTitle() { const [k, n] = insSec.split(/:(.*)/s); return k === 'why' ? n : k === 'ent' ? n + ' entries' : k === 'help' ? 'What helped' : k === 'aura' && !auraStats(lastA).n ? 'What helped' : INST[k] || 'Insights'; }
+function insHTML() {
+  const A = analyze(range); lastA = A; const [k, n] = insSec.split(/:(.*)/s), top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n), foot = '<p class="msg" style="text-align:center">These are patterns in your own entries, not a diagnosis.</p>';
+  if (k === 'why') { const F = symFacts(A, n); if (!F) return '<p class="msg">Not logged ' + RNGT() + '.</p>'; const mx = Math.max(1, ...F.b), S = F.S;
+    let h = '<p style="margin:0;font-size:17px;line-height:1.45;font-weight:600">It came up ' + (S.n === 1 ? 'once ' : S.n + ' times ') + RNGT() + '.' + (F.peak ? ' ' + (F.peak.n === F.peak.tot ? 'All of them' : F.peak.n + ' of ' + F.peak.tot) + ' started between ' + spanW(F.peak.i) + '.' : S.times.length >= 4 ? ' No one time of day stands out.' : '') + '</p>';
+    if (S.times.length) h += '<div class="card" style="padding:12px 14px"><b style="display:block;font-size:15px;margin-bottom:8px">When it starts</b><div class="b8" role="img" aria-label="Starts by time of day">' + F.b.map((v, i) => '<div>' + (v || '&nbsp;') + '<i' + (v && v === mx ? ' class="t"' : '') + ' style="height:' + Math.max(3, Math.round(v / mx * 66)) + 'px"></i><span>' + ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'][i] + '</span></div>').join('') + '</div></div>';
+    const kv = [['Usual worst point', F.pk === null ? '' : r1(F.pk) + ' of 10'], ['Usually lasts', S.dur.length ? durText(Math.round(median(S.dur))) : ''], ['The ' + (range === 365 ? 'year' : range === 90 ? '3 months' : range + ' days') + ' before', F.pre.logged ? F.pre.n + (F.pre.n === 1 ? ' time' : ' times') : ''], ['Also there most often', F.co]].filter(x => x[1]);
+    if (kv.length) h += '<div class="card kv" style="padding:4px 14px">' + kv.map(([a, b]) => '<div><span>' + a + '</span><b>' + esc(b) + '</b></div>').join('') + '</div>';
+    return h + '<div class="card" style="overflow:hidden">' + insRow('insOpen', 'ent:' + n, S.n === 1 ? 'See the entry' : 'See all ' + S.n + ' entries') + (S.n >= 3 ? insRow('insAct2', n, 'What comes before it') : '') + (F.help.length ? insRow('insOpen', 'help:' + n, 'What helped') : '') + insRow('tlOpen', '', 'See it on the timeline') + '</div>' + foot; }
+  if (k === 'ent') { const F = symFacts(A, n); return F ? '<div class="card" style="overflow:hidden">' + F.L.map(({ e, s }) => { const d = symDur(e, s), p = symPeak(s); return insRow('insDay', e.id, parse(e.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + fmtTime(e.min), [isOpen(s) ? 'still going' : s.brief ? 'came and went' : d !== null ? 'lasted ' + durText(d) : '', wakeWord(s)].filter(Boolean).join(' · '), num(p) ? p + ' of 10' : 'not rated'); }).join('') + '</div>' : '<p class="msg">Nothing here.</p>'; }
+  if (k === 'help') { const F = symFacts(A, n); return '<p class="msg" style="font-size:15px">Marked as helping with ' + esc(n.toLowerCase()) + ' ' + RNGT() + '.</p><div class="card kv" style="padding:4px 14px">' + (F?.help || []).map(([a, b]) => '<div><span>' + esc(a) + '</span><b>' + b + (b === 1 ? ' time' : ' times') + '</b></div>').join('') + '</div>' + foot; }
+  if (k === 'none') { const N = insNone(A, insAnswers(A)); return '<p class="msg" style="font-size:15px">Compared with your symptoms ' + RNGT() + '. Nothing here clearly goes with one, or there isn’t enough logged yet.</p><div class="card kv" style="padding:4px 14px">' + N.map(x => '<div><span style="color:var(--ink)">' + x.l + '<small style="display:block;font-size:13px;color:var(--mut)">' + x.n + ' ' + (x.n === 1 ? x.w.replace(/^(\w+)s\b/, (m, w) => w === 'activitie' ? 'activity' : w) : x.w) + '</small></span><b style="align-self:center;color:' + (x.ok ? 'var(--teal)' : 'var(--mut)') + '">' + (x.ok ? 'Nothing found' : 'Needs more entries') + '</b></div>').join('') + '</div>' + foot; }
+  if (k === 'trend') { const sc = A.stats.map(s => s.worst), v = sc.filter(num), hf = Math.floor(sc.length / 2), a1 = avg(sc.slice(0, hf).filter(num)), a2 = avg(sc.slice(hf).filter(num)); return '<div class="card box"><h3>Worst symptom each day</h3><div class="bars" style="height:120px" role="img" aria-label="Worst symptom each day">' + sc.map(x => '<div style="height:' + (x === null ? 0 : Math.max(3, x * 10)) + '%;background:' + (x === null ? 'transparent' : TINT[Math.max(0, Math.min(10, Math.round(x)))]) + '"></div>').join('') + '</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>' + parse(A.start).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span><span>Today</span></div></div><div class="card kv" style="padding:4px 14px"><div><span>Days with symptoms</span><b>' + v.filter(x => x > 0).length + ' of ' + A.logged + ' logged</b></div><div><span>Average on those days</span><b>' + r1(avg(v.filter(x => x > 0))) + ' of 10</b></div>' + (a1 !== null && a2 !== null ? '<div><span>First half → second half</span><b>' + r1(a1) + ' → ' + r1(a2) + '</b></div>' : '') + '</div>'; }
+  if (k === 'heat') { const shade = ['var(--soft)', '#D5EBE7', '#9FD0C8', '#4FA69A', '#0F766E'];
+    return '<div class="card box"><h3>When symptoms start</h3><div class="heat">' + top.slice(0, 8).map(([n, S]) => { const b = new Array(8).fill(0); S.times.forEach(t => b[Math.floor(new Date(t).getHours() / 3)]++); const mx = Math.max(...b); return '<span style="overflow-wrap:anywhere">' + esc(n) + '</span>' + b.map(v => '<i style="background:' + shade[v ? Math.ceil(v / mx * 4) : 0] + '" title="' + v + '"></i>').join(''); }).join('') + '<span></span>' + ['12a', '6a', '12p', '6p'].map(l => '<span style="grid-column:span 2;font-size:11px;color:var(--mut)">' + l + '</span>').join('') + '</div></div><p class="msg">Stronger color means it started then more often. Symptoms you woke up with are left out, because their start isn’t known.</p>'; }
+  if (k === 'each') return '<div class="card" style="overflow:hidden">' + top.map(([n, S]) => insRow('insWhy', n, n, [S.sev.length ? 'average ' + r1(avg(S.sev)) + ' of 10' : '', S.dur.length ? 'usually ' + durText(Math.round(median(S.dur))) : ''].filter(Boolean).join(' · '), S.n + (S.n === 1 ? ' time' : ' times'))).join('') + '</div><button class="btn ghost" data-a="tlOpen" style="width:100%">See them on the timeline</button>';
+  if (k === 'act') return actCardHTML(A); if (k === 'ctx') return ctxCardHTML(A); if (k === 'wake') return wakeCardHTML(A) || '<p class="msg">Nothing here in this period.</p>'; if (k === 'wt') return wtSummary(A);
+  if (k === 'aura') { const S = auraStats(A); return '<div class="card box">' + auraHTMLs(S, S.n ? '<div class="lab" style="margin:12px 0 4px">What helped</div>' : '') + '</div>'; }
+  if (k === 'vit') return '<div class="card box">' + vitTable(A.vit) + '</div>';
+  if (k === 'med') { const ef = Object.entries(A.eff).sort((a, b) => b[1].n - a[1].n); return (A.adh.length ? '<div class="card box"><h3>Medicines on schedule</h3>' + adhTable(A.adh) + '</div>' : '') + (ef.length ? '<div class="card box"><h3>Did medicines help?</h3><table class="tbl"><thead><tr><th>Medicine</th><th class="n">Rated</th><th class="n">Helped</th><th class="n">Pain after</th></tr></thead><tbody>' + ef.map(([n, x]) => '<tr><td>' + esc(n) + '</td><td class="n">' + x.n + '</td><td class="n">' + Math.round(x.better / x.n * 100) + '%</td><td class="n">' + r1(avg(x.pains)) + '</td></tr>').join('') + '</tbody></table></div>' : ''); }
+  return '';
 }
 
 /* ================= my data ================= */
 async function renderData() {
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
-  const es = all(), days = new Set(es.map(e => e.date)).size, last = meta.lastBackup;
-  $('dStats').innerHTML = [[es.length, 'entries'], [days, 'days logged'], [last ? Math.floor((Date.now() - last) / DAY) + ' d' : 'never', 'since backup']].map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
-  $('dLast').textContent = last ? 'Last: ' + new Date(last).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Save to iCloud Drive · no backup yet';
+  const n = all().length, last = meta.lastBackup, dg = last ? dayNo(todayId()) - dayNo(ymd(new Date(last))) : 0;
+  $('dLast').textContent = !last ? 'No backup yet' : dg <= 0 ? 'Backed up today' : dg === 1 ? 'Backed up yesterday' : 'Backed up ' + dg + ' days ago'; $('dLast').style.color = !last || dg > 7 ? 'light-dark(#B45309,#F5B455)' : ''; $('dCount').textContent = n + (n === 1 ? ' entry' : ' entries');
   $('swRemind').setAttribute('aria-checked', meta.remind !== false); $('swVis').setAttribute('aria-checked', meta.remind !== false);
   $('swWx').setAttribute('aria-checked', !!meta.weather); $('swWxVis').setAttribute('aria-checked', !!meta.weather);
-  $('pinT').textContent = meta.pin ? 'Change PIN' : 'Lock with a PIN'; $('pinSub').textContent = meta.pin ? 'PIN lock is on' : 'Ask for a PIN when the app opens'; $('pinOffRow').hidden = !meta.pin;
-  const oq = store.questions.filter(x => !x.done).length; $('qSub').textContent = oq ? oq + ' open question' + (oq > 1 ? 's' : '') + ' · printed in the doctor report' : 'Printed in the doctor report';
-  { const np = store.places.filter(p => num(p.lat)).length, nr = store.routine.length; $('weekSub').textContent = nr || meta.checkins ? [nr ? nr + ' regular time' + (nr > 1 ? 's' : '') : 'Nothing in my week yet', meta.checkins ? 'check-ins on' : ''].filter(Boolean).join(' · ') : 'Work, sleep and other regular times, plus check-ins'; $('plcSub').textContent = store.places.length + ' place' + (store.places.length === 1 ? '' : 's') + (np ? ' · ' + np + ' with location' : '') + (meta.placeAuto ? ' · matching on' : ''); }
-  $('favSub').textContent = store.favs.length ? store.favs.length + ' saved' : 'Saved entries you log often';
-  const nl = store.lists.symptoms.length + store.lists.foods.length + store.lists.supps.length + store.lists.meds.length; $('dListsSub').textContent = nl ? nl + ' saved · symptoms, foods, supplements, medicines' : 'Symptoms, foods, supplements, medicines';
+  $('pinT').textContent = meta.pin ? 'Change PIN' : 'Lock with a PIN'; $('pinSub').textContent = meta.pin ? 'On' : 'Off'; $('pinOffRow').hidden = !meta.pin;
+  const oq = store.questions.filter(x => !x.done).length, nm = store.rems.filter(r => !r.off && !(r.rep === 'once' && remIsDone(remKey(r, r.date)))).length + store.meds.filter(m => !m.stopped).length; $('qSub').textContent = oq || ''; $('remSub').textContent = nm || ''; $('weekSub').textContent = store.routine.length || '';
   try {
     const keys = (await snapOp('readonly', st => st.getAllKeys())).sort().reverse();
     if (!keys.length) { $('dSnaps').innerHTML = '<p class="msg">No copies yet. One is made each day you use the app.</p>'; return; }
@@ -2179,7 +2237,7 @@ function hBars(title, rows, max, col) {
 function reportCharts(A) {
   const pain = A.stats.map(s => s.score), sleepH = A.stats.map(s => s.sleep ? s.sleep / 60 : null), sl = sleepH.filter(v => v), top = Object.entries(A.symCount).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   let h = '<h2>At a glance</h2>';
-  if (pain.some(v => v !== null)) h += dayChart('Pain by day (0–10)', A, pain, 10, painCol, '');
+  if (pain.some(v => v !== null)) h += dayChart('Symptoms by day (0–10)', A, pain, 10, painCol, '');
   if (sl.length) h += dayChart('Sleep each night (hours)', A, sleepH, Math.max(12, Math.ceil(Math.max(...sl))), () => '#4F46E5', 'h', avg(sl));
   if (A.adh.length) h += hBars('Medicines taken on schedule', A.adh.map(r => [r.name, r.took / r.due * 100, Math.round(r.took / r.due * 100) + '%']), 100, '#0F766E');
   if (top.length) h += hBars('Most frequent symptoms', top.map(([n, S]) => [n, S.n, S.n + 'x']), top[0][1].n, '#C2410C');
@@ -2871,14 +2929,14 @@ let patIdx = 0;
 function patHTML() {
   const p = lastA?.pats[patIdx]; if (!p) return '<p class="msg">This pattern is no longer available.</p>';
   const bar = (label, val, pct, col) => '<div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>' + label + '</span><span>' + val + '</span></div><div class="bar"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%;background:' + col + '"></i></div></div>';
-  let h = '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><span class="lv" style="align-self:flex-start;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:' + (p.strong ? '#FCDAAE;color:#7C2D12' : 'var(--tealbg);color:var(--teal)') + '">' + (p.strong ? 'STRONGER PATTERN' : 'POSSIBLE PATTERN') + '</span><h2 style="font-size:21px">' + esc(p.text) + '</h2><span class="msg">Last ' + range + ' days</span></div>';
+  let h = '<div class="card box" style="display:flex;flex-direction:column;gap:8px"><span class="lv" style="align-self:flex-start;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:' + (p.strong ? '#FCDAAE;color:#7C2D12' : 'var(--tealbg);color:var(--teal)') + '">' + (p.strong ? 'Clear' : 'Maybe') + '</span><h2 style="font-size:21px">' + esc(p.text) + '</h2><span class="msg">Last ' + range + ' days</span></div>';
   if (p.kind === 'lag') {
     const hits = p.rows.filter(r => r.f).length;
     h += '<div class="card box" style="display:flex;flex-direction:column;gap:10px">' + bar('After ' + esc(p.xl), hits + ' of ' + p.rows.length + ' · ' + Math.round(p.rx * 100) + '%', p.rx * 100, '#B45309') + bar('After other entries', Math.round(p.r0 * 100) + '%', p.r0 * 100, '#0F766E') + '</div>';
     h += '<div class="lab" style="margin:4px 4px 0">The times behind it</div><div class="card" style="overflow:hidden">' + p.rows.map(r => { const d = new Date(r.t), id = ymd(d), m = d.getHours() * 60 + d.getMinutes(); return '<button class="row2" data-a="day" data-v="' + id + '"><span class="cic" style="background:' + (r.f ? '#B45309' : '#8A979F') + ';font-weight:800">' + (r.f ? '✓' : '–') + '</span><span class="t"><b>' + d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + fmtTime(m) + '</b><span>' + (r.f ? esc(p.sym) + (num(r.f.sev) ? ' ' + r.f.sev : '') + ' at ' + fmtTime(new Date(r.f.t).getHours() * 60 + new Date(r.f.t).getMinutes()) + ' (' + r1((r.f.t - r.t) / 3600e3) + ' h later)' : 'No ' + esc(p.sym.toLowerCase()) + ' in the next 6 hours') + '</span></span><span aria-hidden="true">›</span></button>'; }).join('') + '</div>';
   } else {
-    h += '<div class="card box" style="display:flex;flex-direction:column;gap:10px">' + bar('Those days', 'avg pain ' + r1(p.ra), p.ra * 10, '#B45309') + bar('Other days', 'avg pain ' + r1(p.rb), p.rb * 10, '#0F766E') + '</div>';
-    h += '<div class="lab" style="margin:4px 4px 0">The days behind it</div><div class="card" style="overflow:hidden">' + p.rows.map(r => '<button class="row2" data-a="day" data-v="' + r.id + '"><span class="cic" style="background:' + dotCol(r.score) + ';color:#1F2A37;font-weight:800;font-size:13px">' + r1(r.score) + '</span><span class="t"><b>' + parse(r.id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</b><span>Pain averaged ' + r1(r.score) + '</span></span><span aria-hidden="true">›</span></button>').join('') + '</div>';
+    h += '<div class="card box" style="display:flex;flex-direction:column;gap:10px">' + bar('Those days', 'average ' + r1(p.ra), p.ra * 10, '#B45309') + bar('Other days', 'average ' + r1(p.rb), p.rb * 10, '#0F766E') + '</div>';
+    h += '<div class="lab" style="margin:4px 4px 0">The days behind it</div><div class="card" style="overflow:hidden">' + p.rows.map(r => '<button class="row2" data-a="day" data-v="' + r.id + '"><span class="cic" style="background:' + dotCol(r.score) + ';color:#1F2A37;font-weight:800;font-size:13px">' + r1(r.score) + '</span><span class="t"><b>' + parse(r.id).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</b><span>Symptoms averaged ' + r1(r.score) + '</span></span><span aria-hidden="true">›</span></button>').join('') + '</div>';
   }
   return h + '<p class="msg">A pattern in your own entries, not a diagnosis.</p><button class="btn" data-a="patQ" style="width:100%">Add to questions for my doctor</button>';
 }
@@ -2916,20 +2974,19 @@ $('vToday').addEventListener('touchend', () => {
 
 $('vToday').addEventListener('touchcancel', () => { const s = swS; swS = null; if (s && s.mode === 'row') { s.card.style.transition = ''; s.card.style.transform = ''; if (openSw === s.row) openSw = null; swHide(s.row); } }, { passive: true });
 
-let shMode = 'sym';
+let shMode = 'sym', lsStack = [];
+// Opens a full-page screen. From inside another one, Back returns there.
+function lsGo(mode, set) { const o = $('ls').querySelector('.ovb'); if ($('ls').hidden || shMode === 'add') lsStack = []; else lsStack.push({ m: shMode, y: o.scrollTop, i: insSec, a: insActSym, c: ctxSym }); set?.(); shMode = mode; renderSheet(); $('ls').hidden = false; o.scrollTop = 0; }
+function lsBack() { const p = lsStack.pop(); if (!p) return false; shMode = p.m; insSec = p.i; insActSym = p.a; ctxSym = p.c; medForm = null; remForm = null; rtForm = null; arranging = false; renderSheet(); $('ls').querySelector('.ovb').scrollTop = p.y; return true; }
 function renderSheet() {
-  const T = { item: 'Details', btns: 'Buttons', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My saved lists', fav: 'My favorites', q: 'Questions for my doctor', rem: 'Reminders', add: cur === todayId() ? 'Add' : 'Add to ' + parse(cur).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), quick: 'One-tap saves', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
+  const T = { ins: shMode === 'ins' ? insTitle() : '', lists: 'My lists', item: 'Details', btns: 'Order and hide categories', test: 'Test a suspect', tl: 'Symptom timeline', ep: 'Symptom details', meds: 'My medicine schedule', health: 'Apple Health & Apple Watch', sym: 'My other buttons', fav: 'Entries I repeat', q: 'Questions for my doctor', rem: 'Reminders', add: cur === todayId() ? 'Add' : 'Add to ' + parse(cur).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), quick: 'One-tap saves', cats: 'Categories to show', look: 'Look & feel', pat: 'Pattern', places: 'My places', week: 'My usual week' };
   $('lsT').textContent = T[shMode]; let h = '';
   if (shMode === 'sym') {
     const sec = (title, items, kind, empty) => '<div class="lab" style="margin:4px 4px 0">' + title + '</div>' + (items.length ? '<div class="card" style="overflow:hidden">' + items.map((n, i) => '<div class="row2"><span class="t"><b>' + esc(n) + '</b>' + (kind === 'supps' || kind === 'meds' ? (() => { const x = store.lists[kind][i], c = kind === 'supps' ? 'supp' : 'med', l = stockLeft(c, x), t = [itTags(x), l !== null ? fq(Math.max(0, l)) + ' left' : '', x.stop ? 'stopped' : ''].filter(Boolean).join(' · '); return t ? '<span>' + esc(t) + '</span>' : ''; })() : '') + '</span>' + (kind === 'supps' || kind === 'meds' ? '<button class="chip" data-a="itEdit" data-c="' + kind + '" data-v="' + i + '">Edit</button>' : '') + '<button class="chip" data-a="listDel" data-c="' + kind + '" data-v="' + i + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">' + empty + '</p>');
-    h = sec('My symptoms', store.lists.symptoms, 'symptoms', 'Add your own from the symptom search when logging.')
-      + sec('Foods & drinks', store.lists.foods.map(x => itemLabel('food', x)), 'foods', 'Type a food, then tap “Save for next time”.')
-      + sec('Supplements', store.lists.supps.map(x => itemLabel('supp', x)), 'supps', 'Type a supplement, then tap “Save for next time”.')
-      + sec('Medicines', store.lists.meds.map(x => itemLabel('med', x)), 'meds', 'Type a medicine, then tap “Save for next time”.')
-      + [['doing', 'My “Doing” buttons'], ['around', 'My “Surroundings” buttons'], ['helped', 'My “What helped” buttons'], ['worse', 'My “Made it worse” buttons'], ['looks', 'My “What you saw” buttons'], ['where', 'Older “Where” buttons']].filter(([k]) => store.ctxOpts[k].length).map(([k, t]) => sec(t, store.ctxOpts[k], 'ctx:' + k, '')).join('')
-      + '<p class="msg">Places are in My data › My places. Removing an item here does not change entries already saved.</p>';
+    h = [['doing', 'My “Doing” buttons'], ['around', 'My “Surroundings” buttons'], ['helped', 'My “What helped” buttons'], ['worse', 'My “Made it worse” buttons'], ['looks', 'My “What you saw” buttons'], ['where', 'Older “Where” buttons']].filter(([k]) => store.ctxOpts[k].length).map(([k, t]) => sec(t, store.ctxOpts[k], 'ctx:' + k, '')).join('')
+      + '<p class="msg">Buttons you added while describing a symptom. Places are in My data › My usual week. Removing an item here does not change entries already saved.</p>';
   }
-  if (shMode === 'fav') h = (store.favs.length ? '<div class="card" style="overflow:hidden">' + store.favs.map(f => '<div class="row2"><span class="t"><b>★ ' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span><button class="chip" data-a="favDel" data-v="' + esc(f.id) + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">No favorites yet.</p>') + '<p class="msg">To make one, fill in an entry and tap <b>★ Save as a favorite</b>. Favorites show as buttons on Today, so one tap fills everything in.</p>';
+  if (shMode === 'fav') h = (store.favs.length ? '<div class="card" style="overflow:hidden">' + store.favs.map(f => '<div class="row2"><span class="t"><b>★ ' + esc(f.name) + '</b><span>' + esc(f.cats.map(c => CNAME[c]).join(', ')) + '</span></span><button class="chip" data-a="favDel" data-v="' + esc(f.id) + '">Remove</button></div>').join('') + '</div>' : '<p class="msg">No favorites yet.</p>') + '<p class="msg">To make one, fill in an entry and tap <b>★ Save as a favorite</b>. Favorites show in + Add, so one tap fills everything in.</p>';
   if (shMode === 'q') h = '<div style="display:flex;gap:8px"><input class="in" id="qIn" placeholder="e.g. Is it safe to take ibuprofen daily?" autocomplete="off" aria-label="New question"><button class="btn" data-a="qAdd">Add</button></div>'
     + (store.questions.length ? '<div class="card" style="overflow:hidden">' + store.questions.map(q => '<div class="qrow"><input type="checkbox" data-q="' + esc(q.id) + '" ' + (q.done ? 'checked' : '') + ' aria-label="Asked"><span style="flex:1;' + (q.done ? 'text-decoration:line-through;color:var(--mut)' : '') + '">' + esc(q.text) + '</span><button class="chip" data-a="qDel" data-v="' + esc(q.id) + '">Remove</button></div>').join('') + '</div>' : '')
     + '<p class="msg">Questions that are not ticked are printed at the top of the doctor report. Tick them once they are answered.</p>';
@@ -2949,13 +3006,15 @@ function renderSheet() {
   if (shMode === 'meds') h = medsHTML();
   if (shMode === 'health') h = healthHTML();
   if (shMode === 'places') h = placesHTML();
-  if (shMode === 'week') h = weekHTML();
+  if (shMode === 'week') h = weekHTML() + (rtForm ? '' : '<div class="card" style="overflow:hidden">' + insRow('sheet', 'places', 'My places', 'Home, Work and others, with optional location', String(store.places.length)) + '</div>');
   if (shMode === 'tl') h = tlHTML();
   if (shMode === 'btns') h = btnsHTML();
-  if (shMode === 'rem') h = remsHTML();
+  if (shMode === 'rem') h = remsHTML() + (remForm ? '' : '<div class="card" style="overflow:hidden">' + insRow('sheet', 'meds', 'Medicine schedule', 'Regular medicines with Taken and Skip buttons on Today', store.meds.filter(m => !m.stopped).length ? String(store.meds.filter(m => !m.stopped).length) : '') + '</div>');
   if (shMode === 'item') h = itemSheetHTML();
   if (shMode === 'test') h = testHTML();
   if (shMode === 'ep') h = epHTML();
+  if (shMode === 'ins') h = insHTML();
+  if (shMode === 'lists') h = listsHTML();
   $('lsBody').innerHTML = h;
 }
 $('lsBody').addEventListener('change', e => { const rk = e.target.dataset.rest; if (rk) { store.routineRest[rk] = e.target.value; persist(); renderSheet(); return; } const id = e.target.dataset.q; if (!id) return; const q = store.questions.find(x => x.id === id); if (q) { q.done = e.target.checked; persist(); renderSheet(); } });
@@ -3037,8 +3096,8 @@ function renderPicker() {
 }
 // ---- Organize: the same for every kind ----
 function pkOrgHTML(L, ql) { const k = pk.k, V = L.filter(x => !isHid(k, x.n) && (!ql || x.n.toLowerCase().includes(ql))), pin = pref(k).pin.map(n => V.find(x => x.kk === actKey(n))).filter(Boolean), H = pref(k).hide.filter(n => !ql || n.toLowerCase().includes(ql)), gn = [...new Set([PK[k].my, ...pkBase(k).map(g => g[0]), ...Object.values(pkGrp(k))])];
-  const row = x => { const i = pin.indexOf(x), on = i >= 0, op = pk.open === x.kk, v = esc(x.n); return '<div><div class="orw"><button class="st" data-a="prefPin" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' + v + ' from favorites' : 'Make ' + v + ' a favorite') + '">' + (on ? '★' : '☆') + '</button><button class="nm" data-a="orOpen" data-v="' + esc(x.kk) + '" aria-expanded="' + op + '">' + (k === 'act' && ACTI[x.n] ? ACTI[x.n] + ' ' : '') + v + (x.c ? '<small>Logged ' + x.c + (x.c === 1 ? ' time' : ' times') + '</small>' : '') + '</button>' + (on && pin.length > 1 ? '<button class="rb" style="background:none" data-a="orMove" data-d="-1" data-v="' + v + '" aria-label="Move ' + v + ' up"' + (i ? '' : ' disabled') + '>↑</button><button class="rb" style="background:none" data-a="orMove" data-d="1" data-v="' + v + '" aria-label="Move ' + v + ' down"' + (i < pin.length - 1 ? '' : ' disabled') + '>↓</button>' : '<span aria-hidden="true" style="color:var(--mut);padding:0 10px">' + (op ? '▴' : '▾') + '</span>') + '</div>'
-      + (op ? '<div class="orx"><label class="fl">Group<select data-or="' + esc(x.kk) + '">' + gn.map(g => '<option' + (g === x.g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '<option value="+">+ New group…</option></select></label>' + (pkBuilt(k, x.n) ? '' : '<button class="chip" data-a="orName" data-v="' + v + '">Rename or combine</button>') + (LK[k] && k !== 'food' && savedOf(k, x.n) ? '<button class="chip" data-a="orDose" data-v="' + v + '">Dose & refills</button>' : '') + '<button class="chip" data-a="prefHide" data-k="' + k + '" data-v="' + v + '">Hide</button></div>' : '') + '</div>'; };
+  const row = x => { const i = pin.indexOf(x), on = i >= 0, op = pk.open === x.kk, v = esc(x.n); return '<div><div class="orw"><button class="st" data-a="prefPin" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' + v + ' from favorites' : 'Make ' + v + ' a favorite') + '">' + (on ? '★' : '☆') + '</button><button class="nm" data-a="orOpen" data-v="' + esc(x.kk) + '" aria-expanded="' + op + '">' + (k === 'act' && ACTI[x.n] ? ACTI[x.n] + ' ' : '') + v + ((t => t ? '<small>' + esc(t) + '</small>' : '')([x.c ? 'Logged ' + x.c + (x.c === 1 ? ' time' : ' times') : '', (k === 'supp' || k === 'med') && savedOf(k, x.n) ? (l => l !== null ? fq(Math.max(0, l)) + ' left' : '')(stockLeft(k, savedOf(k, x.n))) : ''].filter(Boolean).join(' · '))) + '</button>' + (on && pin.length > 1 ? '<button class="rb" style="background:none" data-a="orMove" data-d="-1" data-v="' + v + '" aria-label="Move ' + v + ' up"' + (i ? '' : ' disabled') + '>↑</button><button class="rb" style="background:none" data-a="orMove" data-d="1" data-v="' + v + '" aria-label="Move ' + v + ' down"' + (i < pin.length - 1 ? '' : ' disabled') + '>↓</button>' : '<span aria-hidden="true" style="color:var(--mut);padding:0 10px">' + (op ? '▴' : '▾') + '</span>') + '</div>'
+      + (op ? '<div class="orx"><label class="fl">Group<select data-or="' + esc(x.kk) + '">' + gn.map(g => '<option' + (g === x.g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '<option value="+">+ New group…</option></select></label>' + (pkBuilt(k, x.n) ? '' : '<button class="chip" data-a="orName" data-v="' + v + '">Rename or combine</button>') + (LK[k] && k !== 'food' ? '<button class="chip" data-a="orDose" data-v="' + v + '">Dose & refills</button>' : '') + '<button class="chip" data-a="prefHide" data-k="' + k + '" data-v="' + v + '">Hide</button></div>' : '') + '</div>'; };
   const sec = (t, I) => I.length ? '<div><div class="pkh"><span>' + esc(t) + '</span></div><div class="org">' + I.map(row).join('') + '</div></div>' : '';
   return '<p class="msg" style="margin:0 4px">Tap ☆ to keep something at the top. Tap a name to move it to a group, rename it or hide it. Past entries stay as they are unless you rename.</p>' + sec('★ Favorites', pin) + pkGroups(k, V.filter(x => !pin.includes(x))).map(([g, I]) => sec(g, I)).join('')
     + (H.length ? '<div><div class="pkh"><span>Hidden · tap to show again</span></div><div class="pkc">' + H.map(x => '<button class="chip" data-a="prefShow" data-k="' + k + '" data-v="' + esc(x) + '">↺ ' + esc(x) + '</button>').join('') + '</div></div>' : ''); }
@@ -3091,10 +3150,19 @@ document.addEventListener('click', async ev => {
   const a = b.dataset.a, v = b.dataset.v;
   switch (a) {
     case 'tab': setTab(v); break;
-    case 'day': cur = v; mon = v.slice(0, 7); $('ls').hidden = true; if (tab !== 'today') setTab('today'); else { render(); scrollTo(0, 0); } break;
-    case 'wk': cur = addDays(cur, +v); render(); break;
+    case 'day': cur = v; mon = v.slice(0, 7); $('ls').hidden = true; lsStack = []; if (tab !== 'today') setTab('today'); else { render(); scrollTo(0, 0); } break;
+    case 'wk': { const t = todayId(), n = addDays(cur, +v); cur = +v > 0 && cur <= t && n > t ? t : n; render(); break; }
+    case 'insWhy': lsGo('ins', () => insSec = 'why:' + v); break;
+    case 'insOpen': lsGo('ins', () => insSec = v); break;
+    case 'insAct2': lsGo('ins', () => { insSec = 'act'; insActSym = v; }); break;
+    case 'insCtx': lsGo('ins', () => { insSec = 'ctx'; ctxSym = v; }); break;
+    case 'insMore': insMore = !insMore; renderIns(); break;
+    case 'insDay': { const e = store.entries[v]; if (!e) break; cur = e.date; mon = cur.slice(0, 7); $('ls').hidden = true; lsStack = []; setTab('today'); dOpen = v; renderDay(); const el = dayEl(v); if (el) el.scrollIntoView({ block: 'center' }); break; }
+    case 'bxOpen': $('bx').hidden = false; $('bx').querySelector('.ovb').scrollTop = 0; break;
+    case 'bxClose': $('bx').hidden = true; break;
+    case 'calMode': meta.calMode = v; saveMeta(); renderCal(); break;
     case 'mon': { const [y, m] = mon.split('-').map(Number), d = new Date(y, m - 1 + +v, 1); mon = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); break; }
-    case 'rng': range = +v; render(); break;
+    case 'rng': range = +v; insMore = false; render(); break;
     case 'new': { const c = b.dataset.c; newOf(c); break; }
     case 'bedNow': { cur = todayId(); openEditor(null, 'sleep'); break; }
     case 'edit': openEditor(store.entries[v]); break;
@@ -3122,7 +3190,7 @@ document.addEventListener('click', async ev => {
     case 'orOpen': pk.open = pk.open === v ? '' : v; renderPicker(); break;
     case 'orMove': { const p = pref(pk.k), vis = p.pin.filter(n => !isHid(pk.k, n)), i = vis.findIndex(x => actKey(x) === actKey(v)), j = i + +b.dataset.d; if (i < 0 || !vis[j]) break; const A = p.pin.indexOf(vis[i]), B = p.pin.indexOf(vis[j]); [p.pin[A], p.pin[B]] = [p.pin[B], p.pin[A]]; persist(); renderPicker(); break; }
     case 'orName': pkRename(pk.k, v); break;
-    case 'orDose': { const k = LK[pk.k][0], i = store.lists[k].findIndex(x => actKey(x.name) === actKey(v)); if (i < 0) break; itRef = { k, i }; shMode = 'item'; $('sp').hidden = true; pk = null; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break; }
+    case 'orDose': { const k = LK[pk.k][0], c = pk.k; let i = store.lists[k].findIndex(x => actKey(x.name) === actKey(v)); if (i < 0) { const it = pkItem(c, v); store.lists[k].push({ ...it, name: v, dose: doseText(it) || it.dose || '' }); i = store.lists[k].length - 1; persist(); } itFrom = c; const kd = !$('ls').hidden; $('sp').hidden = true; pk = null; if (kd) lsGo('item', () => itRef = { k, i }); else { lsStack = []; itRef = { k, i }; shMode = 'item'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; } break; }
     case 'spDb': pk.sel.add(v); $('spQ').value = ''; renderPicker(); break;
     case 'spNow': pkGo(true); break;
     case 'spX': if (pk?.org) { pk.org = false; if (pk.mode === 'org') { $('sp').hidden = true; pk = null; render(); break; } } spLeave(true); break;
@@ -3146,7 +3214,7 @@ document.addEventListener('click', async ev => {
     case 'rpPrint': try { window.print(); } catch (e) { toast('Printing is not available. Use Share file.'); } break;
     case 'rpShare': { const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health log report</title><style>body{font:15px/1.45 -apple-system,system-ui,sans-serif;color:#1F2A37;max-width:760px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #D5DBE0}.n{text-align:right}h2{margin-top:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chart{break-inside:avoid;margin:10px 0 14px}</style></head><body>' + $('rpBody').innerHTML + '</body></html>'; const r = await sendFile('Health Log report ' + todayId() + '.html', html, 'text/html'); toast(r === 'ok' ? 'Report ready' : r === 'cancel' ? 'Cancelled' : 'Could not share'); break; }
     case 'snapRestore': { const s = await snapOp('readonly', st => st.get(v)); if (!s) break; if (await ask('Go back to the copy from ' + parse(v).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' (' + s.count + ' entries)? Entries added after it will be removed.', 'Restore', true)) { store = s.data; normStore(); persist(); markBig('You went back to a safety copy'); toast('Copy restored'); render(); } break; }
-    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } if (v === 'add') hideToast(); shMode = v; if (v === 'cats') pickSel = new Set(shownCats()); renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'sheet': arranging = false; medForm = null; remForm = null; rtForm = null; wkDay = null; if (v === 'tl') { tlSel = null; tlEnd = null; } if (v === 'add') hideToast(); lsGo(v, () => { if (v === 'cats') pickSel = new Set(shownCats()); }); break;
     case 'favDel': store.favs = store.favs.filter(f => f.id !== v); persist(); renderSheet(); break;
     case 'qAdd': { const t = ($('qIn')?.value || '').trim(); if (!t) break; store.questions.push({ id: uid(), text: t.slice(0, 300), done: false }); persist(); renderSheet(); $('qIn').focus(); break; }
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
@@ -3166,7 +3234,7 @@ document.addEventListener('click', async ev => {
     case 'welcome': $('ls').hidden = true; openWelcome(); break;
     case 'tsize': meta.ts = +v; saveMeta(); applyLook(); renderSheet(); break;
     case 'bold': meta.bold = !meta.bold; saveMeta(); applyLook(); renderSheet(); break;
-    case 'pat': patIdx = +v; shMode = 'pat'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'pat': lsGo('pat', () => patIdx = +v); break;
     case 'patQ': { const p = lastA?.pats[patIdx]; if (p) { store.questions.push({ id: uid(), text: 'Could this be connected? ' + p.text + ' (' + p.count + ')', done: false }); persist(); toast('Added to questions for my doctor'); } break; }
     case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) { openEditor(e); logAgain(); } break; }
     case 'swDelete': { closeSwipe(); const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
@@ -3195,7 +3263,7 @@ document.addEventListener('click', async ev => {
     case 'pinOff': { const c = await askText('Enter your current PIN to turn the lock off.', 'Current PIN', { pin: true, yes: 'Turn off' }); if (c === null) break; if (await checkPin(c)) { delete meta.pin; saveMeta(); toast('PIN lock is off'); render(); } else toast('Wrong PIN'); break; }
     case 'unlock': unlock(); break;
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
-    case 'lsClose': $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
+    case 'lsClose': if (!$('ls').classList.contains('half') && lsBack()) break; lsStack = []; $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
     case 'listDel': { const k = b.dataset.c, L = k.startsWith('ctx:') ? store.ctxOpts[k.slice(4)] : store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
     case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
     case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw', worse: 'something that made it worse' }[k] || 'your own';
@@ -3242,15 +3310,15 @@ document.addEventListener('click', async ev => {
     case 'itPrn': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; it.prn = !it.prn; dirty = true; bkUpd(c); break; }
     case 'itSaveList': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const k = LK[c][0]; let sv = savedOf(c, it.name); if (!sv) { sv = { name: it.name.trim() }; store.lists[k].push(sv); }
       DETAIL.forEach(k2 => { if (it[k2] !== undefined && it[k2] !== '' && it[k2] !== false) sv[k2] = it[k2]; else delete sv[k2]; }); const t = doseText(sv); sv.dose = t || it.dose || ''; if (c === 'med') sv.withFood = sv.timing === 'food'; persist(); bkUpd(c); toast('Saved. Next time it fills in ' + (sv.dose || 'by itself') + '.'); break; }
-    case 'itAll': { const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const k = LK[c][0]; let idx = store.lists[k].findIndex(x => x.name.trim().toLowerCase() === it.name.trim().toLowerCase());
+    case 'itAll': { itFrom = ''; lsStack = []; const [c, i] = v.split('|'), it = draft.d[c].items[+i]; if (!it) break; const k = LK[c][0]; let idx = store.lists[k].findIndex(x => x.name.trim().toLowerCase() === it.name.trim().toLowerCase());
       if (idx < 0) { const sv = { name: it.name.trim() }; DETAIL.forEach(k2 => { if (it[k2] !== undefined && it[k2] !== '' && it[k2] !== false) sv[k2] = it[k2]; }); sv.dose = doseText(sv) || it.dose || ''; store.lists[k].push(sv); idx = store.lists[k].length - 1; persist(); }
       itRef = { k, i: idx }; shMode = 'item'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break; }
     case 'itEdit': itRef = { k: b.dataset.c, i: +v }; shMode = 'item'; renderSheet(); $('ls').querySelector('.ovb').scrollTop = 0; break;
     case 'ifForm': { const x = readItemSheet(); if (!x) break; if (x.form === v) delete x.form; else x.form = v; renderSheet(); break; }
     case 'ifTiming': { const x = readItemSheet(); if (!x) break; x.timing = x.timing === v ? '' : v; if (!x.timing) delete x.timing; renderSheet(); break; }
     case 'ifPrn': { const x = readItemSheet(); if (!x) break; x.prn = !x.prn; if (!x.prn) delete x.prn; renderSheet(); break; }
-    case 'ifSave': { const x = readItemSheet(); if (!x) break; persist(); toast('Saved ' + x.name); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else { shMode = 'sym'; renderSheet(); } render(); break; }
-    case 'ifDel': { const L = store.lists[itRef.k], x = L[itRef.i]; if (!x) break; if (!(await ask('Remove “' + x.name + '” from your saved list? Past entries are not changed.', 'Remove'))) break; L.splice(itRef.i, 1); persist(); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else { shMode = 'sym'; renderSheet(); } render(); break; }
+    case 'ifSave': { const x = readItemSheet(); if (!x) break; persist(); toast('Saved ' + x.name); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else itBack(); render(); break; }
+    case 'ifDel': { const L = store.lists[itRef.k], x = L[itRef.i]; if (!x) break; if (!(await ask('Remove “' + x.name + '” from your saved list? Past entries are not changed.', 'Remove'))) break; L.splice(itRef.i, 1); persist(); if (!$('ed').hidden && draft) { $('ls').hidden = true; ['supp', 'med'].forEach(bkUpd); } else itBack(); render(); break; }
     case 'refilled': { const [k, i] = v.split('|'), x = store.lists[k]?.[+i]; if (!x) break; const c = k === 'supps' ? 'supp' : 'med', cnt = cntWord(x, 2); const n = ((await askText('How many ' + cnt + ' of ' + x.name + ' do you have now?', 'e.g. 60', { yes: 'Save' })) || '').trim(); if (!n || !num(+n)) break; x.stock = +n; x.stockAt = Date.now(); delete x.stockSince; persist(); render(); toast('Updated: ' + fq(+n) + ' ' + cntWord(x, +n) + ' of ' + x.name); break; }
     case 'refillLater': { meta.refillSnooze = meta.refillSnooze || {}; meta.refillSnooze[v] = Date.now() + DAY; saveMeta(); render(); toast('OK, I’ll ask again tomorrow'); break; }
     case 'bkFood': { const x = draft.d.med.items[+v]; if (x) { x.withFood = !x.withFood; dirty = true; bkUpd('med'); } break; }
@@ -3350,8 +3418,8 @@ document.addEventListener('click', async ev => {
     case 'upWorse': { const i = upWorse.indexOf(v); i >= 0 ? upWorse.splice(i, 1) : upWorse.push(v); renderUp(); break; }
     case 'upWorseOther': { const n = ((await askText('What made it worse?', '', { yes: 'Add' })) || '').trim().slice(0, 40); if (!n) break; const ex = ctxOpts('worse').find(y => y.toLowerCase() === n.toLowerCase()); if (!ex) { store.ctxOpts.worse.push(n); persist(); } const val = ex || n; if (!upWorse.includes(val)) upWorse.push(val); renderUp(); break; }
     case 'insAct': insActSym = v; renderIns(); break;
-    case 'tlOpen': tlZoom = 'month'; tlEnd = null; tlSel = null; shMode = 'tl'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
-    case 'testNew': { testPre = v; if (store.tests.some(x => !x.closed)) { toast('Finish or stop the current test first.'); } shMode = 'test'; renderSheet(); $('ls').hidden = false; break; }
+    case 'tlOpen': tlZoom = 'month'; tlEnd = null; tlSel = null; lsGo('tl'); break;
+    case 'testNew': { testPre = v; if (store.tests.some(x => !x.closed)) { toast('Finish or stop the current test first.'); } lsGo('test'); break; }
     case 'testStart': { const a = $('tsAct').value, sy = $('tsSym').value; if (!a || !sy) break; store.tests.push({ id: uid(), act: a, sym: sy, start: addDays(todayId(), 1), plan: testPlan(21), skip: {}, created: Date.now() }); testPre = ''; persist(); renderSheet(); render(); toast('Test starts tomorrow. Today will show which kind of day it is.'); break; }
     case 'testSkip': { const t = store.tests.find(x => !x.closed); if (!t) break; t.skip = t.skip || {}; const d = todayId(); if (t.skip[d]) delete t.skip[d]; else t.skip[d] = 1; persist(); renderSheet(); render(); break; }
     case 'testStop': { const t = store.tests.find(x => !x.closed); if (!t) break; if (!(await ask('Stop this test? The days so far are kept, and the result shows what they say.', 'Stop test'))) break; t.stopped = todayId(); persist(); renderSheet(); render(); break; }
@@ -3367,7 +3435,7 @@ document.addEventListener('click', async ev => {
     case 'upCancel': $('up').hidden = true; break;
     case 'upSave': saveUp(false); break;
     case 'upEnd': saveUp(true); break;
-    case 'ep': epRef = v; shMode = 'ep'; renderSheet(); $('ls').hidden = false; $('ls').querySelector('.ovb').scrollTop = 0; break;
+    case 'ep': lsGo('ep', () => epRef = v); break;
     case 'tlZoom': tlZoom = v; tlSel = null; renderSheet(); break;
     case 'tlNav': { const R = tlRange(), d = parse(R.z), t = todayId(); let z = tlZoom === 'week' ? addDays(R.z, 7 * +v) : ymd(new Date(d.getFullYear(), d.getMonth() + (tlZoom === '3m' ? 3 : 1) * +v, 1)); tlEnd = z >= t ? null : z; tlSel = null; renderSheet(); break; }
     case 'tlTog': meta[v] = meta[v] === false; saveMeta(); renderSheet(); break;
@@ -3377,7 +3445,7 @@ document.addEventListener('click', async ev => {
 $('ed').addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.f) setPath(e.target.dataset.f, e.target.value); });
 $('tPick').addEventListener('change', e => { if (e.target.value) { cur = e.target.value; render(); } });
 $('tToday').addEventListener('click', () => { cur = todayId(); render(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) spLeave(); else if (!$('am').hidden) $('am').hidden = true; else if (!$('wk').hidden) $('wk').hidden = true; else if (!$('qk').hidden) { qk = null; $('qk').hidden = true; } else if (!$('up').hidden) $('up').hidden = true; else if (!$('as').hidden) $('as').hidden = true; else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('wp').hidden) wpClose(); else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) spLeave(); else if (!$('bx').hidden) $('bx').hidden = true; else if (!$('am').hidden) $('am').hidden = true; else if (!$('wk').hidden) $('wk').hidden = true; else if (!$('qk').hidden) { qk = null; $('qk').hidden = true; } else if (!$('up').hidden) $('up').hidden = true; else if (!$('as').hidden) $('as').hidden = true; else if (!$('dlg').hidden) $('dlgNo').click(); else if (!$('sp').hidden) $('sp').hidden = true; else if (!$('rp').hidden) $('rp').hidden = true; else if (!$('ls').hidden) document.querySelector('[data-a=lsClose]').click(); else if (!$('ed').hidden) closeEditor(); });
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } if (meta.pin && hiddenAt && Date.now() - hiddenAt > 60000) lockNow(); if ($('ed').hidden) render(); });
 

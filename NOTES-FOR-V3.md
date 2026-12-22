@@ -206,3 +206,12 @@
 
 ## v33 — Clearer label
 - Buttons that end an ongoing symptom now say "End" (Now card, entry details, hold menu, episode view). "Ended" stays where it describes something that already happened.
+
+## v34 — Clearer layout on all four tabs
+- Today: the day row shows the last 7 days (older days in 7-day blocks). Bottom row is Symptom, one button that fits the time of day (Woke up, Last night, Meal, Bedtime, otherwise Activity) and + Add. Favorites are in + Add.
+- Calendar: one number per day with a caption; switch between Symptoms (worst that day) and Sleep (hours, on the day you woke up).
+- Insights: sentences first, marked Clear or Maybe, each with See why; "Nothing clear yet" lists what was compared; all charts are under Look closer. The app says "symptoms" where it used to say "pain" for any symptom.
+- My data: backup card, For my doctor, What I log, Settings. Restore, import, export, safety copies and the backup reminder are under "Restore, export…".
+- My lists replaces Buttons, My favorites and My saved lists. Doses and refills are in Organize for Medicines and Supplements. Buttons added while describing a symptom are under "My other buttons".
+- Full-page screens have a Back arrow that goes one step back.
+- Fixed: the activity card could show colored numbers and still say nothing stands out; the "Saved" message blocked taps on the header.
