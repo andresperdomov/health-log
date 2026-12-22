@@ -221,3 +221,13 @@
 - Naps, and sleep saved together with a meal, medicine or similar, stay at their logged time.
 - Morning now starts at 4 AM: Night 12–4 AM, Morning 4 AM–noon, Afternoon noon–6 PM, Evening 6 PM–midnight.
 - Empty strip under the tabs: a known iPhone bug (WebKit 313800) that can leave a Home Screen app one status bar too short after the keyboard closes. The app now re-measures the screen when that happens (up to 3 tries, only with nothing open and nobody typing); if the phone does not recover, the tabs use less padding (html.short). Not confirmed on a real iPhone.
+
+## v36 — The same answers everywhere
+- Activity form: Doing it now / Finished / Later. "Doing it now" has a start time (Now, −15 min, −30 min, −1 hr or an exact time), so something begun earlier can be logged as still going. "Finished" takes start and end; the length starts at that activity's usual one (middle of the last ten). Works on past days (finished only) and future days (plan). The full form uses the same words in the same order.
+- The same row of time buttons is in every new entry, the symptom pop-up and the wake-up pop-up. Each tap goes further back.
+- No doubles: an activity already running, or a symptom already going, is opened or updated instead of added again.
+- A logged time that hasn't happened yet asks whether you meant yesterday. Notes and planned activities may be in the future.
+- Every save has Undo, edits included. Opening or holding an entry offers End / Stop now, and "ended/stopped earlier" in the hold menu.
+- Lengths are always written "7 h 13 m" (calendar squares stay short: 7h13). Starting an activity also saves the weather.
+- Fixed: a planned activity switched to "doing it" kept its future time; help text said "Ended" for the End button.
+- Strip under the tabs: it only shows the page color, so while the phone is too short the page takes the color of the tabs (or the open pop-up). My data shows version and screen height at the bottom, for checking.

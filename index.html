@@ -170,6 +170,8 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .add{flex:none;padding:0 18px;height:52px;border-radius:26px;background:var(--amber);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 html.short .tabs{padding-bottom:4px}html.short .dock{bottom:68px}
+/* Too-short screen (see heal): the leftover strip only shows the page color, so it takes the color of whatever sits just above it. */
+html.short{background:var(--card)}html.short:has(.wp:not([hidden]),.ov.half:not([hidden])){background:var(--bg)}html.short .wpc,html.short .ovf{padding-bottom:14px}
 .tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabs button{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
 .tabs button svg{width:24px;height:24px}
@@ -271,6 +273,7 @@ html.short .tabs{padding-bottom:4px}html.short .dock{bottom:68px}
 <button class="rw" data-a="sheet" data-v="health"><span class="tx">Apple Health &amp; Watch</span><span class="c" aria-hidden="true">›</span></button>
 <button class="rw" data-a="wx" role="switch" id="swWx" aria-checked="false"><span class="tx">Weather &amp; air pressure<small>Uses location and internet when saving</small></span><span class="sw" id="swWxVis" aria-hidden="true"></span></button>
 </div></div>
+<p class="msg" id="dVer" style="text-align:center;margin:14px 0 0;font-size:12.5px"></p>
 </main>
 
 <nav class="tabs" aria-label="Sections"><div class="wrap">
@@ -431,6 +434,7 @@ html.kb #ed .kbsave{display:block}html.kb #ed .rb.x{display:none}
 #ed .when:not(.open) .cic,#ed .when:not(.open) .qt{display:none}
 #ed .when:not(.open) #edWhenT{font-size:15px !important}
 #ed .when:not(.open) #whenBtn{border:0 !important;background:none;min-height:44px;padding:0 8px}
+#ed.new .when:not(.open){align-self:stretch;border-radius:16px;padding:2px 8px 10px 14px}#ed.new .when:not(.open) .qt{display:flex;margin-top:0;padding-right:6px}
 #ed.notime .when{display:none}
 #ed.one .sec>h3{display:none}
 #edElse{width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px}
@@ -542,7 +546,7 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 .seg3 button[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
 .srch{display:flex;align-items:center;gap:8px;min-height:46px;border-radius:12px;background:var(--soft);padding:0 12px}
 .srch input{border:0;background:transparent;flex:1;font-size:16px;outline:none;min-height:44px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));background:#1F2A37;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:90;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.toast{width:max-content;position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));background:#1F2A37;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:90;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .dlg{position:fixed;inset:0;background:rgba(10,15,14,.5);display:flex;align-items:center;justify-content:center;z-index:80;padding:24px}
 .dlg .card{padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 .dlg p{margin:0;font-size:16px}
@@ -700,7 +704,7 @@ const num = v => typeof v === 'number' && !isNaN(v);
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const r1 = v => v === null ? '–' : String(Math.round(v * 10) / 10);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const hrs = m => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
+const hrs = m => durText(m), hrsC = m => Math.floor(m / 60) + 'h' + (m % 60 ? pad(m % 60) : '');
 const isApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
 /* ================= storage ================= */
@@ -1123,7 +1127,7 @@ function dayDetail(e) { const d = e.d || {}, R = [], r = (k, v) => { if (v !== '
     else r(CNAME[c], t); });
   if (ctxHas(e.ctx)) r('Setting', ctxText(e.ctx)); if (e.wx) r('Weather', wxLine(e.wx));
   const id = esc(e.id), sv = has(e, 'sym') ? (d.sym || []).map(s => { const g = trailSVG(e, s, 150, 30); return g ? '<div class="sv" style="padding:4px 0 8px">' + g + '<span>' + esc(s.name) + '</span></div>' : ''; }).join('') : '';
-  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + s.name.toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
+  const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + s.name.toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'act') && d.act?.open && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amStop" data-v="' + id + '">⏹ Stop now</button>' : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
   return '<div class="det" id="det-' + id + '">' + sv + '<dl>' + R.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl><div class="bt">' + ex + '<button class="chip" data-a="edit" data-v="' + id + '">✎ Edit</button><button class="chip" data-a="amAgain" data-v="' + id + '">↻ Log again</button></div></div>'; }
 function dayRow(e) { const rm = rowMin(e, cur), L = dayLines(e), b = badge(e), op = dOpen === e.id, id = esc(e.id), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
   return '<div class="dr' + (op ? ' open' : '') + '" data-id="' + id + '"><div class="swr"><div class="act"><button data-a="swRepeat" data-v="' + id + '" style="background:#0F766E">Repeat</button><button data-a="swDelete" data-v="' + id + '" style="background:#B42318">Delete</button></div>'
@@ -1481,33 +1485,54 @@ function actStop(id) {
   toast('Stopped ' + actName(e) + ' · ' + durText(m), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.act = JSON.parse(old); persist(); render(); });
 }
 // ---- Start an activity sheet ----
-let asSel = '', asInt = '', asWhen = 'now', asMin = 30, asEnd = 0, asAt = 0;
+let asSel = '', asInt = '', asWhen = 'now', asMin = 30, asFrom = null, asEnd = 0, asAt = 0, asPast = '';
 let asKeep = false;
-function asReset() { asSel = ''; asInt = ''; asWhen = 'now'; asMin = 30; asEnd = nowMin(); asAt = lmNow() + 60 - (lmNow() % 15); }
+// The usual length of an activity: the middle of this person's last ten, or 30 minutes.
+function usualMin(n) { const v = all().filter(e => has(e, 'act') && !e.d.act?.open && +e.d.act?.minutes > 0 && actKey(actName(e)) === actKey(n)).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 10).map(e => +e.d.act.minutes); return v.length < 2 ? 30 : Math.max(5, Math.min(1440, Math.round(median(v) / 5) * 5)); }
+const isRunning = n => runningActs().find(x => actKey(x.name) === actKey(n));
+function asReset(n) { const t = todayId(); asSel = ''; asInt = ''; asPast = cur < t ? cur : ''; asWhen = asPast ? 'done' : cur > t ? 'later' : 'now'; asMin = usualMin(n || ''); asFrom = null; asEnd = asPast ? lmOf(asPast, 780) : lmNow(); asAt = cur > t ? lmOf(cur, 540) : lmNow() + 60 - (lmNow() % 15); }
 function openAs() { fromMenu = false; asReset(); openPk('act', 'new'); }
-const asEndLM = () => lmOf(todayId(), asEnd) - (asEnd > nowMin() ? 1440 : 0), hmv = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const hmv = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60), clk = lm => ((lm % 1440) + 1440) % 1440;
+// A clock time as the last moment it happened: today, or yesterday when that time hasn't come yet.
+const lastLM = m => lmOf(todayId(), m) - (m > nowMin() ? 1440 : 0);
+// The same row of time buttons in every form. Each tap goes further back.
+const backRow = (a, now) => '<div class="qt">' + (now === false ? '' : '<button data-a="' + a + '" data-v="0">Now</button>') + [[-15, '−15 min'], [-30, '−30 min'], [-60, '−1 hr']].map(([d, l]) => '<button data-a="' + a + '" data-v="' + d + '">' + l + '</button>').join('') + '</div>';
 function renderAs() {
-  const nm = asSel.toLowerCase(), go = !asSel ? 'Pick an activity' : asWhen === 'now' ? 'Start ' + nm : asWhen === 'done' ? 'Save ' + nm + ' · ' + durText(asMin) : 'Plan ' + nm, at = ((asAt % 1440) + 1440) % 1440;
-  const st = (d, l) => '<button data-a="asStep" data-v="' + d + '" aria-label="' + Math.abs(d) + ' minutes ' + (d < 0 ? 'less' : 'more') + '" style="font-size:15px">' + l + '</button>';
+  const nm = asSel.toLowerCase(), st0 = asFrom ?? lmNow(), run = asWhen === 'now' && asSel ? isRunning(asSel) : null;
+  const go = !asSel ? 'Pick an activity' : run ? 'Open the one that’s running' : asWhen === 'now' ? 'Start ' + nm + (asFrom === null ? '' : ' from ' + lmText(asFrom).replace('today ', '')) : asWhen === 'done' ? 'Save ' + nm + ' · ' + durText(asMin) : 'Plan ' + nm;
+  const st = (d, l) => '<button data-a="asStep" data-v="' + d + '" aria-label="' + Math.abs(d) + ' minutes ' + (d < 0 ? 'less' : 'more') + '" style="font-size:15px">' + l + '</button>', tb = (l, id, lm) => '<label class="fl">' + l + '<input class="in" type="time" id="' + id + '" value="' + hmv(clk(lm)) + '"></label>', two = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:10px">';
   $('asBody').innerHTML = '<div class="wh"><button class="rb" data-a="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="asT">' + (ACTI[asSel] ? ACTI[asSel] + ' ' : '') + esc(asSel || 'Activity') + '</b><button class="rb" data-a="asCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-    + '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">When?</p><div class="seg3">' + [['now', 'Start now'], ['done', 'Already done'], ['later', 'Later']].map(([k, l]) => '<button data-a="asWhen" data-v="' + k + '" aria-pressed="' + (asWhen === k) + '">' + l + '</button>').join('') + '</div>'
-    + (asWhen === 'done' ? '<div class="step" style="margin-top:10px">' + st(-30, '−30') + st(-5, '−5') + '<b>' + durText(asMin) + '</b>' + st(5, '+5') + st(30, '+30') + '</div><label class="fl" style="margin-top:8px">Ended at<input class="in" type="time" id="asEndT" value="' + hmv(asEnd) + '"></label><p class="msg" style="margin-top:6px">' + esc(cap(lmText(asEndLM() - asMin))) + ' → ' + esc(lmText(asEndLM())) + '</p>' : '')
-    + (asWhen === 'later' ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:10px"><label class="fl">Day<input class="in" type="date" id="asDay" value="' + esc(lmDate(asAt)) + '"></label><label class="fl">Time<input class="in" type="time" id="asTime" value="' + hmv(at) + '"></label></div><p class="msg" style="margin-top:6px">It shows under Coming up on Today, then under Now when it’s time.</p>' : '')
-    + '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">Effort <span style="color:var(--mut)">optional</span></p><div class="seg3">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>'
-    + '<button class="btn" data-a="asGo" style="width:100%;height:54px;margin-top:14px;background:#15803D"' + (asSel ? '' : ' disabled') + '>' + esc(go) + '</button><button data-a="asMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details or something else ›</button>';
+    + '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">When?' + (asPast ? ' <span style="color:var(--mut)">' + esc(parse(asPast).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })) + '</span>' : '') + '</p>' + (asPast ? '' : '<div class="seg3 dur3">' + [['now', '▶', 'Doing it now'], ['done', '✓', 'Finished'], ['later', '🗓', 'Later']].map(([k, ic, l]) => '<button data-a="asWhen" data-v="' + k + '" aria-pressed="' + (asWhen === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>')
+    + (run ? '<p class="msg" style="margin-top:10px;color:var(--ink);font-weight:700">' + esc(run.name) + ' has been running since ' + esc(lmText(run.st).replace('today ', '')) + '. Open it to change its time, or tap Stop on Today.</p>' : '')
+    + (asWhen === 'now' && !run ? '<div style="margin-top:10px">' + tb('Started', 'asFromT', st0) + backRow('asBackBy') + '</div><p class="msg" style="margin-top:6px">' + (asFrom === null ? 'Starts now. If you began earlier, change the time.' : (lmNow() - asFrom > 480 ? '<b style="color:light-dark(#B45309,#F5B455)">' + durText(lmNow() - asFrom) + ' so far.</b> Is that right? Began ' + esc(lmText(asFrom)) + '.' : '<b style="color:var(--ink)">' + durText(lmNow() - asFrom) + ' so far.</b> Tap Stop on Today when you finish.')) + '</p>' : '')
+    + (asWhen === 'done' ? two + tb('Started', 'asStT', asEnd - asMin) + tb('Ended', 'asEndT', asEnd) + '</div><div class="step" style="margin-top:8px">' + st(-30, '−30') + st(-5, '−5') + '<b>' + durText(asMin) + '</b>' + st(5, '+5') + st(30, '+30') + '</div><p class="msg" style="margin-top:6px">' + esc(cap(lmText(asEnd - asMin))) + ' → ' + esc(lmText(asEnd)) + '</p>' : '')
+    + (asWhen === 'later' ? two + '<label class="fl">Day<input class="in" type="date" id="asDay" value="' + esc(lmDate(asAt)) + '"></label>' + tb('Time', 'asTime', asAt) + '</div><p class="msg" style="margin-top:6px">It shows under Coming up on Today, then under Now when it’s time.</p>' : '')
+    + (run ? '' : '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:12px 0 6px">Effort <span style="color:var(--mut)">optional</span></p><div class="seg3">' + ['Light', 'Moderate', 'Hard'].map(x => '<button data-a="asInt" data-v="' + x + '" aria-pressed="' + (asInt === x) + '">' + x + '</button>').join('') + '</div>')
+    + '<button class="btn" data-a="asGo" style="width:100%;height:54px;margin-top:14px;background:#15803D"' + (asSel ? '' : ' disabled') + '>' + esc(go) + '</button>' + (run ? '' : '<button data-a="asMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details or something else ›</button>');
 }
-$('as').addEventListener('change', e => { const v = e.target.value; if (!v) return; const [h, m] = v.split(':').map(Number); if (e.target.id === 'asEndT') asEnd = h * 60 + (m || 0); else if (e.target.id === 'asTime') asAt = lmOf(lmDate(asAt), h * 60 + (m || 0)); else if (e.target.id === 'asDay') asAt = lmOf(v, ((asAt % 1440) + 1440) % 1440); renderAs(); });
+$('as').addEventListener('change', e => { const v = e.target.value, id = e.target.id; if (!v) return; if (id === 'asDay') { asAt = lmOf(v, clk(asAt)); return renderAs(); }
+  const [h, mm] = v.split(':').map(Number); if (!num(h)) return; const m = h * 60 + (mm || 0);
+  if (id === 'asFromT') { asFrom = lastLM(m); if (asFrom === lmNow()) asFrom = null; }
+  if (id === 'asTime') asAt = lmOf(lmDate(asAt), m);
+  if (id === 'asStT') { const g = clk(asEnd - m); asMin = g || 1440; }
+  if (id === 'asEndT') { const st = asEnd - asMin; if (asPast) { asEnd = lmOf(asPast, m); if (asEnd <= st && st >= lmOf(asPast, 0) && asStSet) asEnd += 1440; if (asEnd > lmNow()) asEnd -= 1440; } else asEnd = lastLM(m); if (asStSet) asMin = clk(asEnd - clk(st)) || 1440; }
+  if (id === 'asStT') asStSet = true;
+  renderAs(); });
+// Once a start time is chosen, changing the end keeps it. Before that, the length stays the same.
+let asStSet = false;
 // The answers so far, as an entry: running, finished or planned.
-function asDraft() { const st = asWhen === 'done' ? asEndLM() - asMin : asWhen === 'later' ? asAt : lmNow(); return { date: lmDate(st), min: ((st % 1440) + 1440) % 1440, act: { text: asSel, intensity: asInt, after: '', minutes: asWhen === 'done' ? asMin : null, ...(asWhen === 'done' ? {} : { open: true }), ...(asWhen === 'later' ? { plan: true } : {}) } }; }
+function asDraft() { const st = asWhen === 'done' ? asEnd - asMin : asWhen === 'later' ? asAt : asFrom ?? lmNow(); return { date: lmDate(st), min: clk(st), act: { text: asSel, intensity: asInt, after: '', minutes: asWhen === 'done' ? asMin : null, ...(asWhen === 'done' ? {} : { open: true }), ...(asWhen === 'later' ? { plan: true } : {}) } }; }
 function asGo() {
-  if (!asSel) return; if (asWhen === 'now') return asStart(); const x = asDraft(); if (asWhen === 'later' && asAt <= lmNow()) { toast('That time has already passed. Pick a later one.'); return; }
+  if (!asSel) return; if (asWhen === 'now') { const run = isRunning(asSel); if (run) { $('as').hidden = true; openEditor(run.e); draft.keepDay = true; return; } return asStart(); }
+  const x = asDraft(); if (asWhen === 'later' && asAt <= lmNow()) { toast('That time has already passed. Pick a later one.'); return; }
   const id = uid(), n = asSel; store.entries[id] = { id, date: x.date, min: x.min, cats: ['act'], d: { act: x.act }, created: Date.now(), updated: Date.now() }; $('as').hidden = true; if (!persist()) return; render(); if (asWhen === 'done') addWeather(id);
   toast((asWhen === 'done' ? 'Saved ' + n + ' · ' + durText(asMin) : 'Planned ' + n + ' · ' + lmText(asAt)), () => { delete store.entries[id]; persist(); render(); }); }
 function asMore() { const x = asDraft(); $('as').hidden = true; openEditor(null, 'act'); draft.d.act = { ...draft.d.act, ...x.act }; draft.date = x.date; draft.min = x.min; draft.keepDay = true; dirty = !!asSel; renderSecs(); setWheel(); syncWhen(); }
 function asStart() {
-  if (!asSel) return; const id = uid(), t = todayId(), n = asSel;
-  store.entries[id] = { id, date: t, min: nowMin(), cats: ['act'], d: { act: { text: n, minutes: null, intensity: asInt, after: '', open: true } }, created: Date.now(), updated: Date.now() };
-  $('as').hidden = true; if (!persist()) return; cur = t; render(); toast('Started ' + n + '. Tap Stop when you finish.', () => { delete store.entries[id]; persist(); render(); });
+  if (!asSel) return; const n = asSel, run = isRunning(n); if (run) { $('as').hidden = true; render(); toast(n + ' is already running since ' + lmText(run.st).replace('today ', '') + '.'); return; }
+  const id = uid(), x = asDraft(), ago = asFrom === null ? 0 : lmNow() - asFrom;
+  store.entries[id] = { id, date: x.date, min: x.min, cats: ['act'], d: { act: { text: n, minutes: null, intensity: asInt, after: '', open: true } }, created: Date.now(), updated: Date.now() };
+  $('as').hidden = true; if (!persist()) return; cur = todayId(); render(); addWeather(id); toast('Started ' + n + (ago ? ' · ' + durText(ago) + ' so far' : '') + '. Tap Stop when you finish.', () => { delete store.entries[id]; persist(); render(); });
 }
 function actDetailHTML(e) {
   const sp = actSpan(e); if (!sp) return ''; const [st, en, open] = sp, a = e.d.act;
@@ -1787,7 +1812,7 @@ function renderWk() { const e = store.entries[wkId]; if (!e) { $('wk').hidden = 
   const pend = (s.wakes || []).filter(w => num(w.woke) && !num(w.back));
   $('wkBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><button class="chip" data-a="wkLater">Later</button><b id="wkT" style="font-size:16px">When did you wake up?</b><span style="width:60px"></span></div>'
     + '<p class="msg" style="text-align:center;margin-top:4px">Night of ' + esc(nightLabel(nightOf(e))) + ' · fell asleep ' + fmtTime(s.start) + '</p>'
-    + '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">' + [[0, 'Now'], [-15, '−15 min'], [-30, '−30 min'], [-60, '−1 hr']].map(([d, l]) => { const v = (nowMin() + d + 1440) % 1440; return '<button class="chip' + (v === m ? ' og1' : '') + '" data-a="wkSet" data-v="' + v + '" style="min-height:50px;justify-content:center' + (v === m ? ';background:#0F766E;color:#fff;border-color:#0F766E' : '') + '">' + l + '</button>'; }).join('') + '</div>'
+    + backRow('wkBackBy')
     + '<button class="btn ghost" data-a="wkPick" style="width:100%;margin-top:8px">🕘 ' + fmtTime(m) + ' · pick another time</button>'
     + '<p style="text-align:center;margin:10px 0 0;font-size:15px"><b>Slept ' + hrs(sleepMin(sl)) + '</b>' + (wakeCount(s) ? ' · ' + wakeCount(s) + ' night waking' + (wakeCount(s) > 1 ? 's' : '') : '') + '</p>'
     + (pend.length ? '<div class="card" style="margin-top:10px;padding:10px 12px;border:1px solid #F2D49B;box-shadow:none;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px"><b>Woke at ' + fmtTime(pend[0].woke) + '</b> · back to sleep: <b style="color:#B45309">not set</b></span><button class="chip" data-a="edit" data-v="' + esc(e.id) + '">Set</button></div>' : '')
@@ -1820,6 +1845,7 @@ function renderQk() {
       + (qk.past ? '' : o('with', '🛏', 'Woke up with it', lw !== null ? 'Starts at your wake-up time, ' + esc(lmText(lw)) : 'Starts now (no wake-up time logged yet)'))
       + o('woke', '⏰', 'It woke me up', qk.how === 'woke' ? 'At ' + esc(lmText(at)) + ' · tap to change' : 'Set when')
       + o('earlier', '🕘', qk.past ? 'At a set time' : 'Earlier…', qk.how === 'earlier' ? esc(cap(lmText(at))) + ' · tap to change' : 'Pick the time') + '</div>'
+      + (qk.past || !['now', 'earlier'].includes(qk.how) ? '' : backRow('qkBackBy'))
       + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Is it still going?</p><div class="seg3 dur3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came & went']].map(([k, ic, l]) => '<button data-a="qkState" data-v="' + k + '" aria-pressed="' + (qk.state === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
       + (qk.state === 'ended' ? '<button class="chip" data-a="qkEndPick" style="margin-top:8px">Ended ' + esc(lmText(lmOf(qk.endDate || todayId(), qk.endMin ?? nowMin()))) + ' · change</button>' : '')
       + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-a="qkMore" style="flex:1">More details</button><button class="btn" data-a="qkSave" style="flex:1.4">✓ Save</button></div><p class="msg" style="text-align:center;margin-top:6px;font-size:12px">More details: body area, setting, what made it worse, aura.</p>'; }
@@ -1832,6 +1858,11 @@ function qkCommit(save) {
   let date = q.date, min = q.min; if (q.how === 'now') { date = todayId(); min = nowMin(); } if (q.how === 'with') { const lw = lastWakeLM(); if (lw !== null) { date = lmDate(lw); min = ((lw % 1440) + 1440) % 1440; } else { date = todayId(); min = nowMin(); } }
   const syms = q.syms.map(x => { const o = { name: x.name, sev: x.sev, area: '' }; if (q.how === 'with') o.wake = 'with'; if (q.how === 'woke') o.wake = 'woke';
     if (q.state === 'open') o.open = true; else if (q.state === 'brief') o.brief = true; else { let z = lmOf(q.endDate || todayId(), q.endMin ?? nowMin()); if (q.past && z < lmOf(date, min)) z = lmOf(date, min) + 60; z = Math.max(lmOf(date, min), z); o.end = ((z % 1440) + 1440) % 1440; o.endDate = lmDate(z); } return o; });
+  if (save && q.state === 'open' && !q.past) { const O = openSyms(), dup = [], rest = syms.filter(x => { const o = O.find(y => actKey(y.s.name) === actKey(x.name)); if (o) dup.push([o, x]); return !o; });
+    if (dup.length) { const old = dup.map(([o]) => [o.e.id, o.i, JSON.stringify(o.s)]); dup.forEach(([o, x]) => { if (num(x.sev)) { (o.s.ups = o.s.ups || []).push({ ts: Date.now(), sev: x.sev }); o.e.updated = Date.now(); } });
+      const say = dup.map(([o, x]) => o.s.name + ' was already going' + (num(x.sev) ? ' and is ' + x.sev + ' now' : ' since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', ''))).join('. ') + '.', undo = () => { old.forEach(([id, i, t]) => { const e = store.entries[id]; if (e) e.d.sym[i] = JSON.parse(t); }); persist(); render(); };
+      if (!rest.length) { if (!persist()) return; render(); toast(say, undo); return; }
+      syms.length = 0; syms.push(...rest); setTimeout(() => toast(say), 1200); } }
   const back = cur; cur = date; openEditor(null); cur = back; draft.date = date; draft.min = min; draft.cats = ['sym']; draft.d.sym = syms; draft.keepDay = !q.past; dirty = true;
   renderCats(); renderSecs(); setWheel(); syncWhen(); if (save) saveEntry();
 }
@@ -1840,8 +1871,8 @@ function qkCommit(save) {
 let amId = null;
 function openAm(id) { const e = store.entries[id]; if (!e) return; amId = id; const o = (a, v, ic, t, red) => '<button class="amo" data-a="' + a + '" data-v="' + esc(v) + '"' + (red ? ' style="color:#B42318"' : '') + '><span style="font-size:20px;width:26px;text-align:center" aria-hidden="true">' + ic + '</span>' + t + '</button>';
   let h = '<div style="padding:8px 4px 10px"><b style="font-size:14px;color:var(--mut)">' + fmtTime(e.min) + ' · ' + esc(summary(e).map(x => x.t).filter(Boolean).join(' · ').slice(0, 90)) + '</b></div><div class="card" style="overflow:hidden;padding:0">';
-  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', 'End ' + esc(s.name.toLowerCase()) + ' now') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
-  if (has(e, 'act') && e.d.act?.open && lmOf(e.date, e.min) <= lmNow()) h += o('amStop', e.id, '⏹', 'Stop ' + esc(actName(e).toLowerCase()));
+  (e.d.sym || []).forEach((s, i) => { if (has(e, 'sym') && isOpen(s)) h += o('amEnd', e.id + '|' + i, '⏹', 'End ' + esc(s.name.toLowerCase()) + ' now') + o('ogEarlier', e.id + '|' + i, '🕘', esc(s.name) + ' ended earlier…') + o('amUp', e.id + '|' + i, '📈', 'Update how bad ' + esc(s.name.toLowerCase()) + ' is'); });
+  if (has(e, 'act') && e.d.act?.open && lmOf(e.date, e.min) <= lmNow()) h += o('amStop', e.id, '⏹', 'Stop ' + esc(actName(e).toLowerCase()) + ' now') + o('actEarlier', e.id, '🕘', 'Stopped earlier…');
   if (has(e, 'sleep') && num(e.d.sleep?.start) && !num(e.d.sleep?.end)) h += o('amWake', e.id, '☀️', 'Set wake-up time');
   h += o('amAgain', e.id, '↻', 'Log it again') + o('edit', e.id, '✎', 'Edit') + o('amDel', e.id, '🗑', 'Delete', true) + '</div><button class="btn ghost" data-a="amClose" style="width:100%;margin-top:10px">Cancel</button>';
   $('amBody').innerHTML = h; $('am').hidden = false; }
@@ -1988,7 +2019,7 @@ function renderCal() {
   for (let d = 1; d <= n; d++) {
     const id = y + '-' + pad(m) + '-' + pad(d), s = dayStats(id), v = slp ? dayStats(addDays(id, -1)).sleep || null : s.worst;
     if (id <= t && (slp ? v : s.n)) logged++; if (v !== null && id <= t && (slp || v > 0)) V.push(v);
-    const h2 = slp ? v / 60 : 0, bg = v === null ? '' : slp ? (h2 < 5 ? '#F0A592' : h2 < 6 ? '#F9CBA3' : h2 < 7 ? '#F6EFC2' : '#CFE0FA') : TINT[Math.max(0, Math.min(10, Math.round(v)))], tx = v === null ? (!slp && s.n && id <= t ? 'none' : '') : slp ? hrs(v) : r1(v);
+    const h2 = slp ? v / 60 : 0, bg = v === null ? '' : slp ? (h2 < 5 ? '#F0A592' : h2 < 6 ? '#F9CBA3' : h2 < 7 ? '#F6EFC2' : '#CFE0FA') : TINT[Math.max(0, Math.min(10, Math.round(v)))], tx = v === null ? (!slp && s.n && id <= t ? 'none' : '') : slp ? hrsC(v) : r1(v);
     h += '<button class="cell' + (id === t ? ' today' : '') + '" data-a="day" data-v="' + id + '" style="' + (bg ? 'background:' + bg + ';color:#1F2A37' : id > t ? 'color:var(--mut)' : '') + '" aria-label="' + MON[m - 1] + ' ' + d + (slp ? (v === null ? ', no sleep logged' : ', slept ' + hrs(v)) : v !== null ? ', worst symptom ' + r1(v) : s.n ? ', no symptoms' : ', nothing logged') + '"><b>' + d + '</b><span>' + tx + '</span></button>';
   }
   $('cGrid').innerHTML = h; $('cCap').textContent = slp ? 'Hours slept, on the day you woke up' : 'Worst symptom each day, 0 to 10';
@@ -2134,7 +2165,8 @@ function insHTML() {
 }
 
 /* ================= my data ================= */
-async function renderData() {
+const VER = 36;
+async function renderData() { $('dVer').textContent = 'Version ' + VER + ' · screen ' + window.innerHeight + ' of ' + Math.max(screen.height, screen.width) + (document.documentElement.classList.contains('short') ? ' (short)' : '');
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
   const n = all().length, last = meta.lastBackup, dg = last ? dayNo(todayId()) - dayNo(ymd(new Date(last))) : 0;
   $('dLast').textContent = !last ? 'No backup yet' : dg <= 0 ? 'Backed up today' : dg === 1 ? 'Backed up yesterday' : 'Backed up ' + dg + ' days ago'; $('dLast').style.color = !last || dg > 7 ? 'light-dark(#B45309,#F5B455)' : ''; $('dCount').textContent = n + (n === 1 ? ' entry' : ' entries');
@@ -2649,7 +2681,7 @@ const pkBtn = (c, n) => '<button class="mrow" data-a="pick" data-k="' + c + '"><
 let edPk = '', edGrid = false, edDet = new Set(), fromMenu = false, edKind = 'new', edFav = '';
 function edMode() {
   const C = draft.cats, names = CATS.filter(c => C.includes(c[0])).map(c => c[1]), nm = names.length > 2 ? names.length + ' things' : names.join(' + ') || 'New entry', ed = $('ed');
-  ed.classList.toggle('gridon', edGrid || !C.length); ed.classList.toggle('one', C.length === 1 && C[0] !== 'sym'); ed.classList.toggle('notime', C.length === 1 && C[0] === 'sleep' && !edDet.has('sleep'));
+  ed.classList.toggle('new', edKind !== 'edit' && cur === todayId()); ed.classList.toggle('gridon', edGrid || !C.length); ed.classList.toggle('one', C.length === 1 && C[0] !== 'sym'); ed.classList.toggle('notime', C.length === 1 && C[0] === 'sleep' && !edDet.has('sleep'));
   $('edT').textContent = edKind === 'edit' ? 'Edit ' + (nm === 'New entry' ? 'entry' : nm.charAt(0).toLowerCase() + nm.slice(1)) : edKind === 'copy' ? 'Again: ' + nm.charAt(0).toLowerCase() + nm.slice(1) : edKind === 'fav' ? '★ ' + edFav : nm;
   $('edBack').classList.toggle('none', !fromMenu && !edPk); $('edElse').hidden = !C.length; $('edElse').textContent = edGrid ? 'Hide the list' : '+ Add something else to this entry';
 }
@@ -2791,7 +2823,7 @@ function renderSecs() {
     if (c === 'water') h += '<div class="step"><button data-a="step" data-f="water.cups" data-v="-1" aria-label="One less cup">−</button><b>' + v.cups + ' cup' + (v.cups == 1 ? '' : 's') + '</b><button data-a="step" data-f="water.cups" data-v="1" aria-label="One more cup">+</button></div>';
     if (c === 'bath') h += seg('bath.kind', v.kind, ['Urine', 'Bowel movement']) + (v.kind === 'Bowel movement' ? '<span class="fl" style="font-size:13px">Consistency</span>' + seg('bath.type', v.type, ['Hard', 'Normal', 'Loose', 'Watery']) : '') + txt('bath.note', v.note, 'Notes (optional)', null, 'e.g. urgent, pain, blood');
     if (c === 'act') h += '<b style="font-size:18px">' + (ACTI[v.text] ? ACTI[v.text] + ' ' : '') + esc(v.text || 'No activity picked yet') + '</b>' + pkBtn('act', 1)
-      + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['plan', '🗓', 'Planned'], ['open', '▶', 'Still doing it'], ['done', '✓', 'Finished']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + (k === (v.plan ? 'plan' : v.open ? 'open' : 'done')) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
+      + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['open', '▶', 'Doing it now'], ['done', '✓', 'Finished'], ['plan', '🗓', 'Later']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + (k === (v.plan ? 'plan' : v.open ? 'open' : 'done')) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
       + (v.plan ? (lmOf(draft.date, draft.min) > lmNow() ? '<p class="msg" style="margin-top:-2px">Set the day and time at the top. It shows under <b>Coming up</b> on Today, then moves to <b>Now</b> at ' + esc(lmText(lmOf(draft.date, draft.min))) + '.</p>' : '<p class="msg" style="margin-top:-2px;color:#B45309;font-weight:700">That time has already passed. Change the time at the top, or it will show under Now straight away.</p>')
         + '<span class="fl" style="font-size:13px">About how long? (optional)</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + (+v.minutes ? durText(+v.minutes) : '–') + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div>'
       : v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
@@ -2827,7 +2859,7 @@ function lastWakeLM() { const now = lmNow(); let best = null; all().forEach(e =>
 function symDurHTML(s, i) {
   const st = symState(s);
   let h = '<span class="fl" style="font-size:13px">How long?</span><div class="seg3 dur3" role="group" aria-label="How long">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came and went']].map(([k, ic, l]) => '<button data-a="symState" data-f="' + i + '" data-v="' + k + '" aria-pressed="' + (st === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>';
-  if (st === 'open') h += '<p class="msg" style="margin-top:-2px">It stays at the top of Today until you tap <b>Ended</b>.</p>';
+  if (st === 'open') h += '<p class="msg" style="margin-top:-2px">It stays at the top of Today until you tap <b>End</b>.</p>';
   if (st === 'ended') { const z = symEndLM(draft, s), d = z === null ? null : z - lmOf(draft.date, draft.min);
     h += '<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px"><label class="fl">Ended on<input class="in" type="date" data-f="sym.' + i + '.endDate" value="' + esc(s.endDate || (z !== null ? lmDate(z) : draft.date)) + '" aria-label="Day it ended"></label>' + timeIn('sym.' + i + '.end', s.end, 'At') + '</div>'
       + (d !== null && d < 0 ? '<p class="msg" style="margin-top:-2px;color:#B42318;font-weight:700">That is before it started (' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + '). Check the day and time.</p>' : d !== null ? '<p class="msg" style="margin-top:-2px">Lasted <b style="color:var(--ink)">' + durText(d) + '</b></p>' : ''); }
@@ -2850,6 +2882,10 @@ function saveEntry() {
   if (draft.d.wt && draft.cats.includes('wt')) { const u = draft.d.wt.unit === 'kg' ? 'kg' : 'lb'; draft.d.wt.unit = u; if (meta.wUnit !== u) { meta.wUnit = u; saveMeta(); } ['fat', 'waist'].forEach(k => { if (!num(draft.d.wt[k])) delete draft.d.wt[k]; }); }
   ['supp', 'med'].forEach(c => (draft.d[c]?.items || []).forEach(it => { const t = doseText(it); if (t) it.dose = t; if (c === 'med') it.withFood = it.timing === 'food'; DETAIL.forEach(k => { if (it[k] === '' || it[k] == null || it[k] === false) delete it[k]; }); }));
   if (draft.d.act) { if (draft.d.act.plan) { draft.d.act.open = true; draft.d.act.minutes = +draft.d.act.minutes || null; } else if (draft.d.act.open) draft.d.act.minutes = null; else if (!num(+draft.d.act.minutes) || +draft.d.act.minutes <= 0) draft.d.act.minutes = 30; else draft.d.act.minutes = +draft.d.act.minutes; }
+  // Something already logged can't be in the future, except notes and plans. A late clock time this morning usually means last night.
+  if (lmOf(draft.date, draft.min) > lmNow() + 2 && !(draft.cats.includes('act') && draft.d.act?.plan) && draft.cats.some(c => c !== 'note' && hasData(c)) && !(store.entries[draft.id] && store.entries[draft.id].date === draft.date && store.entries[draft.id].min === draft.min)) {
+    const y = addDays(todayId(), -1); if (draft.date !== todayId()) { toast('That day hasn’t come yet. For plans, use a reminder or an activity set to Later.'); return; }
+    ask(fmtTime(draft.min) + ' today hasn’t happened yet. Save it as yesterday, ' + fmtTime(draft.min) + '?', 'Yes, yesterday').then(ok => { if (ok && draft) { draft.date = y; saveEntry(); } }); return; }
   { const bad = (draft.d.sym || []).find(x => draft.cats.includes('sym') && num(x.end) && symEndLM(draft, x) < lmOf(draft.date, draft.min)); if (bad) { toast(bad.name + ' ends before it started. Check its end time.'); return; } }
   (draft.d.sym || []).forEach(x => { if (x.brief) { delete x.open; delete x.end; delete x.endDate; } else if (num(x.end)) { delete x.open; if (!x.endDate) x.endDate = lmDate(symEndLM(draft, x)); const z = symEndLM(draft, x); if (x.ups) { x.ups = x.ups.filter(u => lmFromTs(u.ts) <= z); if (!x.ups.length) delete x.ups; } } else delete x.endDate; });
   const cats = draft.cats.filter(hasData);
@@ -2863,9 +2899,9 @@ function saveEntry() {
   if (old?.wx && old.date === draft.date && Math.floor(old.min / 60) === Math.floor(draft.min / 60)) store.entries[id].wx = old.wx;
   if (!persist()) return;
   if (!store.entries[id].wx) addWeather(id);
-  const skipped = draft.cats.length - cats.length;
+  const skipped = draft.cats.length - cats.length, rk1 = draft.remind && !old ? draft.remind : null;
   $('ed').hidden = true; if (!draft.keepDay && !(draft.d.act?.plan && draft.cats.includes('act') && cur === todayId())) cur = logDay(draft); draft = null;
-  toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
+  toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''), () => { if (old) store.entries[id] = old; else delete store.entries[id]; if (rk1) delete store.remLog[rk1]; persist(); render(); });
   if (tab !== 'today') setTab('today'); else render();
 }
 function cleanCopy(c, d) { const x = JSON.parse(JSON.stringify(d)); if (x.med) { delete x.med.relief; delete x.med.noFollow; delete x.med.sched; } if (x.sleep) { delete x.sleep.night; x.sleep._autoN = true; } (x.sym || []).forEach(s => { delete s.end; delete s.endDate; delete s.ups; delete s.brief; delete s.helped; delete s.noFollow; s.open = true; }); return x; }
@@ -3133,8 +3169,8 @@ function pkGo(now) { const { k, mode, sel } = pk, S = [...sel]; if (pk.org) { pk
   if ($('spQ').value.trim()) { spNew(); toast('Added “' + [...pk.sel].pop() + '”. Tap ' + (now ? PK[k].now : mode === 'into' ? 'Done' : 'Next') + ' again to go on.'); return; } if (!S.length && mode === 'new') { toast('Pick at least one ' + PK[k].one); return; }
   if (mode === 'into') { pkFill(k, S); draft.wakeWith = false; if (S.length || (draft.d[k]?.items || draft.d.sym || []).length === 0) dirty = true; $('sp').hidden = true; pk = null; renderCats(); renderSecs(); return; }
   const fm = fromMenu; $('sp').hidden = true;
-  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null })); pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { qk.step = 'sev'; qk.i = 0; renderQk(); } return; }
-  if (k === 'act' && cur === todayId()) { const same = asSel && actKey(asSel) === actKey(S[0]); pk = null; if (!same && !asKeep) asReset(); asSel = S[0]; asKeep = false; if (now) { asWhen = 'now'; asStart(); } else { renderAs(); $('as').hidden = false; } return; }
+  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null })); pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { const o = qk.syms.length === 1 && !qk.past && openSyms().find(y => actKey(y.s.name) === actKey(S[0])); if (o) { qk = null; openUp(o.e.id + '|' + o.i); toast(o.s.name + ' is already going since ' + lmText(lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Update it here.'); return; } qk.step = 'sev'; qk.i = 0; renderQk(); } return; }
+  if (k === 'act') { const same = asSel && actKey(asSel) === actKey(S[0]); pk = null; if (!same && !asKeep) asReset(S[0]); else if (!same) asMin = usualMin(S[0]); if (!asKeep) asStSet = false; asSel = S[0]; asKeep = false; if (now) { asWhen = 'now'; asFrom = null; asStart(); } else { renderAs(); $('as').hidden = false; } return; }
   pk = null; const before = new Set(Object.keys(store.entries)); openEditor(null, k); pkFill(k, S); draft.cats = [k]; dirty = true; fromMenu = fm; edPk = k; renderSecs(); syncWhen();
   if (now) { saveEntry(); const id = Object.keys(store.entries).find(x => !before.has(x)); if (id) toast(S.slice(0, 2).join(', ') + (S.length > 2 ? ' +' + (S.length - 2) : '') + ' saved at ' + fmtTime(store.entries[id].min), () => { delete store.entries[id]; persist(); render(); }); } }
 function spNew() { const q = $('spQ').value.trim().slice(0, 80); if (!q) return; const L = pkAll(pk.k), hit = L.find(x => x.kk === actKey(q)), n = hit ? hit.n : q; if (!hit && pk.k === 'sym') { store.lists.symptoms.push(n); persist(); } if (!PK[pk.k].multi) pk.sel.clear(); if (!pkSeld(n)) pk.sel.add(n); $('spQ').value = ''; renderPicker(); }
@@ -3357,6 +3393,7 @@ document.addEventListener('click', async ev => {
     case 'qkBack': { if (!qk) break; if (qk.step === 'start') { qk.step = 'sev'; qk.i = qk.syms.length - 1; } else if (qk.i > 0) qk.i--; else { qk.step = 'pick'; $('qk').hidden = true; openPk('sym', 'new', { sel: qk.syms.map(x => x.name) }); break; } renderQk(); break; }
     case 'qkHow': { if (!qk) break; qk.how = v; if (v === 'now') { qk.date = todayId(); qk.min = nowMin(); } if (v === 'woke' || v === 'earlier') { qkPicking = 'start'; $('qkTime').value = pad(Math.floor(qk.min / 60)) + ':' + pad(qk.min % 60); renderQk(); openWheelPicker($('qkTime')); break; } renderQk(); break; }
     case 'qkState': if (qk) { qk.state = v; if (v === 'ended' && qk.endMin === null) { qk.endMin = nowMin(); qk.endDate = todayId(); } renderQk(); } break;
+    case 'qkBackBy': { if (!qk) break; if (!+v) { qk.how = 'now'; qk.date = todayId(); qk.min = nowMin(); } else { const z = (qk.how === 'now' ? lmNow() : lmOf(qk.date, qk.min)) + +v; qk.how = 'earlier'; qk.date = lmDate(z); qk.min = clk(z); } renderQk(); break; }
     case 'qkEndPick': if (qk) { qkPicking = 'end'; $('qkTime').value = pad(Math.floor(qk.endMin / 60)) + ':' + pad(qk.endMin % 60); openWheelPicker($('qkTime')); } break;
     case 'qkSave': qkCommit(true); break;
     case 'qkMore': qkCommit(false); break;
@@ -3364,7 +3401,7 @@ document.addEventListener('click', async ev => {
     case 'wkNow': { const e = store.entries[v]; if (e) wkEnd(v, nowMin()); break; }
     case 'wkOpen': openWk(v); break;
     case 'wkLater': $('wk').hidden = true; break;
-    case 'wkSet': wkMin = +v; renderWk(); break;
+    case 'wkBackBy': wkMin = +v ? clk(wkMin + +v) : nowMin(); renderWk(); break;
     case 'wkPick': $('wkTime').value = pad(Math.floor(wkMin / 60)) + ':' + pad(wkMin % 60); openWheelPicker($('wkTime')); break;
     case 'wkSave': wkEnd(wkId, wkMin); break;
     case 'amClose': $('am').hidden = true; break;
@@ -3414,16 +3451,17 @@ document.addEventListener('click', async ev => {
     case 'rmOnOff': { const r = store.rems.find(x => x.id === v); if (!r) break; if (r.off) delete r.off; else r.off = true; persist(); renderSheet(); render(); break; }
     case 'asCancel': $('as').hidden = true; break;
     case 'asBack': $('as').hidden = true; asKeep = true; openPk('act', 'new', { sel: [asSel].filter(Boolean) }); break;
-    case 'asWhen': asWhen = v; renderAs(); break;
+    case 'asWhen': if (v === 'done' && asWhen === 'now') { asEnd = lmNow(); if (asFrom !== null) { asMin = Math.max(1, Math.min(1440, asEnd - asFrom)); asStSet = true; } } if (v === 'now' && asWhen === 'done' && asStSet) asFrom = Math.min(asEnd - asMin, lmNow()); asWhen = v; renderAs(); break;
     case 'asStep': asMin = Math.max(5, Math.min(1440, asMin + +v)); renderAs(); break;
+    case 'asBackBy': asFrom = +v ? (asFrom ?? lmNow()) + +v : null; renderAs(); break;
     case 'asMore': asMore(); break;
 
     case 'asInt': asInt = asInt === v ? '' : v; renderAs(); break;
 
     case 'asGo': asGo(); break;
     case 'actStop': actStop(v); break;
-    case 'actEarlier': { const e = store.entries[v]; if (!e) break; const back = cur; openEditor(e); draft.keepDay = back === todayId(); delete draft.d.act.open; draft.d.act.minutes = Math.max(5, lmNow() - lmOf(draft.date, draft.min)); dirty = true; renderSecs(); break; }
-    case 'actState': { const x = draft.d.act; if (v === 'plan') { x.open = true; x.plan = true; if (lmOf(draft.date, draft.min) <= lmNow()) { const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; if (typeof setWheel === 'function') setWheel(); if (typeof syncWhen === 'function') syncWhen(); } } else if (v === 'open') { x.open = true; delete x.plan; } else { delete x.plan; delete x.open; if (!num(+x.minutes) || !+x.minutes) { const d = lmNow() - lmOf(draft.date, draft.min); x.minutes = d > 0 && d < 1440 ? d : 30; } } dirty = true; renderSecs(); break; }
+    case 'actEarlier': { $('am').hidden = true; const e = store.entries[v]; if (!e) break; const back = cur; openEditor(e); draft.keepDay = back === todayId(); delete draft.d.act.open; draft.d.act.minutes = Math.max(5, lmNow() - lmOf(draft.date, draft.min)); dirty = true; renderSecs(); break; }
+    case 'actState': { const x = draft.d.act; if (v === 'plan') { x.open = true; x.plan = true; if (lmOf(draft.date, draft.min) <= lmNow()) { const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; if (typeof setWheel === 'function') setWheel(); if (typeof syncWhen === 'function') syncWhen(); } } else if (v === 'open') { x.open = true; delete x.plan; if (lmOf(draft.date, draft.min) > lmNow()) { draft.date = todayId(); draft.min = nowMin(); setWheel(); syncWhen(); } } else { delete x.plan; delete x.open; if (lmOf(draft.date, draft.min) > lmNow()) { const z = lmNow() - (+x.minutes || 30); draft.date = lmDate(z); draft.min = clk(z); setWheel(); syncWhen(); } if (!num(+x.minutes) || !+x.minutes) { const d = lmNow() - lmOf(draft.date, draft.min); x.minutes = d > 0 && d < 1440 ? d : 30; } } dirty = true; renderSecs(); break; }
     case 'upWorse': { const i = upWorse.indexOf(v); i >= 0 ? upWorse.splice(i, 1) : upWorse.push(v); renderUp(); break; }
     case 'upWorseOther': { const n = ((await askText('What made it worse?', '', { yes: 'Add' })) || '').trim().slice(0, 40); if (!n) break; const ex = ctxOpts('worse').find(y => y.toLowerCase() === n.toLowerCase()); if (!ex) { store.ctxOpts.worse.push(n); persist(); } const val = ex || n; if (!upWorse.includes(val)) upWorse.push(val); renderUp(); break; }
     case 'insAct': insActSym = v; renderIns(); break;
@@ -3436,7 +3474,7 @@ document.addEventListener('click', async ev => {
     case 'ogEnd': endSym(v); break;
     case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + r.s.name + ' is still going'); break; }
     case 'ogUp': openUp(v); break;
-    case 'ogEarlier': case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
+    case 'ogEarlier': case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = $('am').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
       if (a === 'ogEarlier' && x && !num(x.end)) { delete x.open; delete x.brief; const st = lmOf(draft.date, draft.min), z = Math.max(st, lmNow()); x.end = z % 1440; x.endDate = lmDate(z); dirty = true; renderSecs(); }
       setTimeout(() => { const el = document.querySelectorAll('#edSecs .symr')[r.i]; if (el) el.scrollIntoView({ block: 'center' }); }, 60); break; }
     case 'upSev': upSev = upSev === +v ? null : +v; renderUp(); break;
@@ -3473,8 +3511,9 @@ if (window.visualViewport) { const vv = window.visualViewport, R = document.docu
   let tries = 0, tm = 0;
   const gap = () => { const w = window.innerWidth, h = window.innerHeight; return h > w ? Math.max(screen.height, screen.width) - h : 0; };
   const busy = () => R.classList.contains('kb') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || !!document.querySelector('.ov:not([hidden]),.wp:not([hidden]),.dlg:not([hidden])');
-  const heal = () => { tm = 0; if (!isApp() || busy()) return; const g = gap(); if (g < 16 || g > 120) { if (g < 16) tries = 0; R.classList.remove('short'); return; }
-    if (tries >= 3) { R.classList.add('short'); return; } tries++; const y = scrollY, B = document.body; B.style.display = 'none'; void R.offsetHeight; B.style.display = ''; void B.offsetHeight; scrollTo(0, y); soon(250); };
+  const heal = () => { tm = 0; if (!isApp() || R.classList.contains('kb')) return; const g = gap(), is = g >= 16 && g <= 120; R.classList.toggle('short', is); if (!is) { if (g < 16) tries = 0; return; } if (busy() || tries >= 3) return; tries++;
+    if (tries === 2) { const mv = document.querySelector('meta[name=viewport]'), c = mv.content; mv.content = c.replace(', viewport-fit=cover', ''); void R.offsetHeight; mv.content = c; }
+    const y = scrollY, B = document.body; B.style.display = 'none'; void R.offsetHeight; B.style.display = ''; void B.offsetHeight; scrollTo(0, y); soon(250); };
   const soon = ms => { clearTimeout(tm); tm = setTimeout(heal, ms); };
   document.addEventListener('focusout', () => soon(400)); document.addEventListener('click', () => soon(400)); addEventListener('resize', () => soon(400)); addEventListener('pageshow', () => soon(400));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; soon(400); } }); soon(600); }
