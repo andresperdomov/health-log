@@ -249,3 +249,10 @@
 - Left alone: an entry whose name and area disagree (Neck pain, Shoulders), and a name a symptom test is using.
 - Each tidy-up can be undone in turn (store.tidy.prev). Saying "Not now" in v37 doesn't hide this one; it asks once (meta.tidyNo = 2).
 - Insights, Pain, See why: lists where it hurt and how often.
+
+## v39 — When did it end?
+- One pop-up for "Stopped earlier…", "Ended earlier…" and a medicine ticked more than 30 minutes late: exact time, Now / −15 / −30 / −1 hr, the day when it began on an earlier day, and a shortcut (usual or planned length; On time for medicines). Not before the start, not in the future. Uses #wk with `en`.
+- Symptom updates logged after the chosen end are removed (it says so; Undo brings them back).
+- "How bad" can be for an earlier time. It is put in order, compared with how bad it was then, and "Ended then" ends it at that time. Updates now have Undo.
+- The full activity form has Started and Ended times. Changing one keeps the other.
+- Tall pop-ups scroll instead of going under the status bar; the time wheel always opens on top.

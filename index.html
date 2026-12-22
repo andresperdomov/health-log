@@ -437,6 +437,8 @@ html.kb #ed .kbsave{display:block}html.kb #ed .rb.x{display:none}
 #ed .when:not(.open) #edWhenT{font-size:15px !important}
 #ed .when:not(.open) #whenBtn{border:0 !important;background:none;min-height:44px;padding:0 8px}
 #ed.new .when:not(.open){align-self:stretch;border-radius:16px;padding:2px 8px 10px 14px}#ed.new .when:not(.open) .qt{display:flex;margin-top:0;padding-right:6px}
+#wp{z-index:72}
+#ed #edBack.none{display:grid;visibility:hidden}
 #ed.notime .when{display:none}
 #ed.one .sec>h3{display:none}
 #edElse{width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px}
@@ -493,7 +495,7 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 .orx{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}.orx .chip{min-height:42px}.orx label{flex:1 1 100%}
 #qk .wpc,#as .wpc{background:var(--bg);border-top:1px solid var(--line2);border-radius:24px 24px 0 0;max-width:600px}
 .wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.wh b{flex:1;text-align:center;font-size:18px;font-weight:800;overflow-wrap:anywhere}
-#as .wpc,#qk .wpc{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
+#as .wpc,#qk .wpc,#up .wpc,#wk .wpc,#am .wpc{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
 .amo{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-top:1px solid var(--line);font-size:16px;font-weight:700;width:100%;text-align:left}
 .amo:first-child{border-top:0}
 .ctxq{border-color:#0F766E !important;background:var(--tealbg) !important}
@@ -1403,32 +1405,37 @@ function renderOngoing() {
 }
 function endSym(k, lm) {
   const r = symRef(k); if (!r) return; const { e, s } = r, st = lmOf(e.date, e.min), old = JSON.stringify(s);
-  const z = Math.max(st, lm ?? lmNow()); s.end = ((z % 1440) + 1440) % 1440; s.endDate = lmDate(z); delete s.open; delete s.brief; e.updated = Date.now();
+  const z = Math.max(st, lm ?? lmNow()); s.end = ((z % 1440) + 1440) % 1440; s.endDate = lmDate(z); delete s.open; delete s.brief; if (s.ups) { s.ups = s.ups.filter(u => lmFromTs(u.ts) <= z); if (!s.ups.length) delete s.ups; } e.updated = Date.now();
   if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet();
   toast(sNm(s) + ' ended · lasted ' + durText(z - st), () => { const r2 = symRef(k); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); });
 }
-let upRef = null, upSev = null, upHelp = [], upWorse = [], upPrev = null, upAuto = false;
-function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upPrev = symNowSev(r.s) ?? null; upSev = upPrev; upHelp = [...(r.s.helped || [])]; upWorse = []; upAuto = false; renderUp(); $('up').hidden = false; }
+let upRef = null, upSev = null, upHelp = [], upWorse = [], upPrev = null, upAuto = false, upAt = null, upAutoN = [];
+function openUp(k) { const r = symRef(k); if (!r) return; upRef = k; upPrev = symNowSev(r.s) ?? null; upSev = upPrev; upHelp = [...(r.s.helped || [])]; upWorse = []; upAuto = false; upAt = null; upAutoN = []; renderUp(); $('up').hidden = false; }
 function renderUp() {
   const r = symRef(upRef); if (!r) { $('up').hidden = true; return; }
-  $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(sNm(r.s)) + ' · how bad now?</b><span style="width:64px"></span></div>'
+  $('upBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="chip" data-a="upCancel">Cancel</button><b id="upT" style="font-size:16px;text-align:center">' + esc(sNm(r.s)) + ' · how bad' + (upAt === null ? ' now' : '') + '?</b><span style="width:64px"></span></div>'
     + '<p class="msg" style="text-align:center;margin-top:4px">Going for ' + durText(lmNow() - lmOf(r.e.date, r.e.min)) + (num(r.s.sev) ? ' · started at ' + r.s.sev : '') + '</p>'
+    + '<label class="fl" style="margin-top:8px;flex-direction:row;align-items:center;justify-content:space-between;color:var(--ink)">When<input class="in" type="time" id="upT0" style="width:150px" value="' + hmv(clk(upAt ?? lmNow())) + '"></label>' + backRow('upBack') + (upAt !== null && lmDate(upAt) !== todayId() ? '<p class="msg" style="margin:4px 0 0">' + esc(cap(lmText(upAt))) + '</p>' : '')
     + '<div class="scale" style="margin-top:10px">' + TINT.map((c, i) => '<button data-a="upSev" data-v="' + i + '" style="background:' + c + '" aria-pressed="' + (upSev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
-    + (() => { const jump = num(upSev) && num(upPrev) && upSev - upPrev >= 2, run = runningActs(); if (jump && !upAuto) { upAuto = true; run.forEach(x => { if (!upWorse.includes(x.name)) upWorse.push(x.name); }); }
+    + (() => { const jump = num(upSev) && num(upPrev) && upSev - upPrev >= 2, run = upAt === null ? runningActs() : actsAt(upAt).map(name => ({ name })); if (jump && !upAuto) { upAuto = true; run.forEach(x => { if (!upWorse.includes(x.name)) { upWorse.push(x.name); upAutoN.push(x.name); } }); }
       const opts = [...new Set([...upWorse, ...ctxOpts('worse')])].slice(0, Math.max(10, upWorse.length));
       return (jump ? '<div class="jump">Up from ' + upPrev + ' to ' + upSev + '. What were you doing?<span>One tap is enough. This is what finds the triggers.</span></div>' : '')
         + '<p class="fl" style="font-size:13px;margin:12px 0 6px">What made it worse? (optional)</p><div class="chips">' + opts.map(x => '<button class="chip" data-a="upWorse" data-v="' + esc(x) + '" aria-pressed="' + upWorse.includes(x) + '">' + (upWorse.includes(x) ? '✓ ' : '') + esc(x) + '</button>').join('') + '<button class="chip" data-a="upWorseOther" style="border-style:dashed;color:var(--teal)">+ Other</button></div>'
-        + (run.length ? '<p class="msg" style="margin-top:6px;font-size:13px">Doing now: <b>' + esc(run.map(x => x.name + ' · ' + durText(lmNow() - x.st, 1)).join(', ')) + '</b></p>' : ''); })()
+        + (run.length && upAt === null ? '<p class="msg" style="margin-top:6px;font-size:13px">Doing now: <b>' + esc(run.map(x => x.name + ' · ' + durText(lmNow() - x.st, 1)).join(', ')) + '</b></p>' : ''); })()
     + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Anything helping? (optional)</p><div class="chips">' + ctxOpts('helped').filter(x => x !== 'Nothing helped').map(x => '<button class="chip" data-a="upHelp" data-v="' + esc(x) + '" aria-pressed="' + upHelp.includes(x) + '">' + esc(x) + '</button>').join('') + '</div>'
-    + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-a="upSave" style="flex:1">Save update</button><button class="btn ghost" data-a="upEnd">⏹ It ended</button></div>';
+    + '<div style="display:flex;gap:8px;margin-top:8px;padding:8px 0;position:sticky;bottom:0;background:var(--card)"><button class="btn" data-a="upSave" style="flex:1">Save update</button><button class="btn ghost" data-a="upEnd">⏹ ' + (upAt === null ? 'It ended' : 'Ended then') + '</button></div>';
 }
+function upSet(lm) { const r = symRef(upRef); if (!r) return; const st = lmOf(r.e.date, r.e.min); if (lm < st) { toast('That’s before it started (' + lmText(st).replace('today ', '') + ')'); lm = upAt ?? lmNow(); } upAt = lm >= lmNow() ? null : lm;
+  // Compare with how bad it was at that time, not with now.
+  const was = upPrev, P = symPts(r.e, r.s).filter(p => p[0] <= (upAt ?? lmNow())); upPrev = P.length ? P[P.length - 1][1] : null; if (upSev === was) upSev = upPrev; upWorse = upWorse.filter(x => !upAutoN.includes(x)); upAutoN = []; upAuto = false; renderUp(); }
+$('up').addEventListener('change', e => { if (e.target.id !== 'upT0') return; const [h, m] = (e.target.value || '').split(':').map(Number); if (num(h)) upSet(lastLM(h * 60 + (m || 0))); });
 function saveUp(andEnd) {
-  const r = symRef(upRef); if (!r) return; const { e, s } = r;
-  if (num(upSev) || !andEnd || upWorse.length) { s.ups = s.ups || []; s.ups.push({ ts: Date.now(), sev: num(upSev) ? upSev : null, ...(upWorse.length ? { worse: [...upWorse] } : {}) }); }
+  const r = symRef(upRef); if (!r) return; const { e, s } = r, k0 = upRef, old = JSON.stringify(s), ts = upAt === null ? Date.now() : lmTs(upAt), back = () => { const r2 = symRef(k0); if (!r2) return; r2.e.d.sym[r2.i] = JSON.parse(old); r2.e.updated = Date.now(); persist(); render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); };
+  if (num(upSev) || !andEnd || upWorse.length) { s.ups = s.ups || []; s.ups.push({ ts, sev: num(upSev) ? upSev : null, ...(upWorse.length ? { worse: [...upWorse] } : {}) }); s.ups.sort((a, b) => a.ts - b.ts); }
   if (upWorse.length) s.worse = [...new Set([...(s.worse || []), ...upWorse])];
   s.helped = [...upHelp]; if (!s.helped.length) delete s.helped; e.updated = Date.now(); $('up').hidden = true;
-  if (andEnd) { endSym(upRef); return; }
-  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + sNm(s) + (num(upSev) ? ' is ' + upSev + ' now' : ' is still going'));
+  if (andEnd) { endSym(upRef, upAt); undoFn = back; return; }
+  if (!persist()) return; render(); if (!$('ls').hidden && shMode === 'ep') renderSheet(); toast('Updated · ' + sNm(s) + (num(upSev) ? (upAt === null ? ' is ' + upSev + ' now' : ' was ' + upSev + ' at ' + fmtTime(clk(upAt))) : ' is still going'), back);
 }
 let epRef = null;
 function epChart(e, s, st, end, open) {
@@ -1459,7 +1466,7 @@ function epHTML() {
   if ((s.helped || []).length) h += '<p class="msg" style="margin:0 4px 12px">Helped: ' + esc(s.helped.join(', ')) + '</p>';
   if ((s.worse || []).length) h += '<p class="msg" style="margin:0 4px 12px">Made it worse: ' + esc(s.worse.join(', ')) + '</p>';
   if (actsAt(st).length) h += '<p class="msg" style="margin:0 4px 12px">Started during ' + esc(actsAt(st).join(', ').toLowerCase()) + '.</p>';
-  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ End</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ End</button><button class="btn ghost" data-a="ogEarlier" data-v="' + k + '" style="flex:1;white-space:nowrap">Ended earlier…</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
   return h;
 }
 let tlZoom = 'week', tlEnd = null, tlSel = null;
@@ -1554,10 +1561,10 @@ function renderDoing() {
       nowChip('actEarlier', id, 'Stopped earlier…') + nowChip('edit', id, 'Edit') + (pl ? nowChip('actSkip', id, 'Didn’t do it') : ''), long); }).join('');
 }
 const upActs = () => { const now = lmNow(); return all().filter(e => has(e, 'act') && e.d?.act?.open && lmOf(e.date, e.min) > now && lmOf(e.date, e.min) < now + 7 * 1440).sort((a, b) => lmOf(a.date, a.min) - lmOf(b.date, b.min)); };
-function actStop(id) {
-  const e = store.entries[id]; if (!e?.d?.act?.open) return; const old = JSON.stringify(e.d.act), st = lmOf(e.date, e.min), m = Math.max(1, lmNow() - st);
+function actStop(id, lm) {
+  const e = store.entries[id]; if (!e?.d?.act?.open) return; const old = JSON.stringify(e.d.act), st = lmOf(e.date, e.min), m = Math.max(1, (lm ?? lmNow()) - st);
   delete e.d.act.open; delete e.d.act.plan; e.d.act.minutes = m; e.updated = Date.now(); if (!persist()) return; render();
-  toast('Stopped ' + actName(e) + ' · ' + durText(m), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.act = JSON.parse(old); persist(); render(); });
+  toast((lm == null ? 'Stopped ' + actName(e) : actName(e) + ' ended ' + lmText(lm).replace('today ', 'at ')) + ' · ' + durText(m), () => { const e2 = store.entries[id]; if (!e2) return; e2.d.act = JSON.parse(old); persist(); render(); });
 }
 // ---- Start an activity sheet ----
 let asSel = '', asInt = '', asWhen = 'now', asMin = 30, asFrom = null, asEnd = 0, asAt = 0, asPast = '';
@@ -1879,6 +1886,28 @@ function renderSleepNow() {
   const o = cur === todayId() ? openSleep() : null, id = o && esc(o.e.id);
   $('tSleep').innerHTML = o ? nowRow('z' + o.e.id, cic('sleep', 28), 'Asleep since ' + esc(lmText(o.st).replace(/^(today|yesterday) /, '')), nowMin() >= 240 && nowMin() < 720 ? 'Good morning. Are you up?' : 'Tap Woke up when you’re up for the day', nowBtn('wkOpen', id, 'Woke up'), nowChip('edit', id, 'Edit this sleep')) : '';
 }
+/* ================= "when did it end?": one pop-up for anything that ended or was taken earlier ================= */
+const lmTs = lm => tsOf({ date: lmDate(lm), min: clk(lm) });
+let en = null; // { k: 'act' | 'sym' | 'dose', v, lm: null = now, st: earliest possible time }
+function openEnd(k, v) { let st = null, nm = '';
+  if (k === 'act') { const e = store.entries[v]; if (!e?.d?.act?.open) return; st = lmOf(e.date, e.min); nm = actName(e); }
+  if (k === 'sym') { const r = symRef(v); if (!r || !isOpen(r.s)) return; st = lmOf(r.e.date, r.e.min); nm = sNm(r.s); }
+  if (k === 'dose') { const m = store.meds.find(x => x.id === v.split('|')[1]); if (!m) return; st = lmOf(todayId(), 0); nm = m.name; }
+  hideToast(); $('am').hidden = true; wkId = null; en = { k, v, st, nm, lm: null }; renderEnd(); $('wk').hidden = false; }
+// Where this usually ends: the usual length of the activity, or the time the medicine was due.
+function endHint() { const x = en, now = lmNow(); if (x.k === 'dose') { const t = lmOf(todayId(), +x.v.split('|')[2]); return t < now ? [t, 'On time · ' + fmtTime(clk(t))] : null; } if (x.k !== 'act') return null; const e = store.entries[x.v], u = +e.d.act.minutes || usualMin(actName(e)), had = +e.d.act.minutes || all().filter(y => has(y, 'act') && !y.d.act?.open && actKey(actName(y)) === actKey(actName(e))).length > 1; return had && x.st + u < now ? [x.st + u, (+e.d.act.minutes ? 'As planned' : 'Usual length') + ' · ' + durText(u) + ' · ' + lmText(x.st + u).replace('today ', '')] : null; }
+function renderEnd() { const x = en, now = lmNow(), at = x.lm ?? now, dose = x.k === 'dose', far = !dose && lmDate(x.st) !== todayId(), h = endHint(), ups = x.k === 'sym' ? (symRef(x.v)?.s.ups || []).filter(u => lmFromTs(u.ts) > at).length : 0, t = lmText(at).replace('today ', '');
+  const tb = '<label class="fl">Time<input class="in" type="time" id="enT" value="' + hmv(clk(at)) + '"></label>';
+  $('wkBody').innerHTML = '<div class="wh"><span style="width:44px"></span><b id="wkT">' + (dose ? 'When did you take it?' : 'When did it end?') + '</b><button class="rb" data-a="wkLater" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    + '<p class="msg" style="text-align:center;margin:2px 0 10px">' + esc(x.nm) + (dose ? ' · due ' + fmtTime(+x.v.split('|')[2]) : ' · started ' + esc(lmText(x.st).replace('today ', ''))) + '</p>'
+    + (far ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px"><label class="fl">Day<input class="in" type="date" id="enD" value="' + esc(lmDate(at)) + '"></label>' + tb + '</div>' : tb) + backRow('enBack')
+    + (h ? '<button class="chip" data-a="enHint" aria-pressed="' + (at === h[0]) + '" style="margin-top:8px;min-height:44px">' + esc(h[1]) + '</button>' : '')
+    + (dose ? '' : '<p style="text-align:center;margin:12px 0 0;font-size:15px"><b>Lasted ' + durText(at - x.st) + '</b></p>') + (ups ? '<p class="msg" style="text-align:center;margin:4px 0 0">' + (ups === 1 ? '1 update' : ups + ' updates') + ' logged after this time will be removed.</p>' : '')
+    + '<button class="btn" data-a="enSave" style="width:100%;height:54px;margin-top:12px">' + (dose ? 'Save · taken ' : 'Save · ended ') + (x.lm === null ? 'now' : esc(t)) + '</button>'; }
+function endSet(lm) { const x = en; if (lm > lmNow()) { toast('That time hasn’t happened yet'); renderEnd(); return; } if (lm < x.st) { toast(x.k === 'dose' ? 'That would be yesterday' : 'That’s before it started (' + lmText(x.st).replace('today ', '') + ')'); renderEnd(); return; } x.lm = lm === lmNow() ? null : lm; renderEnd(); }
+$('wkBody').addEventListener('change', e => { if (!en) return; const v = e.target.value, at = en.lm ?? lmNow(); if (!v) return; if (e.target.id === 'enD') { const z = lmOf(v, clk(at)); endSet(z > lmNow() && v === todayId() ? lmNow() : z < en.st && v === lmDate(en.st) ? en.st : z); } if (e.target.id === 'enT') { const [h, m] = v.split(':').map(Number); if (num(h)) endSet($('enD') ? lmOf($('enD').value, h * 60 + (m || 0)) : lmOf(todayId(), h * 60 + (m || 0))); } });
+function enSave() { const x = en; if (!x) return; en = null; $('wk').hidden = true; if (x.k === 'act') actStop(x.v, x.lm); else if (x.k === 'sym') endSym(x.v, x.lm); else doseTake(x.v, x.lm === null ? null : clk(x.lm)); }
+function doseTake(v, min) { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) return; const id = uid(); store.entries[id] = { id, date: d0, min: min ?? (d0 === todayId() ? nowMin() : +tm), cats: ['med'], d: { med: { items: [(() => { const sv = savedOf('med', m.name) || {}, it = { name: m.name, dose: m.dose || sv.dose || '', withFood: !!m.withFood }; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; })()], sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken' + (min == null ? '' : ' at ' + fmtTime(min)), () => { delete store.entries[id]; persist(); render(); }); }
 let wkId = null, wkMin = null, wkFeel = null;
 function wkEnd(id, endMin) { const e = store.entries[id]; if (!e) return; const s = e.d.sleep, old = JSON.stringify(s); s.end = endMin; if (num(wkFeel)) s.feel = wkFeel; else delete s.feel; delete s._auto; e.updated = Date.now();
   if (span(s.start, s.end) > 960) { e.d.sleep = JSON.parse(old); toast('That would be more than 16 hours of sleep. Check the time.'); return; }
@@ -1894,7 +1923,7 @@ function renderWk() { const e = store.entries[wkId]; if (!e) { $('wk').hidden = 
     + '<p class="fl" style="font-size:14px;color:var(--ink);display:block;margin:12px 0 6px">How do you feel? <span style="color:var(--mut)">optional</span></p>' + feelHTML('wkFeel', '', wkFeel)
     + '<button class="btn" data-a="wkSave" style="width:100%;margin-top:12px">Save · then any symptoms?</button>';
 }
-function openWk(id) { wkId = id; wkFeel = store.entries[id]?.d.sleep?.feel ?? null; wkMin = nowMin(); renderWk(); $('wk').hidden = false; }
+function openWk(id) { en = null; wkId = id; wkFeel = store.entries[id]?.d.sleep?.feel ?? null; wkMin = nowMin(); renderWk(); $('wk').hidden = false; }
 let qkPicking = null;
 $('qkTime').addEventListener('change', e => { if (!qk) return; const [h, m] = (e.target.value || '').split(':').map(Number); if (!num(h)) return; const v = h * 60 + (m || 0), now = nowMin();
   if (qkPicking === 'end') { qk.endMin = v; qk.endDate = qk.past ? (v < qk.min ? addDays(qk.past, 1) : qk.past) : todayId(); } else { qk.min = v; qk.date = qk.past || (v > now ? addDays(todayId(), -1) : todayId()); } renderQk(); });
@@ -2253,7 +2282,7 @@ function insHTML() {
 }
 
 /* ================= my data ================= */
-const VER = 38;
+const VER = 39;
 async function renderData() { $('dVer').textContent = 'Version ' + VER + ' · screen ' + window.innerHeight + ' of ' + Math.max(screen.height, screen.width) + (document.documentElement.classList.contains('short') ? ' (short)' : '');
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
   { const P = tidyNow(); $('tidyRow').hidden = !P.total && !store.tidy; $('tidySub').textContent = P.total || 'undo'; }
@@ -2918,7 +2947,7 @@ function renderSecs() {
       + '<span class="fl" style="font-size:13px">Status</span><div class="seg3 dur3" role="group" aria-label="Status">' + [['open', '▶', 'Doing it now'], ['done', '✓', 'Finished'], ['plan', '🗓', 'Later']].map(([k, ic, l]) => '<button data-a="actState" data-v="' + k + '" aria-pressed="' + (k === (v.plan ? 'plan' : v.open ? 'open' : 'done')) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
       + (v.plan ? (lmOf(draft.date, draft.min) > lmNow() ? '<p class="msg" style="margin-top:-2px">Set the day and time at the top. It shows under <b>Coming up</b> on Today, then moves to <b>Now</b> at ' + esc(lmText(lmOf(draft.date, draft.min))) + '.</p>' : '<p class="msg" style="margin-top:-2px;color:#B45309;font-weight:700">That time has already passed. Change the time at the top, or it will show under Now straight away.</p>')
         + '<span class="fl" style="font-size:13px">About how long? (optional)</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + (+v.minutes ? durText(+v.minutes) : '–') + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div>'
-      : v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<span class="fl" style="font-size:13px">How long?</span><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
+      : v.open ? '<p class="msg" style="margin-top:-2px">It shows on Today under <b>Now</b>. Tap <b>Stop</b> when you finish, so the app knows how long.</p>' : '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"><label class="fl">Started<input class="in" type="time" id="edActS" value="' + hmv(draft.min) + '"></label><label class="fl">Ended<input class="in" type="time" id="edActE" value="' + hmv(clk(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '"></label></div><div class="step"><button data-a="step" data-f="act.minutes" data-v="-30" aria-label="30 minutes less" style="font-size:15px">−30</button><button data-a="step" data-f="act.minutes" data-v="-5" aria-label="5 minutes less" style="font-size:15px">−5</button><b>' + durText(+v.minutes || 0) + '</b><button data-a="step" data-f="act.minutes" data-v="5" aria-label="5 minutes more" style="font-size:15px">+5</button><button data-a="step" data-f="act.minutes" data-v="30" aria-label="30 minutes more" style="font-size:15px">+30</button></div><p class="msg" style="margin-top:-2px">' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + ' → ' + esc(lmText(lmOf(draft.date, draft.min) + (+v.minutes || 0))) + '</p>') + '<span class="fl" style="font-size:13px">How hard?</span>' + seg('act.intensity', v.intensity, ['Light', 'Moderate', 'Hard']) + txt('act.after', v.after, 'How did you feel after? (optional)', null, '');
     if (c === 'cycle') h += '<span class="fl" style="font-size:13px">Flow</span>' + seg('cycle.flow', v.flow, ['None', 'Spotting', 'Light', 'Medium', 'Heavy']) + txt('cycle.note', v.note, 'Notes (optional)', null, 'e.g. cramps, day 2');
     if (c === 'note') h += '<label class="fl">Note<textarea rows="3" data-f="note.text">' + esc(v.text) + '</textarea></label>';
     h += '</section>';
@@ -3168,6 +3197,10 @@ function openMenu() { hideToast(); movedOnce(); arranging = false; fromMenu = fa
 ['ed', 'ls'].forEach(k => $(k).addEventListener('click', e => { if (e.target !== $(k) || !$(k).classList.contains('half') || Date.now() - halfAt < 350) return; k === 'ed' ? closeEditor() : document.querySelector('#ls .x').click(); }));
 let halfAt = 0; new MutationObserver(L => { if (L.some(m => !m.target.hidden)) halfAt = Date.now(); }).observe($('ed'), { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(() => { if (!$('ls').hidden) halfAt = Date.now(); }).observe($('ls'), { attributes: true, attributeFilter: ['hidden'] });
 
+// Start and end of a finished activity: changing one keeps the other.
+$('ed').addEventListener('change', e => { const id = e.target.id; if ((id !== 'edActS' && id !== 'edActE') || !draft) return; const [h, mm] = (e.target.value || '').split(':').map(Number); if (!num(h)) return; const m = h * 60 + (mm || 0), a = draft.d.act, st = lmOf(draft.date, draft.min), z = st + (+a.minutes || 0);
+  if (id === 'edActS') { const n = clk(z - m) || 1440, b = z - n; draft.date = lmDate(b); draft.min = clk(b); a.minutes = n; } else { const n = clk(m - draft.min) || 1440; if (st + n > lmNow() && st <= lmNow()) { toast('That end time hasn’t happened yet'); renderSecs(); return; } a.minutes = n; }
+  dirty = true; renderSecs(); setWheel(); syncWhen(); });
 $('ed').addEventListener('change', e => { const uf = e.target.dataset?.uf; if (uf && symUpForm) { if (uf === 'date') symUpForm.date = e.target.value || symUpForm.date; else { const [h2, m2] = (e.target.value || '').split(':').map(Number); if (num(h2)) symUpForm.min = h2 * 60 + (m2 || 0); } return; }
   const hk = e.target.dataset?.ht; if (hk && draft) { let cm = null; if (hk === 'cm') cm = +e.target.value; else { const ft = +($('edSecs').querySelector('[data-ht=ft]')?.value || 0), inch = +($('edSecs').querySelector('[data-ht=in]')?.value || 0); cm = (ft * 12 + inch) * 2.54; } if (cm > 80 && cm < 260) { store.profile.heightCm = Math.round(cm * 10) / 10; persist(); wtLive(); } return; }
   const di = e.target.dataset?.it; if (!di || !draft) return; const [c, i, k] = di.split('|'), it = draft.d[c]?.items[+i]; if (!it) return; const val = e.target.value.trim(); if (k === 'str') { const n = val.replace(',', '.'); if (n === '' || !num(+n)) delete it.str; else it.str = n; } else it[k] = val; dirty = true; bkUpd(c); });
@@ -3379,7 +3412,8 @@ document.addEventListener('click', async ev => {
     case 'patQ': { const p = lastA?.pats[patIdx]; if (p) { store.questions.push({ id: uid(), text: 'Could this be connected? ' + p.text + ' (' + p.count + ')', done: false }); persist(); toast('Added to questions for my doctor'); } break; }
     case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) { openEditor(e); logAgain(); } break; }
     case 'swDelete': { closeSwipe(); const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
-    case 'doseTake': { const [d0, mid, tm] = v.split('|'), m = store.meds.find(x => x.id === mid); if (!m) break; const id = uid(); store.entries[id] = { id, date: d0, min: d0 === todayId() ? nowMin() : +tm, cats: ['med'], d: { med: { items: [(() => { const sv = savedOf('med', m.name) || {}, it = { name: m.name, dose: m.dose || sv.dose || '', withFood: !!m.withFood }; DETAIL.forEach(k2 => { if (sv[k2] !== undefined && sv[k2] !== '') it[k2] = sv[k2]; }); return it; })()], sched: v, noFollow: true } }, created: Date.now(), updated: Date.now() }; persist(); render(); toast(m.name + ' marked taken', () => { delete store.entries[id]; persist(); render(); }); break; }
+    // More than 30 minutes after it was due, ask when it was taken instead of assuming now.
+    case 'doseTake': { const [d0, , tm] = v.split('|'); if (d0 === todayId() && nowMin() > +tm + 30) openEnd('dose', v); else doseTake(v); break; }
     case 'doseSkip': store.doses[v] = 'skip'; persist(); render(); toast('Dose skipped', () => { delete store.doses[v]; persist(); render(); }); break;
     case 'doseUndo': delete store.doses[v]; persist(); render(); break;
     case 'mfNew': medForm = { id: null, name: '', dose: '', times: [480], withFood: false }; renderSheet(); setTimeout(() => $('mfName')?.focus(), 50); break;
@@ -3497,7 +3531,10 @@ document.addEventListener('click', async ev => {
     case 'qkClose': qk = null; $('qk').hidden = true; break;
     case 'wkNow': { const e = store.entries[v]; if (e) wkEnd(v, nowMin()); break; }
     case 'wkOpen': openWk(v); break;
-    case 'wkLater': $('wk').hidden = true; break;
+    case 'wkLater': en = null; $('wk').hidden = true; break;
+    case 'enBack': if (en) { if (!+v) endSet(lmNow()); else { const z = (en.lm ?? lmNow()) + +v; endSet(z < en.st && (en.lm ?? lmNow()) > en.st && en.k !== 'dose' ? en.st : z); } } break;
+    case 'enHint': { const h = en && endHint(); if (h) endSet(h[0]); break; }
+    case 'enSave': enSave(); break;
     case 'wkBackBy': wkMin = +v ? clk(wkMin + +v) : nowMin(); renderWk(); break;
     case 'wkPick': $('wkTime').value = pad(Math.floor(wkMin / 60)) + ':' + pad(wkMin % 60); openWheelPicker($('wkTime')); break;
     case 'tidyNo': meta.tidyNo = 2; saveMeta(); $('ls').hidden = true; lsStack = []; render(); toast('You can do this later in My data'); break;
@@ -3561,7 +3598,7 @@ document.addEventListener('click', async ev => {
 
     case 'asGo': asGo(); break;
     case 'actStop': actStop(v); break;
-    case 'actEarlier': { $('am').hidden = true; const e = store.entries[v]; if (!e) break; const back = cur; openEditor(e); draft.keepDay = back === todayId(); delete draft.d.act.open; draft.d.act.minutes = Math.max(5, lmNow() - lmOf(draft.date, draft.min)); dirty = true; renderSecs(); break; }
+    case 'actEarlier': openEnd('act', v); break;
     case 'actState': { const x = draft.d.act; if (v === 'plan') { x.open = true; x.plan = true; if (lmOf(draft.date, draft.min) <= lmNow()) { const z = lmNow() + 60 - (lmNow() % 15); draft.date = lmDate(z); draft.min = z % 1440; if (typeof setWheel === 'function') setWheel(); if (typeof syncWhen === 'function') syncWhen(); } } else if (v === 'open') { x.open = true; delete x.plan; if (lmOf(draft.date, draft.min) > lmNow()) { draft.date = todayId(); draft.min = nowMin(); setWheel(); syncWhen(); } } else { delete x.plan; delete x.open; if (lmOf(draft.date, draft.min) > lmNow()) { const z = lmNow() - (+x.minutes || 30); draft.date = lmDate(z); draft.min = clk(z); setWheel(); syncWhen(); } if (!num(+x.minutes) || !+x.minutes) { const d = lmNow() - lmOf(draft.date, draft.min); x.minutes = d > 0 && d < 1440 ? d : 30; } } dirty = true; renderSecs(); break; }
     case 'upWorse': { const i = upWorse.indexOf(v); i >= 0 ? upWorse.splice(i, 1) : upWorse.push(v); renderUp(); break; }
     case 'upWorseOther': { const n = ((await askText('What made it worse?', '', { yes: 'Add' })) || '').trim().slice(0, 40); if (!n) break; const ex = ctxOpts('worse').find(y => y.toLowerCase() === n.toLowerCase()); if (!ex) { store.ctxOpts.worse.push(n); persist(); } const val = ex || n; if (!upWorse.includes(val)) upWorse.push(val); renderUp(); break; }
@@ -3575,11 +3612,12 @@ document.addEventListener('click', async ev => {
     case 'ogEnd': endSym(v); break;
     case 'ogYes': { const r = symRef(v); if (!r) break; r.s.ups = r.s.ups || []; r.s.ups.push({ ts: Date.now(), sev: symNowSev(r.s) ?? null }); r.e.updated = Date.now(); persist(); render(); toast('Noted · ' + sNm(r.s) + ' is still going'); break; }
     case 'ogUp': openUp(v); break;
-    case 'ogEarlier': case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = $('am').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
-      if (a === 'ogEarlier' && x && !num(x.end)) { delete x.open; delete x.brief; const st = lmOf(draft.date, draft.min), z = Math.max(st, lmNow()); x.end = z % 1440; x.endDate = lmDate(z); dirty = true; renderSecs(); }
+    case 'ogEarlier': openEnd('sym', v); break;
+    case 'epEdit': { const r = symRef(v); if (!r) break; $('ls').hidden = $('am').hidden = true; const back = cur; openEditor(r.e); draft.keepDay = back === todayId(); const x = draft.d.sym[r.i];
       setTimeout(() => { const el = document.querySelectorAll('#edSecs .symr')[r.i]; if (el) el.scrollIntoView({ block: 'center' }); }, 60); break; }
     case 'upSev': upSev = upSev === +v ? null : +v; renderUp(); break;
     case 'upHelp': { const i = upHelp.indexOf(v); i >= 0 ? upHelp.splice(i, 1) : upHelp.push(v); renderUp(); break; }
+    case 'upBack': upSet(+v ? (upAt ?? lmNow()) + +v : lmNow()); break;
     case 'upCancel': $('up').hidden = true; break;
     case 'upSave': saveUp(false); break;
     case 'upEnd': saveUp(true); break;
