@@ -169,6 +169,7 @@ html.bold .msg,html.bold .ent .k,html.bold .lab{color:var(--ink)}
 .quick .chip{flex:none;min-height:48px}
 .add{flex:none;padding:0 18px;height:52px;border-radius:26px;background:var(--amber);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+html.short .tabs{padding-bottom:4px}html.short .dock{bottom:68px}
 .tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabs button{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
 .tabs button svg{width:24px;height:24px}
@@ -1124,9 +1125,9 @@ function dayDetail(e) { const d = e.d || {}, R = [], r = (k, v) => { if (v !== '
   const id = esc(e.id), sv = has(e, 'sym') ? (d.sym || []).map(s => { const g = trailSVG(e, s, 150, 30); return g ? '<div class="sv" style="padding:4px 0 8px">' + g + '<span>' + esc(s.name) + '</span></div>' : ''; }).join('') : '';
   const ex = (has(e, 'sym') ? (d.sym || []).map((s, i) => isOpen(s) && lmOf(e.date, e.min) <= lmNow() ? '<button class="chip" data-a="amEnd" data-v="' + id + '|' + i + '">⏹ ' + esc(d.sym.length > 1 ? 'End ' + s.name.toLowerCase() : 'End now') + '</button>' : '').join('') : '') + (has(e, 'sleep') && sleepKind(d.sleep) === 'night' && num(d.sleep?.start) && !num(d.sleep?.end) ? '<button class="chip" data-a="amWake" data-v="' + id + '">☀️ Set wake-up time</button>' : '');
   return '<div class="det" id="det-' + id + '">' + sv + '<dl>' + R.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl><div class="bt">' + ex + '<button class="chip" data-a="edit" data-v="' + id + '">✎ Edit</button><button class="chip" data-a="amAgain" data-v="' + id + '">↻ Log again</button></div></div>'; }
-function dayRow(e) { const L = dayLines(e), b = badge(e), op = dOpen === e.id, id = esc(e.id), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
+function dayRow(e) { const rm = rowMin(e, cur), L = dayLines(e), b = badge(e), op = dOpen === e.id, id = esc(e.id), bi = b === null ? null : Math.max(0, Math.min(10, Math.round(b)));
   return '<div class="dr' + (op ? ' open' : '') + '" data-id="' + id + '"><div class="swr"><div class="act"><button data-a="swRepeat" data-v="' + id + '" style="background:#0F766E">Repeat</button><button data-a="swDelete" data-v="' + id + '" style="background:#B42318">Delete</button></div>'
-    + '<button class="ent" data-a="entTog" data-v="' + id + '" aria-expanded="' + op + '">' + (bi === null ? '' : '<span class="edge" style="background:' + sevEdge(bi) + '"></span>') + '<span class="t">' + fmtTime(e.min) + '</span>' + cic(L[0].c, 28) + '<span class="bd">' + L.map((x, i) => '<span class="ln' + (x.b ? ' b' : '') + '"><span class="mn">' + (i && x.c !== L[i - 1].c ? cic(x.c, 20) : '') + esc(x.m) + '</span>' + (x.s ? '<span class="sb">' + esc(x.s) + '</span>' : '') + '</span>').join('') + '</span>' + (bi === null ? '' : '<span class="bg" style="background:' + TINT[bi] + '" aria-label="worst ' + esc(b) + ' out of 10">' + esc(b) + '</span>') + '</button></div>' + (op ? dayDetail(e) : '') + '</div>'; }
+    + '<button class="ent" data-a="entTog" data-v="' + id + '" aria-expanded="' + op + '">' + (bi === null ? '' : '<span class="edge" style="background:' + sevEdge(bi) + '"></span>') + '<span class="t">' + (rm === null ? '–' : fmtTime(rm)) + '</span>' + cic(L[0].c, 28) + '<span class="bd">' + L.map((x, i) => '<span class="ln' + (x.b ? ' b' : '') + '"><span class="mn">' + (i && x.c !== L[i - 1].c ? cic(x.c, 20) : '') + esc(x.m) + '</span>' + (x.s ? '<span class="sb">' + esc(x.s) + '</span>' : '') + '</span>').join('') + '</span>' + (bi === null ? '' : '<span class="bg" style="background:' + TINT[bi] + '" aria-label="worst ' + esc(b) + ' out of 10">' + esc(b) + '</span>') + '</button></div>' + (op ? dayDetail(e) : '') + '</div>'; }
 // One weather line per part of the day. The full reading stays on each entry.
 function groupWx(g, before) { const W = g.map(e => e.wx).filter(w => w && num(w.p) && num(w.t)); if (!W.length) return '';
   const T = W.map(w => Math.round(w.t)), lo = Math.min(...T), hi = Math.max(...T), n = {}; W.forEach(w => { const k = WXC(w.code); n[k] = (n[k] || 0) + 1; }); const sky = Object.entries(n).sort((a, b) => b[1] - a[1])[0][0];
@@ -1155,24 +1156,32 @@ function daySum(es) { const sl = dayStats(addDays(cur, -1)).sleep, st = dayStats
   const S = {}; episodes(lmOf(cur, 0), lmOf(cur, 1439)).forEach(x => { if (x.st > now) return; const p = num(x.peak) ? x.peak : -1; if (!(x.s.name in S) || p > S[x.s.name]) S[x.s.name] = p; }); es.forEach(e => { if (has(e, 'pain') && num(e.d.pain?.v)) S.pain = Math.max(S.pain ?? -1, e.d.pain.v); });
   const L = Object.entries(S).sort((a, b) => b[1] - a[1]); L.slice(0, 2).forEach(([n, p]) => out.push((n === 'pain' ? n : n.toLowerCase()) + (p >= 0 ? ' ' + p : ''))); if (L.length > 2) out.push('+' + (L.length - 2) + ' more'); if (!L.length && es.length) out.push('no symptoms');
   if (st.water) out.push(r1(st.water) + ' cup' + (st.water === 1 ? '' : 's') + ' water'); if (st.mood !== null) out.push('mood ' + r1(st.mood) + '/5'); return cap(out.join(' · ')); }
+// A night's sleep belongs to the morning it ended, whenever it was logged: "Last night", first on that day.
+// Sleep logged at bedtime stays on that evening until a wake-up time is set. Sleep saved together with a meal, medicine etc. stays at its logged time.
+const lastNight = (e, day) => { const s = e.d?.sleep; if (!has(e, 'sleep') || !s || sleepKind(s) === 'nap' || addDays(nightOf(e), 1) !== day) return false; const own = e.date === day; if (!own && !(e.date === addDays(day, -1) && num(s.start) && num(s.end))) return false;
+  return e.cats.every(c => c === 'sleep' || (own && ['mood', 'note', 'wake'].includes(c)) || (own && (c === 'sym' || c === 'pain') && e.min < 720)); };
+const logDay = e => { const n = addDays(e.date, 1); return lastNight(e, n) ? n : e.date; };
+// The time a row stands for: the wake-up time for a night's sleep (null while it isn't set), otherwise the logged time.
+const rowMin = (e, day) => lastNight(e, day) && !has(e, 'sym') && !has(e, 'pain') ? (num(e.d.sleep.end) ? e.d.sleep.end : null) : e.min;
+const dayList = day => [...byDate(addDays(day, -1)).filter(e => lastNight(e, day)), ...byDate(day).filter(e => logDay(e) === day)].sort((a, b) => (rowMin(a, day) ?? -1) - (rowMin(b, day) ?? -1));
 function renderDay() {
-  const es = byDate(cur), t = todayId(), ids = new Set(es.map(e => e.id)); openSw = null;
+  const es = dayList(cur), t = todayId(), ids = new Set(es.map(e => e.id)); openSw = null;
   // A new entry must never be hidden by a filter, and each day starts unfiltered.
   if (dDay !== cur) { dFil = 'all'; dOpen = null; } else if (dFil !== 'all' && es.some(e => !dIds.has(e.id))) dFil = 'all';
   dDay = cur; dIds = ids; if (dOpen && !ids.has(dOpen)) dOpen = null;
   const kinds = DFIL.filter(([, , c]) => es.some(e => c.some(k => has(e, k)))), F = kinds.find(k => k[0] === dFil); if (!F) dFil = 'all';
   const vis = F ? es.filter(e => F[2].some(k => has(e, k))) : es; if (dOpen && !vis.some(e => e.id === dOpen)) dOpen = null;
-  const any = all().length > 0; $('tStrip').innerHTML = (any && cur <= t ? '<div class="dscard"><div class="dh"><span>' + esc(daySum(es) || 'Nothing logged' + (cur === t ? ' yet today' : '')) + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' + dayStrip(es) + '</div>' : '') + (es.length > 2 && kinds.length > 1 ? '<div class="dfil" role="group" aria-label="Show" style="margin-top:10px">' + [['all', 'All'], ...kinds].map(([k, l]) => '<button class="chip" data-a="dFil" data-v="' + k + '" aria-pressed="' + (dFil === k) + '">' + l + '</button>').join('') + '</div>' : '');
-  const G = [['Night', 0, 360], ['Morning', 360, 720], ['Afternoon', 720, 1080], ['Evening', 1080, 1440]];
-  const gapOf = e => { if (F || !(has(e, 'sym') || has(e, 'pain')) || (e.d.sym || []).some(s => s.wake)) return ''; const p = es.slice(0, es.indexOf(e)).filter(x => !isPlan(x)).pop(); if (!p) return ''; const m = e.min - p.min; return m >= 45 ? '<div class="dgap">' + durText(m) + ' later</div>' : ''; };
-  $('tList').innerHTML = es.length ? G.map(([n, a, z]) => { const g = vis.filter(e => e.min >= a && e.min < z); return g.length ? '<section><div class="dgh"><h2>' + n + '</h2><span>' + esc(groupWx(es.filter(e => e.min >= a && e.min < z), es.filter(e => e.min < a))) + '</span></div><div class="dgc">' + g.map(e => gapOf(e) + dayRow(e)).join('') + '</div></section>' : ''; }).join('')
+  const any = all().length > 0; $('tStrip').innerHTML = (any && cur <= t ? '<div class="dscard"><div class="dh"><span>' + esc(daySum(es) || 'Nothing logged' + (cur === t ? ' yet today' : '')) + '</span><button data-a="sheet" data-v="tl">Timeline ›</button></div>' + dayStrip(byDate(cur)) + '</div>' : '') + (es.length > 2 && kinds.length > 1 ? '<div class="dfil" role="group" aria-label="Show" style="margin-top:10px">' + [['all', 'All'], ...kinds].map(([k, l]) => '<button class="chip" data-a="dFil" data-v="' + k + '" aria-pressed="' + (dFil === k) + '">' + l + '</button>').join('') + '</div>' : '');
+  const G = [[cur === t ? 'Last night' : 'The night before', -1], ['Night', 0, 240], ['Morning', 240, 720], ['Afternoon', 720, 1080], ['Evening', 1080, 1440]];
+  const gapOf = e => { if (F || !(has(e, 'sym') || has(e, 'pain')) || (e.d.sym || []).some(s => s.wake)) return ''; const p = es.slice(0, es.indexOf(e)).filter(x => !isPlan(x) && rowMin(x, cur) !== null).pop(); if (!p) return ''; const m = e.min - rowMin(p, cur); return m >= 45 ? '<div class="dgap">' + durText(m) + ' later</div>' : ''; };
+  $('tList').innerHTML = es.length ? G.map(([n, a, z]) => { const inG = e => lastNight(e, cur) ? a < 0 : e.min >= a && e.min < z, g = vis.filter(inG); return g.length ? '<section><div class="dgh"><h2>' + n + '</h2><span>' + esc((w => groupWx(w, w.length ? byDate(cur).filter(e => !w.includes(e) && e.min <= w[0].min) : []))(byDate(cur).filter(inG))) + '</span></div><div class="dgc">' + g.map(e => gapOf(e) + dayRow(e)).join('') + '</div></section>' : ''; }).join('')
     + (F ? '<div style="text-align:center;padding:6px 0"><p class="msg" style="margin:0 0 8px">' + vis.length + ' of ' + es.length + ' entries shown</p><button class="chip" data-a="dFil" data-v="all" style="min-height:44px;color:var(--teal)">Show all</button></div>' : '')
     + (meta.tipSeen ? '' : '<div class="card box" style="background:#1F2A37;color:#fff;border:0;margin-top:12px"><b style="font-size:16px">Quick gestures</b><p style="margin:8px 0;font-size:15px;line-height:1.4"><b>Tap</b> an entry to see everything in it. <b>Hold</b> it for more actions. Swipe it <b>left</b> to repeat or delete it. Swipe the page left or right to change days.</p><button class="btn" data-a="tipOk" style="background:#fff;color:#1F2A37;width:100%">Got it</button></div>') : '<div class="empty">Nothing logged ' + (cur === t ? 'yet today' : 'on this day') + '.<br>Tap <b>+ Add</b> to start.</div>';
 }
 const dayEl = id => [...document.querySelectorAll('#tList .dr')].find(x => x.dataset.id === id);
-function dayJump(ev) { const tk = document.querySelector('#tStrip .tk'), es = byDate(cur); if (!tk || !es.length) return; let e = es[0];
+function dayJump(ev) { const tk = document.querySelector('#tStrip .tk'), es = dayList(cur); if (!tk || !es.length) return; let e = es[0];
   if (ev.detail) { const r = tk.getBoundingClientRect(), m = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 1440, x = lmOf(cur, 0) + m;
-    const dist = q => { let k = Math.abs(q.min - m); if (has(q, 'sym')) (q.d.sym || []).forEach(s => { const a = lmOf(q.date, q.min), z = isOpen(s) ? lmNow() : symEndLM(q, s); if (z !== null && x >= a && x <= z) k = Math.min(k, 20); }); if (has(q, 'sleep') && segsAbs(q).some(([a, z]) => x >= a && x <= z)) k = Math.min(k, 10); return k; };
+    const dist = q => { let k = Math.abs((rowMin(q, cur) ?? q.min) - m); if (has(q, 'sym')) (q.d.sym || []).forEach(s => { const a = lmOf(q.date, q.min), z = isOpen(s) ? lmNow() : symEndLM(q, s); if (z !== null && x >= a && x <= z) k = Math.min(k, 20); }); if (has(q, 'sleep') && segsAbs(q).some(([a, z]) => x >= a && x <= z)) k = Math.min(k, 10); return k; };
     e = [...es].sort((a, b) => dist(a) - dist(b))[0]; }
   if (dFil !== 'all') { dFil = 'all'; renderDay(); } const el = dayEl(e.id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.remove('fl2'); void el.offsetWidth; el.classList.add('fl2'); }
 function renderToday() {
@@ -2855,7 +2864,7 @@ function saveEntry() {
   if (!persist()) return;
   if (!store.entries[id].wx) addWeather(id);
   const skipped = draft.cats.length - cats.length;
-  $('ed').hidden = true; if (!draft.keepDay && !(draft.d.act?.plan && draft.cats.includes('act') && cur === todayId())) cur = draft.date; draft = null;
+  $('ed').hidden = true; if (!draft.keepDay && !(draft.d.act?.plan && draft.cats.includes('act') && cur === todayId())) cur = logDay(draft); draft = null;
   toast('Saved · ' + fmtTime(store.entries[id].min) + (skipped ? ' (empty sections left out)' : ''));
   if (tab !== 'today') setTab('today'); else render();
 }
@@ -3157,7 +3166,7 @@ document.addEventListener('click', async ev => {
     case 'insAct2': lsGo('ins', () => { insSec = 'act'; insActSym = v; }); break;
     case 'insCtx': lsGo('ins', () => { insSec = 'ctx'; ctxSym = v; }); break;
     case 'insMore': insMore = !insMore; renderIns(); break;
-    case 'insDay': { const e = store.entries[v]; if (!e) break; cur = e.date; mon = cur.slice(0, 7); $('ls').hidden = true; lsStack = []; setTab('today'); dOpen = v; renderDay(); const el = dayEl(v); if (el) el.scrollIntoView({ block: 'center' }); break; }
+    case 'insDay': { const e = store.entries[v]; if (!e) break; cur = logDay(e); mon = cur.slice(0, 7); $('ls').hidden = true; lsStack = []; setTab('today'); dOpen = v; renderDay(); const el = dayEl(v); if (el) el.scrollIntoView({ block: 'center' }); break; }
     case 'bxOpen': $('bx').hidden = false; $('bx').querySelector('.ovb').scrollTop = 0; break;
     case 'bxClose': $('bx').hidden = true; break;
     case 'calMode': meta.calMode = v; saveMeta(); renderCal(); break;
@@ -3458,7 +3467,17 @@ applyLook(); lockNow(); setTab('today'); snapSoon();
 // and hide the bottom Save bar that the keyboard toolbar would cover.
 if (window.visualViewport) { const vv = window.visualViewport, R = document.documentElement; let raf = 0;
   const upd = () => { raf = 0; const kb = window.innerHeight - vv.height > 140; R.classList.toggle('kb', kb); R.style.setProperty('--vvh', vv.height + 'px'); R.style.setProperty('--vvt', Math.max(0, vv.offsetTop) + 'px'); };
-  const q = () => { if (!raf) raf = requestAnimationFrame(upd); }; vv.addEventListener('resize', q); vv.addEventListener('scroll', q); upd(); }
+  const q = () => { if (!raf) raf = requestAnimationFrame(upd); }; vv.addEventListener('resize', q); vv.addEventListener('scroll', q); upd();
+  // iPhone bug (WebKit 313800): after the keyboard closes, a Home Screen app can stay one status bar too short, leaving an empty strip under the tabs.
+  // Taking the page out of the layout for an instant makes the phone measure the screen again. Only with nothing open and nobody typing.
+  let tries = 0, tm = 0;
+  const gap = () => { const w = window.innerWidth, h = window.innerHeight; return h > w ? Math.max(screen.height, screen.width) - h : 0; };
+  const busy = () => R.classList.contains('kb') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') || !!document.querySelector('.ov:not([hidden]),.wp:not([hidden]),.dlg:not([hidden])');
+  const heal = () => { tm = 0; if (!isApp() || busy()) return; const g = gap(); if (g < 16 || g > 120) { if (g < 16) tries = 0; R.classList.remove('short'); return; }
+    if (tries >= 3) { R.classList.add('short'); return; } tries++; const y = scrollY, B = document.body; B.style.display = 'none'; void R.offsetHeight; B.style.display = ''; void B.offsetHeight; scrollTo(0, y); soon(250); };
+  const soon = ms => { clearTimeout(tm); tm = setTimeout(heal, ms); };
+  document.addEventListener('focusout', () => soon(400)); document.addEventListener('click', () => soon(400)); addEventListener('resize', () => soon(400)); addEventListener('pageshow', () => soon(400));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; soon(400); } }); soon(600); }
 if (Array.isArray(meta.shown) && meta.shown.length && !meta.wtAdded) { meta.shown.push('wt'); meta.wtAdded = true; saveMeta(); } else if (!meta.wtAdded) { meta.wtAdded = true; saveMeta(); }
 if (Array.isArray(meta.shown) && meta.shown.length && !meta.vitAdded) { meta.shown.push('vit'); meta.vitAdded = true; saveMeta(); } else if (!meta.vitAdded) { meta.vitAdded = true; saveMeta(); }
 if (!meta.welcomed) { if (all().length) { meta.welcomed = true; saveMeta(); } else openWelcome(); }

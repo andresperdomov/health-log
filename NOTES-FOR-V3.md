@@ -215,3 +215,9 @@
 - My lists replaces Buttons, My favorites and My saved lists. Doses and refills are in Organize for Medicines and Supplements. Buttons added while describing a symptom are under "My other buttons".
 - Full-page screens have a Back arrow that goes one step back.
 - Fixed: the activity card could show colored numbers and still say nothing stands out; the "Saved" message blocked taps on the header.
+
+## v35 — Last night
+- A night's sleep has its own heading, "Last night" ("The night before" on past days), always first on the day you woke up, whenever it was logged. The row shows the wake-up time ("–" until it is set). Sleep started with Bedtime stays on that evening until a wake-up time is set, then moves to the next morning. Stored data is unchanged; only where it is shown.
+- Naps, and sleep saved together with a meal, medicine or similar, stay at their logged time.
+- Morning now starts at 4 AM: Night 12–4 AM, Morning 4 AM–noon, Afternoon noon–6 PM, Evening 6 PM–midnight.
+- Empty strip under the tabs: a known iPhone bug (WebKit 313800) that can leave a Home Screen app one status bar too short after the keyboard closes. The app now re-measures the screen when that happens (up to 3 tries, only with nothing open and nobody typing); if the phone does not recover, the tabs use less padding (html.short). Not confirmed on a real iPhone.
