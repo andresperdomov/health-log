@@ -242,3 +242,10 @@
 - Fixed: the safety copy made before restoring a backup was overwritten seconds later by the daily copy. Copies made before a restore, going back, or tidying up are now kept separately (last 5). Going back to a copy also saves the current log first.
 - Fixed: restoring a backup lost the link between an entry and its reminder.
 - Doctor report says "symptom level" where the number covers all symptoms.
+
+## v38 — Neck, back and joint pain are Pain with a body area
+- "Neck pain", "Back pain" and "Joint pain" are no longer ready-made symptoms. Typing, searching or picking one gives Pain with Neck, Back or Joints filled in (new areas: Back, Joints). Searching a body area finds Pain too.
+- Tidy up past entries moves logged ones, with preview and undo. An area already set is kept (Lower back, Knees). Severity, updates, end times and "still going" stay. Favorites follow.
+- Left alone: an entry whose name and area disagree (Neck pain, Shoulders), and a name a symptom test is using.
+- Each tidy-up can be undone in turn (store.tidy.prev). Saying "Not now" in v37 doesn't hide this one; it asks once (meta.tidyNo = 2).
+- Insights, Pain, See why: lists where it hurt and how often.
