@@ -265,3 +265,11 @@
 - Past days: symptoms end after 1 h unless told otherwise (`pastEnd`, `qkEndLM`); "still going today" is its own button.
 - Log again asks today or same day (`askAgain`). Morning card: Already logged, and hides after a symptom within an hour of waking.
 - Insights: `painTotal` counts every ache together, plus where headaches are.
+
+## Version 41 (Dec 23, 2026)
+- `symDays(date)`: every symptom on every day it lasted, with that day's worst number. dayStats, Calendar, Insights, the report and the day view all use it. "Worst point" everywhere, not the starting number. The spreadsheet lists the start and each update.
+- Days in between show "From an earlier day".
+- Log again: drops note, wake, worse, "how you felt"; activity starts now; sleep gets fresh times; anything still going is updated instead (`againRunning`, `openTwin`). `saveEntry` also refuses a second running one, an activity ending later than now, and the same sleep twice.
+- Future days: `notYet` asks first. Past days: quick times and "Save on Mon., Dec. 21" in every form.
+- One style: `sNm` = "Headache · left temple", dates via `mdDay` / `shortDay`.
+- One-symptom form needs a number, a place or a note.
