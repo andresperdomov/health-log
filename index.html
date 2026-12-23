@@ -48,6 +48,14 @@ textarea{resize:vertical}
 
 <style>
 .top{background:#0F766E;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+.top.past{background:#92400E}.top.past .week .d.on{color:#92400E}
+#stk{display:none;position:fixed;top:0;left:0;right:0;z-index:67;background:#0F766E;color:#fff;padding:calc(3px + env(safe-area-inset-top)) 16px 3px;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+html.stk #stk{display:flex}#stk.past{background:#92400E}#stk span{white-space:nowrap;line-height:24px}#stk button{color:#fff;font-size:14px;font-weight:700;min-height:24px;padding:0;position:relative;white-space:nowrap}#stk button:not(:disabled)::after{content:"";position:absolute;inset:-10px -16px -12px}#stk button:disabled{font-weight:600;pointer-events:none}
+html.stk #topOther{padding-top:calc(42px + env(safe-area-inset-top))}html.stk #ls:not(.half)>.ovh,html.stk #bx>.ovh{padding-top:calc(38px + env(safe-area-inset-top))}
+.sdr{background:var(--tealbg);border:1px solid #0F766E;border-radius:14px;padding:8px 12px;margin-top:8px;display:flex;flex-direction:column;gap:8px}.sdr>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.sdr b{font-size:15px;min-width:0;overflow-wrap:anywhere}.sdr span{display:flex;gap:5px;flex:none}.sdr .chip{min-height:40px;min-width:56px;padding:0 8px;border-radius:12px}
+.w3.fc{background:var(--soft);border-radius:14px;padding:10px;margin-top:8px}
+.pbr{display:flex;flex-direction:column;gap:5px;margin:4px 0}.pbr div{display:flex;justify-content:space-between;gap:8px;font-size:15px}.pbr span{color:var(--mut);font-weight:600;white-space:nowrap}.pbr i{height:10px;border-radius:5px;background:var(--soft);display:block;overflow:hidden}.pbr u{display:block;height:10px;border-radius:5px;background:#F2B094}
+.qt button[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
 .top .wrap{display:flex;flex-direction:column;gap:12px}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .thead h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
@@ -65,6 +73,7 @@ textarea{resize:vertical}
 .pick{position:relative;overflow:hidden}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 </style>
+<div id="stk" data-a="stkTop"><span id="stkL"></span><button id="stkR" data-a="stkToday"></button></div>
 <header class="top" id="topToday">
 <div class="wrap">
 <div class="thead">
@@ -288,6 +297,7 @@ html.short{background:var(--card)}html.short:has(.wp:not([hidden]),.ov.half:not(
 <style>
 .ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
 html.kb .ov:not([hidden]){top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+html.kb #qk:not([hidden]){top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}html.kb #qk .wpc{max-height:100%}
 html.kb .ovf{display:none}
 html.kb .ovb{padding-bottom:84px}
 .ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -416,7 +426,7 @@ html.kb .ovb{padding-bottom:84px}
 .qko[aria-pressed=true]{border-color:#0F766E;background:var(--tealbg)}
 .dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line2)}.dots i.on{background:#0F766E}.dots i.cur{width:22px;background:#0F766E}
 #ed:not(.gridon) .qmh{display:none}
-.ov.half{background:rgba(10,15,14,.55);justify-content:flex-end;padding-top:calc(28px + env(safe-area-inset-top));overscroll-behavior:contain}
+.ov.half{background:rgba(10,15,14,.55);justify-content:flex-end;padding-top:calc(38px + env(safe-area-inset-top));overscroll-behavior:contain}
 html:has(.ov.half:not([hidden])){overflow:hidden}
 .half>.ovh,.half>.ovb,.half>.ovf{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
 .half>.ovh{background:var(--bg);border-bottom:0;border-top:1px solid var(--line2);border-radius:24px 24px 0 0;padding:10px 12px 4px}
@@ -459,9 +469,9 @@ html.kb #ed .kbsave{display:block}html.kb #ed .rb.x{display:none}
 .p11{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.p11 button{height:52px;border-radius:12px;font-size:19px;font-weight:800;color:#1F2A37}.p11 button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w3 .chip{min-height:46px;border-radius:12px;padding:0 4px;text-align:center}
 .w3 .chip[aria-pressed=true]{background:#0F766E;border-color:#0F766E;color:#fff}
-#sp{padding-top:calc(56px + env(safe-area-inset-top)) !important}#sp>.ovb{flex:1}html.kb #sp:not([hidden]){padding-top:6px !important}
+#sp,#bp{padding-top:calc(56px + env(safe-area-inset-top)) !important}#sp>.ovb,#bp>.ovb{flex:1}html.kb #sp:not([hidden]),html.kb #bp:not([hidden]){padding-top:6px !important}
 html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
-#sp .srch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 8px var(--bg)}
+#sp .srch,#bp .srch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 8px var(--bg)}
 .btn:disabled{opacity:.45}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
 .pks2{display:flex;flex-direction:column;gap:14px}
@@ -495,7 +505,7 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 .orx{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}.orx .chip{min-height:42px}.orx label{flex:1 1 100%}
 #qk .wpc,#as .wpc{background:var(--bg);border-top:1px solid var(--line2);border-radius:24px 24px 0 0;max-width:600px}
 .wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.wh b{flex:1;text-align:center;font-size:18px;font-weight:800;overflow-wrap:anywhere}
-#as .wpc,#qk .wpc,#up .wpc,#wk .wpc,#am .wpc{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
+#as .wpc,#qk .wpc,#up .wpc,#wk .wpc,#am .wpc{max-height:calc(100dvh - 38px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
 .amo{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-top:1px solid var(--line);font-size:16px;font-weight:700;width:100%;text-align:left}
 .amo:first-child{border-top:0}
 .ctxq{border-color:#0F766E !important;background:var(--tealbg) !important}
@@ -551,6 +561,7 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 .srch{display:flex;align-items:center;gap:8px;min-height:46px;border-radius:12px;background:var(--soft);padding:0 12px}
 .srch input{border:0;background:transparent;flex:1;font-size:16px;outline:none;min-height:44px}
 .toast{width:max-content;position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));background:#1F2A37;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:90;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+html.stk .toast{top:calc(38px + env(safe-area-inset-top))}
 .dlg{position:fixed;inset:0;background:rgba(10,15,14,.5);display:flex;align-items:center;justify-content:center;z-index:80;padding:24px}
 .dlg .card{padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 .dlg p{margin:0;font-size:16px}
@@ -597,6 +608,14 @@ html.kb #sp .rb.x,html:not(.kb) #sp .kbsave{display:none}#sp .none{display:none}
 <div class="ovf"><p class="msg" id="spSel" role="status" style="margin-bottom:8px"></p><div style="display:flex;gap:8px"><button class="btn ghost" data-a="spNow" id="spNow" style="flex:1">Save now</button><button class="btn" data-a="spAdd" id="spBtn" style="flex:1.3">Next</button></div></div>
 </div>
 
+<div class="ov half" id="bp" hidden role="dialog" aria-modal="true" aria-labelledby="bpT" style="z-index:66">
+<div class="ovh"><button class="rb" data-a="bpClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="bpT">Where is it?</h2><button class="rb x" data-a="bpClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="ovb"><div class="wrap">
+<label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="bpQ" autocomplete="off" enterkeyhint="done" placeholder="Search or type your own" aria-label="Search or type your own"></label>
+<div id="bpList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div>
+<div class="ovf"><button class="btn" data-a="bpSave" id="bpBtn">Done</button></div>
+</div>
 <div class="ov" id="bx" hidden role="dialog" aria-modal="true" aria-labelledby="bxT" style="z-index:30">
 <div class="ovh"><button class="tl2" data-a="bxClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="bxT">Restore and export</h2></div>
 <div class="ovb"><div class="wrap">
@@ -658,7 +677,17 @@ const GROUPS = [
   ['Skin', ['Rash','Itching','Hives','Flushing']],
   ['Mood & sleep', ['Anxiety','Low mood','Irritability','Insomnia','Restlessness']]
 ];
-const AREAS = ['Head','Forehead','Temples','Back of head','Eyes','Jaw','Neck','Shoulders','Chest','Back','Upper back','Lower back','Stomach','Lower belly','Arms','Hands','Hips','Legs','Knees','Feet','Joints','Whole body','Other'];
+const BODY = [['Head & face', ['Head', 'Front of head', 'Back of head', 'Side of head', 'Top of head', 'Temple', 'Eyebrow', 'Eye', 'Cheek', 'Nose', 'Ear', 'Jaw', 'Teeth', 'Mouth']], ['Neck & back', ['Neck', 'Throat', 'Back', 'Upper back', 'Middle back', 'Lower back', 'Shoulder blade', 'Tailbone']], ['Arms & hands', ['Shoulder', 'Armpit', 'Arm', 'Upper arm', 'Elbow', 'Forearm', 'Wrist', 'Hand', 'Fingers', 'Thumb']], ['Chest & belly', ['Chest', 'Breast', 'Ribs', 'Side', 'Stomach', 'Upper belly', 'Lower belly', 'Groin']], ['Hips, legs & feet', ['Hip', 'Buttock', 'Leg', 'Thigh', 'Knee', 'Shin', 'Calf', 'Ankle', 'Heel', 'Foot', 'Toes']], ['All over', ['Joints', 'Muscles', 'Skin', 'Whole body']]];
+const AREAS = BODY.flatMap(b => b[1]);
+// Names used before version 40, so old entries count with the new ones.
+const AOLD = { Forehead: 'Front of head', Temples: 'Temple', Eyes: 'Eye', Shoulders: 'Shoulder', Arms: 'Arm', Hands: 'Hand', Hips: 'Hip', Legs: 'Leg', Knees: 'Knee', Feet: 'Foot' };
+const NOSIDE = new Set(['Head', 'Top of head', 'Nose', 'Mouth', 'Throat', 'Tailbone', 'Stomach', 'Joints', 'Muscles', 'Skin', 'Whole body']);
+// Where a symptom is: a list of places, each with a side. s.area is the same thing in words, for lists, exports and older versions.
+const spotsOf = s => s.spots?.length ? s.spots : s.area ? [{ a: AOLD[s.area] || s.area, s: '' }] : [];
+const spotTx = x => { const a = x.a.toLowerCase(); return !x.a ? (x.s === 'both' ? 'both sides' : x.s + ' side') : !x.s || NOSIDE.has(x.a) ? a : x.s === 'both' ? a + ' (both sides)' : x.s + ' ' + a; };
+function setSpots(s, L) { L = L.filter(x => x.a || x.s); if (!L.length) { delete s.spots; s.area = ''; return; } s.area = L.map(spotTx).join(', ').replace(/^./, c => c.toUpperCase()); if (L.length > 1 || L[0].s) s.spots = L; else { delete s.spots; s.area = L[0].a; } }
+// The place meant by typed words such as "knees" or "knee pain".
+function areaFind(q) { const b = q.trim().toLowerCase().replace(/\s+pains?$/, ''); if (b.length < 2) return ''; const o = Object.keys(AOLD).find(a => a.toLowerCase() === b); return o ? AOLD[o] : AREAS.find(a => a.toLowerCase() === b) || AREAS.find(a => a.toLowerCase().startsWith(b)) || ''; }
 const FTAGS = ['Caffeine','Dairy','Gluten','Sugar','Alcohol','Spicy','Fried or fatty','Processed','Big meal','Skipped meal'];
 const VITS = [['sys', 'Systolic', 'mmHg'], ['dia', 'Diastolic', 'mmHg'], ['hr', 'Heart rate', 'bpm'], ['spo2', 'Blood oxygen', '%'], ['temp', 'Temperature', '°F'], ['resp', 'Breathing rate', '/min'], ['weight', 'Weight', 'lb'], ['glu', 'Blood sugar', 'mg/dL']];
 const r1n = x => Math.round(x * 10) / 10;
@@ -1018,6 +1047,9 @@ const PAINS = { 'neck pain': ['Neck', ['Neck']], 'back pain': ['Back', ['Back', 
 const painAt = n => { const k = (n || '').trim().toLowerCase(); return PAINS[k] && !store.tests.some(t => (t.sym || '').trim().toLowerCase() === k) ? PAINS[k][0] : ''; };
 // The area to use for a logged one: its own if it fits the name. A name and area that disagree are left alone ('').
 const painTo = s => { const d = painAt(s.name); if (!d) return ''; const ok = PAINS[s.name.trim().toLowerCase()][1]; return !s.area ? d : !ok || ok.includes(s.area) ? s.area : ''; };
+const isHead = n => /headache|migraine/i.test(n || '') && !isAura(n);
+// Symptoms that count as pain in Insights.
+const isAche = n => !isAura(n) && /\bpains?\b|ache|migraine/i.test(n || '');
 const sNm = s => s.name + (isPain(s.name) && s.area ? ' (' + s.area + ')' : '');
 const isOpen = s => !!(s && s.open && !num(s.end) && !s.brief);
 function symEndLM(e, s) { if (!s || !num(s.end)) return null; return s.endDate ? lmOf(s.endDate, s.end) : lmOf(e.date, e.min) + span(e.min, s.end); }
@@ -1083,6 +1115,17 @@ function askText(text, ph, o = {}) {
 
 /* ================= state & tabs ================= */
 let tab = 'today', cur = todayId(), mon = cur.slice(0, 7), range = 30, rpRange = 30;
+const MONP = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const relDay = id => { const n = dayNo(todayId()) - dayNo(id); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n === -1 ? 'Tomorrow' : n > 0 ? n + ' days ago' : 'In ' + -n + ' days'; };
+const shortDay = id => { const d = parse(id); return WD[d.getDay()].slice(0, 3) + '., ' + MONP[d.getMonth()] + ' ' + d.getDate(); };
+// A thin strip at the top says which day you're on: when Today is scrolled, over every form, and on the other tabs. Amber means not today.
+function stkUpd() { const R = document.documentElement, up = id => !$(id).hidden, t = todayId(), form = ['ed', 'qk', 'as', 'wk', 'up', 'am', 'sp', 'bp', 'ls', 'bx'].some(up), full = (up('ls') && !$('ls').classList.contains('half')) || up('bx');
+  const on = !R.classList.contains('kb') && !up('rp') && !up('wel') && !up('lock') && (form || tab !== 'today' || $('topToday').getBoundingClientRect().bottom < $('stk').offsetHeight + 4); R.classList.toggle('stk', on); if (!on) return;
+  const day = full ? t : up('ed') && draft && !up('qk') && !up('as') ? draft.date : tab === 'today' ? cur : t, adding = ['ed', 'qk', 'as', 'sp', 'bp'].some(up) && !full;
+  let r = '', a = ''; if (adding) r = up('ed') && edKind === 'edit' && !up('qk') && !up('as') ? 'Editing' : day === t ? '' : 'Adding here'; else if (!form && tab === 'today') { if (cur !== t) { r = 'Back to today'; a = 1; } else { const y = $('stk').offsetHeight + 12; document.querySelectorAll('#tList .dgh').forEach(h => { if (h.getBoundingClientRect().top <= y) r = h.querySelector('h2').textContent; }); } }
+  $('stk').classList.toggle('past', day !== t); $('stkL').textContent = relDay(day) + ' · ' + shortDay(day) + (day.slice(0, 4) !== t.slice(0, 4) ? ', ' + day.slice(0, 4) : ''); $('stkR').textContent = r; $('stkR').disabled = !a; $('stk').style.pointerEvents = form ? 'none' : ''; }
+let stkF = 0; const stkQ = () => { if (!stkF) stkF = requestAnimationFrame(() => { stkF = 0; stkUpd(); }); };
+addEventListener('scroll', stkQ, { passive: true }); addEventListener('resize', stkQ);
 function setTab(t) {
   tab = t;
   document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.v === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -1095,6 +1138,7 @@ function render() {
   if (tab === 'cal') renderCal();
   if (tab === 'ins') renderIns();
   if (tab === 'data') renderData();
+  stkQ();
 }
 
 /* ================= today ================= */
@@ -1182,8 +1226,8 @@ function medAfter(e) { const t = lmOf(e.date, e.min), x = episodes(t, t).filter(
 function dayLines(e) { const out = [], d = e.d || {}, P = summary(e);
   P.sort((a, b) => (b.c === 'sym' || b.c === 'pain') - (a.c === 'sym' || a.c === 'pain'));
   P.forEach(({ c, t }) => { const v = d[c] || {}, L = (m, sb, b) => out.push({ c, m, s: sb || '', b });
-    if (c === 'sym') { const S = d.sym || []; S.forEach(s => L(s.name + (s.area ? ' (' + s.area + ')' : ''), cap(symSub(e, s, S.length > 1)), 1)); return; }
-    if (c === 'pain') { L('Pain' + (v.area ? ' (' + v.area + ')' : ''), '', 1); return; }
+    if (c === 'sym') { const S = d.sym || []; S.forEach(s => L(s.name + (s.area ? ' · ' + s.area.toLowerCase() : ''), cap(symSub(e, s, S.length > 1)), 1)); return; }
+    if (c === 'pain') { L('Pain' + (v.area ? ' · ' + v.area.toLowerCase() : ''), '', 1); return; }
     if (c === 'sleep') { const nap = sleepKind(v) === 'nap', full = num(v.start) && num(v.end), w = wakeCount(v);
       L(full ? (nap ? 'Nap ' : 'Slept ') + hrs(sleepMin(v)) : nap ? 'Nap' : num(v.start) ? 'Asleep since ' + fmtTime(v.start) : 'Sleep', [full ? fmtTime(v.start) + ' – ' + fmtTime(v.end) : !nap ? 'wake-up time not set yet' : '', w ? 'woke ' + timesWord(w) : '', num(v.quality) ? 'quality ' + v.quality + '/5' : '', feelW(v)].filter(Boolean).join(' · ').replace(/^wake/, 'Wake'), 1); return; }
     if (c === 'food') { const n = foodItems(v).map(x => x.text.trim()).join(', '), tg = (v.tags || []).join(', '); L(n || tg, n ? tg : ''); return; }
@@ -1267,8 +1311,8 @@ function dayJump(ev) { const tk = document.querySelector('#tStrip .tk'), es = da
   if (dFil !== 'all') { dFil = 'all'; renderDay(); } const el = dayEl(e.id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.remove('fl2'); void el.offsetWidth; el.classList.add('fl2'); }
 function renderToday() { renderTidy();
   const d = parse(cur), t = todayId();
-  $('tDate').textContent = WD[d.getDay()] + ', ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
-  $('tTitle').textContent = cur === t ? 'Today' : cur === addDays(t, -1) ? 'Yesterday' : WD[d.getDay()];
+  $('tDate').textContent = shortDay(cur) + ', ' + d.getFullYear();
+  $('tTitle').textContent = relDay(cur); $('topToday').classList.toggle('past', cur !== t);
   $('tToday').hidden = cur === t; $('tPick').value = cur;
   // Seven days ending today, or the seven-day block that holds an older or later day.
   const back = Math.floor((dayNo(t) - dayNo(cur)) / 7), wEnd = addDays(t, -7 * back), mon0 = addDays(wEnd, -6);
@@ -1926,7 +1970,7 @@ function renderWk() { const e = store.entries[wkId]; if (!e) { $('wk').hidden = 
 function openWk(id) { en = null; wkId = id; wkFeel = store.entries[id]?.d.sleep?.feel ?? null; wkMin = nowMin(); renderWk(); $('wk').hidden = false; }
 let qkPicking = null;
 $('qkTime').addEventListener('change', e => { if (!qk) return; const [h, m] = (e.target.value || '').split(':').map(Number); if (!num(h)) return; const v = h * 60 + (m || 0), now = nowMin();
-  if (qkPicking === 'end') { qk.endMin = v; qk.endDate = qk.past ? (v < qk.min ? addDays(qk.past, 1) : qk.past) : todayId(); } else { qk.min = v; qk.date = qk.past || (v > now ? addDays(todayId(), -1) : todayId()); } renderQk(); });
+  if (qkPicking === 'end') { qk.endSet = true; qk.endMin = v; qk.endDate = qk.past ? (v < qk.min ? addDays(qk.past, 1) : qk.past) : todayId(); } else { qk.min = v; qk.date = qk.past || (v > now ? addDays(todayId(), -1) : todayId()); } renderQk(); });
 $('wkTime').addEventListener('change', e => { const [h, m] = (e.target.value || '').split(':').map(Number); if (num(h)) { wkMin = h * 60 + (m || 0); renderWk(); } });
 
 /* ================= guided pop-up for new symptoms ================= */
@@ -1952,35 +1996,75 @@ function renderQk() {
       + o('woke', '⏰', 'It woke me up', qk.how === 'woke' ? 'At ' + esc(lmText(at)) + ' · tap to change' : 'Set when')
       + o('earlier', '🕘', qk.past ? 'At a set time' : 'Earlier…', qk.how === 'earlier' ? esc(cap(lmText(at))) + ' · tap to change' : 'Pick the time') + '</div>'
       + (qk.past || !['now', 'earlier'].includes(qk.how) ? '' : backRow('qkBackBy'))
-      + '<p class="fl" style="font-size:13px;margin:12px 0 6px">Is it still going?</p><div class="seg3 dur3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came & went']].map(([k, ic, l]) => '<button data-a="qkState" data-v="' + k + '" aria-pressed="' + (qk.state === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>'
-      + (qk.state === 'ended' ? '<button class="chip" data-a="qkEndPick" style="margin-top:8px">Ended ' + esc(lmText(lmOf(qk.endDate || todayId(), qk.endMin ?? nowMin()))) + ' · change</button>' : '')
-      + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-a="qkMore" style="flex:1">More details</button><button class="btn" data-a="qkSave" style="flex:1.4">✓ Save</button></div><p class="msg" style="text-align:center;margin-top:6px;font-size:12px">More details: body area, setting, what made it worse, aura.</p>'; }
+      + qkGoing() + noteBox(qk.note)
+      + '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-a="qkMore" style="flex:1">More details</button><button class="btn" data-a="qkSave" style="flex:1.4">✓ Save</button></div><p class="msg" style="text-align:center;margin-top:6px;font-size:12px">More details: where it is, the setting, what made it worse, aura.</p>'; }
   $('qkBody').innerHTML = h; $('qk').hidden = false;
 }
-// Pain on its own: where, how bad and still going, on one form.
-const areaHTML = (s, n) => { const L = painAreas(s.area).slice(0, n); if (s.area && !L.includes(s.area)) L[n - 1] = s.area; return '<div class="w3">' + L.map(a => '<button class="chip" data-a="qkArea" data-v="' + esc(a) + '" aria-pressed="' + (s.area === a) + '">' + esc(a) + '</button>').join('') + '<select id="qkAr" class="chip" aria-label="Another body area" style="min-height:44px;font-size:16px;width:auto;border-radius:18px"><option value="">Other…</option>' + AREAS.filter(a => !L.includes(a)).map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div>'; };
-$('qk').addEventListener('change', e => { if (e.target.id === 'qkAr' && qk) { qk.syms[qk.i].area = e.target.value; renderQk(); } });
-function painHTML() { const s = qk.syms[0], at = lmOf(qk.date, qk.min), now = qk.how === 'now', lb = (t, x) => '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:14px 0 7px">' + t + (x ? ' <span style="color:var(--mut)">' + x + '</span>' : '') + '</p>';
-  return '<div class="wh"><button class="rb" data-a="qkBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="qkT">Pain</b><button class="rb" data-a="qkClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
-    + '<div class="card" style="padding:4px 12px 10px;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px"><span style="font-size:15px;font-weight:800">' + (now ? fmtTime(nowMin()) + ' <span style="color:var(--mut);font-weight:600">· Now</span>' : esc(cap(lmText(at))) + (qk.how === 'with' ? ' <span style="color:var(--mut);font-weight:600">· when you woke up</span>' : '')) + '</span><button data-a="qkHow" data-v="earlier" style="color:var(--teal);font-weight:800;font-size:14px;min-height:44px;padding:0 4px">Change</button></div>' + (qk.past ? '' : backRow('qkBackBy')) + '</div>'
-    + lb('Where does it hurt?') + areaHTML(s, 8) + lb('How bad?', '0 none · 10 worst') + '<div class="p11">' + TINT.map((t, i) => '<button data-a="qkSev" data-v="' + i + '" style="background:' + t + '" aria-pressed="' + (s.sev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
-    + lb('Is it still going?') + qkGoing()
-    + '<button class="btn" data-a="qkSave" style="width:100%;height:54px;margin-top:16px">Save pain' + (s.area ? ' · ' + esc(s.area.toLowerCase()) : '') + '</button><button data-a="qkMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details ›</button>'; }
-const qkGoing = () => '<div class="seg3 dur3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came & went']].map(([k, ic, l]) => '<button data-a="qkState" data-v="' + k + '" aria-pressed="' + (qk.state === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>' + (qk.state === 'ended' ? '<button class="chip" data-a="qkEndPick" style="margin-top:8px">Ended ' + esc(lmText(lmOf(qk.endDate || todayId(), qk.endMin ?? nowMin()))) + ' · change</button>' : '');
+// One symptom on its own: time, where, how bad, still going and a note, on one form.
+const X_ = '<button class="rb" data-a="qkClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>', B_ = '<button class="rb" data-a="qkBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+const qlb = (t, x) => '<p class="fl" style="display:block;font-size:14px;color:var(--ink);margin:14px 0 7px">' + t + (x ? ' <span style="color:var(--mut)">' + x + '</span>' : '') + '</p>';
+const SIDES = [['left', 'Left'], ['right', 'Right'], ['both', 'Both']];
+const HEADS = [['Front', 'Front of head'], ['Back', 'Back of head'], ['Side', 'Side of head'], ['Temple', 'Temple'], ['Top', 'Top of head']], FACE = ['Eyebrow', 'Eye', 'Cheek', 'Jaw', 'Nose', 'Teeth'];
+// The side shared by every place, '' for none, null when they differ.
+const sideOf = L => !L.length ? '' : L.every(x => x.s === L[0].s) ? L[0].s : null;
+function spotTog(L, a) { const on = L.some(x => x.a === a), sd = sideOf(L); if (!on) return [...L.filter(x => x.a), { a, s: sd || '' }]; const R = L.filter(x => x.a !== a); return R.length || !sd ? R : [{ a: '', s: sd }]; }
+function sideAll(L, v) { const n = sideOf(L) === v ? '' : v, R = L.filter(x => x.a).map(x => ({ ...x, s: n })); return R.length ? R : n ? [{ a: '', s: n }] : []; }
+const spB = (a, l, on) => '<button class="chip" data-a="qkArea" data-v="' + esc(a) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + esc(l) + '</button>';
+const sideRows = (L, act) => { const R = L.filter(x => x.a && !NOSIDE.has(x.a)); return R.length ? '<div class="sdr">' + R.map(x => '<div><b>' + esc(x.a) + '</b><span>' + SIDES.map(([k, l]) => '<button class="chip" data-a="' + act + '" data-f="' + esc(x.a) + '" data-v="' + k + '" aria-pressed="' + (x.s === k) + '" aria-label="' + esc(x.a) + ', ' + l.toLowerCase() + '">' + l + '</button>').join('') + '</span></div>').join('') + '</div>' : ''; };
+// Pain: the places used most, then all of them.
+const areaHTML = (s, n) => { const L = spotsOf(s), Q = painAreas('').slice(0, n), more = L.filter(x => x.a && !Q.includes(x.a)).map(x => x.a); more.forEach((a, i) => { for (let k = Q.length - 1; k >= 0; k--) if (!L.some(x => x.a === Q[k])) { Q[k] = a; return; } Q.push(a); }); return '<div class="w3">' + Q.map(a => spB(a, a, L.some(x => x.a === a))).join('') + '<button class="chip" data-a="bpQk" style="color:var(--teal)">More…</button></div>' + sideRows(L, 'qkSpS'); };
+// Headache: one side for all, then the spots. Different sides are set in the full list.
+const headHTML = s => { const L = spotsOf(s), sd = sideOf(L), has_ = a => L.some(x => x.a === a), face = qk.face || L.some(x => FACE.includes(x.a)), rest = L.filter(x => x.a && !FACE.includes(x.a) && !HEADS.some(h => h[1] === x.a)); return qlb('Which side?') + '<div class="w3">' + SIDES.map(([k, l]) => '<button class="chip" data-a="qkSide" data-v="' + k + '" aria-pressed="' + (sd === k) + '">' + (sd === k ? '✓ ' : '') + l + '</button>').join('') + '</div>' + qlb('Where?', 'pick any') + '<div class="w3">' + HEADS.map(([l, a]) => spB(a, l, has_(a))).join('') + '<button class="chip" data-a="qkFace" aria-expanded="' + face + '" aria-pressed="' + face + '">Face</button>' + rest.map(x => spB(x.a, x.a, true)).join('') + '</div>' + (face ? '<div class="w3 fc">' + FACE.map(a => spB(a, a, has_(a))).join('') + '</div>' : '') + (sd === null ? '<p class="msg" style="margin-top:8px">' + esc(s.area) + '</p>' : '') + '<button data-a="bpQk" style="min-height:44px;color:var(--teal);font-weight:700;font-size:14px;text-align:left">Another spot, or a different side for each ›</button>'; };
+const noteBox = v => qlb('Note', 'optional') + '<textarea id="qkNote" rows="2" placeholder="Anything you want to remember">' + esc(v || '') + '</textarea>';
+$('qk').addEventListener('input', e => { if (e.target.id === 'qkNote' && qk) qk.note = e.target.value; });
+$('qk').addEventListener('change', e => { if (!qk) return; const v = e.target.value; if (e.target.id === 'qkED' && v) { qk.endDate = v; qk.endSet = true; renderQk(); } if (e.target.id === 'qkET' && v) { const [h, m] = v.split(':').map(Number); if (num(h)) { qk.endMin = h * 60 + (m || 0); qk.endSet = true; renderQk(); } } });
+// When it ended. On a past day it is an hour after the start until you set it, and never before the start or after now.
+function qkEndLM(q) { const st = lmOf(q.date, q.min); let z = lmOf(q.endDate || todayId(), q.endMin ?? nowMin()); if (q.past && (!q.endSet || z <= st)) z = q.state === 'later' ? lmOf(addDays(q.past, 1), 480) : st + 60; return Math.max(st, Math.min(z, Math.max(st, lmNow()))); }
+const qkSeg = L => '<div class="seg3 dur3" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + L.map(([k, ic, l]) => '<button data-a="qkState" data-v="' + k + '" aria-pressed="' + (qk.state === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>';
+function qkGoing() {
+  if (!qk.past) return qlb('Is it still going?') + qkSeg([['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came & went']]) + (qk.state === 'ended' ? '<button class="chip" data-a="qkEndPick" style="margin-top:8px">Ended ' + esc(lmText(lmOf(qk.endDate || todayId(), qk.endMin ?? nowMin()))) + ' · change</button>' : '');
+  const st = lmOf(qk.date, qk.min), z = qkEndLM(qk), n = dayNo(todayId()) - dayNo(qk.past), last = '<small style="display:block;color:var(--mut);font-size:13px;font-weight:600">Lasted ' + durText(z - st) + '</small>';
+  return qlb('When did it end?') + qkSeg([['ended', '⏹', 'Same day'], ['later', '📅', 'Later'], ['brief', '⚡', 'Came & went']])
+    + (qk.state === 'ended' ? '<div class="card" style="margin-top:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700">Ended ' + esc(fmtTime(clk(z))) + (lmDate(z) !== qk.past ? ', the next day' : '') + last + '</span><button data-a="qkEndPick" style="color:var(--teal);font-weight:800;font-size:14px;min-height:44px;padding:0 4px">Change</button></div>' : '')
+    + (qk.state === 'later' ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:8px"><label class="fl">Day<input class="in" type="date" id="qkED" value="' + esc(lmDate(z)) + '"></label><label class="fl">Time<input class="in" type="time" id="qkET" value="' + hmv(clk(z)) + '"></label></div>' + last : '')
+    + '<button class="btn ghost" data-a="qkState" data-v="open" aria-pressed="' + (qk.state === 'open') + '" style="width:100%;margin-top:8px;font-size:15px' + (qk.state === 'open' ? ';background:#0F766E;border-color:#0F766E;color:#fff' : '') + '">' + (qk.state === 'open' ? '✓ ' : '') + 'It’s still going today, ' + (n === 1 ? 'a day' : n + ' days') + ' later</button>'
+    + (qk.state === 'open' ? '<p class="msg" style="margin-top:6px"><b style="color:var(--ink)">' + durText(lmNow() - st) + ' so far.</b> It will show under Now on Today until you tap End.</p>' : ''); }
+function painHTML() { const s = qk.syms[0], at = lmOf(qk.date, qk.min), now = qk.how === 'now', pn = isPain(s.name), hw = (k, ic, l) => '<button class="chip" data-a="qkHow" data-v="' + k + '" aria-pressed="' + (qk.how === k) + '" style="flex:1;min-height:44px;padding:0 6px">' + ic + ' ' + l + '</button>';
+  return '<div class="wh">' + B_ + '<b id="qkT">' + esc(s.name) + '</b>' + X_ + '</div>'
+    + '<div class="card" style="padding:4px 12px 10px;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px"><span style="font-size:15px;font-weight:800">' + (now ? fmtTime(nowMin()) + ' <span style="color:var(--mut);font-weight:600">· Now</span>' : qk.past ? fmtTime(qk.min) + ' <span style="color:var(--mut);font-weight:600">· ' + relDay(qk.past) + '</span>' : esc(cap(lmText(at))) + (qk.how === 'with' ? ' <span style="color:var(--mut);font-weight:600">· when you woke up</span>' : '')) + '</span><button data-a="qkHow" data-v="' + (qk.how === 'woke' ? 'woke' : 'earlier') + '" data-t="1" style="color:var(--teal);font-weight:800;font-size:14px;min-height:44px;padding:0 4px">Change</button></div>'
+    + (qk.past ? '<div class="qt">' + [[480, '8 AM'], [720, 'Noon'], [960, '4 PM'], [1200, '8 PM']].map(([m, l]) => '<button data-a="qkAtT" data-v="' + m + '" aria-pressed="' + (qk.min === m) + '">' + l + '</button>').join('') + '</div>' : backRow('qkBackBy'))
+    + '<div style="display:flex;gap:6px;margin-top:8px">' + (qk.past ? '' : hw('with', '🛏', 'Woke up with it')) + hw('woke', '⏰', 'It woke me up') + '</div></div>'
+    + (pn ? qlb('Where does it hurt?') + areaHTML(s, 8) : isHead(s.name) ? headHTML(s) : '') + qlb('How bad?', '0 none · 10 worst') + '<div class="p11">' + TINT.map((t, i) => '<button data-a="qkSev" data-v="' + i + '" style="background:' + t + '" aria-pressed="' + (s.sev === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>'
+    + qkGoing() + noteBox(qk.note)
+    + '<button class="btn" data-a="qkSave" style="width:100%;height:54px;margin-top:16px">Save ' + (qk.past ? 'on ' + esc(shortDay(qk.past)) : esc(s.name.toLowerCase()) + (pn && s.area ? ' · ' + esc(s.area.toLowerCase()) : '')) + '</button><button data-a="qkMore" style="width:100%;min-height:44px;margin-top:4px;color:var(--teal);font-weight:800;font-size:15px">More details ›</button>'; }
 const painOnly = () => !!qk && qk.syms.length === 1 && isPain(qk.syms[0].name);
+const oneSym = () => !!qk && qk.syms.length === 1;
+// The full list of body parts, for any symptom: several at once, each with its own side.
+let bp = null;
+function openBp(s, cb) { bp = { L: spotsOf(s).map(x => ({ ...x })), cb, head: isHead(s.name), n: s.name }; $('bpT').textContent = isAche(s.name) ? 'Where does it hurt?' : 'Where is it?'; $('bpQ').value = ''; renderBp(); $('bp').hidden = false; $('bp').querySelector('.ovb').scrollTop = 0; }
+function renderBp() { if (!bp) return; const q = $('bpQ').value.trim(), ql = q.toLowerCase().replace(/s$/, ''), on = a => bp.L.some(x => x.a === a), own = {};
+  all().forEach(e => { if (has(e, 'sym')) (e.d.sym || []).forEach(s => spotsOf(s).forEach(x => { if (x.a && !AREAS.includes(x.a)) own[x.a] = 1; })); }); bp.L.forEach(x => { if (x.a && !AREAS.includes(x.a)) own[x.a] = 1; });
+  const G = [...(Object.keys(own).length ? [['My own', Object.keys(own)]] : []), ...(bp.head ? BODY : [...BODY.slice(1, 5), BODY[0], BODY[5]])].map(([g, L]) => [g, L.filter(a => !ql || a.toLowerCase().includes(ql) || (AOLD[q[0]?.toUpperCase() + q.slice(1).toLowerCase()] === a))]).filter(x => x[1].length), exact = G.some(x => x[1].some(a => a.toLowerCase() === q.toLowerCase()));
+  $('bpList').innerHTML = (q && !exact ? '<button class="mrow" data-a="bpNew"><span style="flex:1">+ Add “' + esc(q) + '”</span></button>' : '') + sideRows(bp.L, 'bpS') + G.map(([g, L]) => '<div class="lab" style="margin:6px 4px 0">' + esc(g) + '</div><div class="w3">' + L.map(a => '<button class="chip" data-a="bpT" data-v="' + esc(a) + '" aria-pressed="' + on(a) + '">' + (on(a) ? '✓ ' : '') + esc(a) + '</button>').join('') + '</div>').join('');
+  const n = bp.L.filter(x => x.a).length; $('bpBtn').textContent = n > 1 ? 'Use these ' + n : n ? 'Use ' + bp.L.find(x => x.a).a.toLowerCase() : 'Done'; }
+function bpNew() { const q = $('bpQ').value.trim().slice(0, 40); if (!q || !bp) return; const a = AREAS.find(x => x.toLowerCase() === q.toLowerCase()) || Object.entries(AOLD).find(x => x[0].toLowerCase() === q.toLowerCase())?.[1] || q[0].toUpperCase() + q.slice(1); if (!bp.L.some(x => x.a.toLowerCase() === a.toLowerCase())) bp.L = bpAdd(a); $('bpQ').value = ''; renderBp(); }
+// A side picked before any place goes to the first place added.
+const bpAdd = a => [...bp.L.filter(x => x.a), { a, s: NOSIDE.has(a) ? '' : bp.L.find(x => !x.a)?.s || '' }];
+$('bpQ').addEventListener('input', renderBp);
+$('bpQ').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); bpNew(); e.target.blur(); });
 function qkNext() { if (qk.step === 'sev' && qk.i < qk.syms.length - 1) qk.i++; else qk.step = 'start'; renderQk(); }
 // Turns the answers into a normal entry (same rules as + Add), then saves it or opens the full form.
 function qkCommit(save) {
   const q = qk; if (!q) return; qk = null; $('qk').hidden = true;
   let date = q.date, min = q.min; if (q.how === 'now') { date = todayId(); min = nowMin(); } if (q.how === 'with') { const lw = lastWakeLM(); if (lw !== null) { date = lmDate(lw); min = ((lw % 1440) + 1440) % 1440; } else { date = todayId(); min = nowMin(); } }
-  const syms = q.syms.map(x => { const o = { name: x.name, sev: x.sev, area: x.area || '' }; if (q.how === 'with') o.wake = 'with'; if (q.how === 'woke') o.wake = 'woke';
-    if (q.state === 'open') o.open = true; else if (q.state === 'brief') o.brief = true; else { let z = lmOf(q.endDate || todayId(), q.endMin ?? nowMin()); if (q.past && z < lmOf(date, min)) z = lmOf(date, min) + 60; z = Math.max(lmOf(date, min), z); o.end = ((z % 1440) + 1440) % 1440; o.endDate = lmDate(z); } return o; });
+  const syms = q.syms.map(x => { const o = { name: x.name, sev: x.sev, area: x.area || '', ...(x.spots?.length ? { spots: x.spots } : {}) }; if (q.how === 'with') o.wake = 'with'; if (q.how === 'woke') o.wake = 'woke';
+    if (q.state === 'open') o.open = true; else if (q.state === 'brief') o.brief = true; else { const z = q.past ? qkEndLM(q) : Math.max(lmOf(date, min), lmOf(q.endDate || todayId(), q.endMin ?? nowMin())); o.end = ((z % 1440) + 1440) % 1440; o.endDate = lmDate(z); } return o; });
   if (save && q.state === 'open' && !q.past) { const O = openSyms(), dup = [], rest = syms.filter(x => { const o = O.find(y => actKey(y.s.name) === actKey(x.name) && (!isPain(x.name) || (y.s.area || '') === (x.area || ''))); if (o) dup.push([o, x]); return !o; });
-    if (dup.length) { const old = dup.map(([o]) => [o.e.id, o.i, JSON.stringify(o.s)]); dup.forEach(([o, x]) => { if (num(x.sev)) { (o.s.ups = o.s.ups || []).push({ ts: Date.now(), sev: x.sev }); o.e.updated = Date.now(); } });
-      const say = dup.map(([o, x]) => sNm(o.s) + ' was already going' + (num(x.sev) ? ' and is ' + x.sev + ' now' : ' since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', ''))).join('. ') + '.', undo = () => { old.forEach(([id, i, t]) => { const e = store.entries[id]; if (e) e.d.sym[i] = JSON.parse(t); }); persist(); render(); };
+    if (dup.length) { const old = dup.map(([o]) => [o.e.id, JSON.stringify(o.e)]), nt = (q.note || '').trim(); dup.forEach(([o, x], i) => { if (x.area && x.area !== o.s.area) setSpots(o.s, [...spotsOf(o.s).filter(y => !spotsOf(x).some(z => z.a === y.a)), ...spotsOf(x)]); if (nt && !rest.length && !i) { o.e.d.note = { text: [o.e.d.note?.text, nt].filter(Boolean).join('\n') }; if (!has(o.e, 'note')) o.e.cats.push('note'); } if (num(x.sev)) { (o.s.ups = o.s.ups || []).push({ ts: Date.now(), sev: x.sev }); o.e.updated = Date.now(); } });
+      const say = dup.map(([o, x]) => sNm(o.s) + ' was already going' + (num(x.sev) ? ' and is ' + x.sev + ' now' : ' since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', ''))).join('. ') + '.', undo = () => { old.forEach(([id, t]) => { if (store.entries[id]) store.entries[id] = JSON.parse(t); }); persist(); render(); };
       if (!rest.length) { if (!persist()) return; render(); toast(say, undo); return; }
       syms.length = 0; syms.push(...rest); setTimeout(() => toast(say), 1200); } }
-  const back = cur; cur = date; openEditor(null); cur = back; draft.date = date; draft.min = min; draft.cats = ['sym']; draft.d.sym = syms; draft.keepDay = !q.past; dirty = true;
+  const back = cur; cur = date; openEditor(null); cur = back; draft.date = date; draft.min = min; draft.cats = ['sym']; draft.d.sym = syms; draft.keepDay = !q.past; dirty = true; if ((q.note || '').trim()) { draft.cats.push('note'); draft.d.note = { text: q.note.trim() }; }
   renderCats(); renderSecs(); setWheel(); syncWhen(); if (save) saveEntry();
 }
 
@@ -2002,10 +2086,12 @@ function openAm(id) { const e = store.entries[id]; if (!e) return; amId = id; co
 /* ================= mornings: waking up with symptoms ================= */
 function renderMorn() {
   const el = $('tMorn'), t = todayId(), m = nowMin();
-  const asked = (meta.mornAsk || {})[t], logged = all().some(e => e.date === t && has(e, 'sym') && (e.d.sym || []).some(s => s.wake === 'with'));
+  const lw0 = lastWakeLM(), asked = (meta.mornAsk || {})[t];
+  // Answered by itself: a symptom you woke up with, one that woke you, or any logged within an hour of waking up.
+  const logged = all().some(e => { if (!has(e, 'sym') || !(e.d.sym || []).length) return false; const at = lmOf(e.date, e.min); return e.date === t && (e.d.sym || []).some(s => s.wake === 'with') || (lw0 !== null ? at >= lw0 - 10 && at <= lw0 + 60 : e.date === t && e.min >= 240); });
   if (cur !== t || m < 240 || m >= 720 || asked || logged || !shownCats().includes('sym') || openSleep()) { el.innerHTML = ''; return; }
   const lw = lastWakeLM();
-  el.innerHTML = '<div class="card" style="padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px"><b style="font-size:17px">Good morning. Did you wake up with any symptoms?</b>' + (lw !== null ? '<span class="msg" style="margin:0">You woke up at ' + esc(lmText(lw).replace('today ', '')) + '.</span>' : '') + '<div class="ogb"><button class="chip" data-a="mornNo">No, I’m fine</button><button class="chip og1" data-a="mornYes">Yes, log them</button></div></div>';
+  el.innerHTML = '<div class="card" style="padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px"><b style="font-size:17px">Good morning. Did you wake up with any symptoms?</b>' + (lw !== null ? '<span class="msg" style="margin:0">You woke up at ' + esc(lmText(lw).replace('today ', '')) + '.</span>' : '') + '<button class="chip og1" data-a="mornYes" style="min-height:48px;border-radius:24px;background:#0F766E;border-color:#0F766E;color:#fff">Yes, log them</button><div class="ogb"><button class="chip" data-a="mornNo">No, I’m fine</button><button class="chip" data-a="mornDone">Already logged</button></div></div>';
 }
 function startWakeSyms() { qkStart({ wake: true }); }
 function wakeCardHTML(A) {
@@ -2109,7 +2195,7 @@ function renderSearch() {
   if (!q && !fOn) { $('qRes').innerHTML = ''; return; }
   if (stVer !== dataVer) { stC = {}; stVer = dataVer; }
   const base = all().filter(e => !q || (stC[e.id] || (stC[e.id] = (summary(e).map(x => CNAME[x.c] + ' ' + x.t).join(' ') + ' ' + ctxText(e.ctx) + ' ' + wxLine(e.wx) + ' ' + e.date).toLowerCase())).includes(q));
-  const hits = base.filter(e => CTXK.every(k => !F[k] || e.ctx?.[k] === F[k])).sort((a, b) => tsOf(b) - tsOf(a));
+  const hits = base.filter(e => CTXK.every(k => !F[k] || ctxV(e.ctx, k).includes(F[k]))).sort((a, b) => tsOf(b) - tsOf(a));
   const fTxt = CTXK.filter(k => F[k]).map(k => ctxPhrase(k, F[k])).join(', ');
   const head = q && fOn ? hits.length + ' of ' + base.length + ' entries matching “' + esc($('q').value.trim()) + '” were ' + esc(fTxt) : (hits.length ? hits.length + ' entr' + (hits.length === 1 ? 'y' : 'ies') + ' found' + (fOn ? ' ' + esc(fTxt) : '') : 'Nothing found');
   $('qRes').innerHTML = '<p class="msg" style="margin:0 4px 4px;' + (q && fOn ? 'background:var(--tealbg);color:var(--teal);font-weight:700;padding:8px 10px;border-radius:10px' : '') + '">' + head + (hits.length > 150 ? ', showing the newest 150' : '') + '</p>' + hits.slice(0, 150).map(e => entRow(e, true, false)).join('');
@@ -2117,7 +2203,7 @@ function renderSearch() {
 let qFilt = {};
 function renderQF() {
   const vals = { where: new Set(), pos: new Set(), doing: new Set() };
-  all().forEach(e => { if (e.ctx) CTXK.forEach(k => e.ctx[k] && vals[k].add(e.ctx[k])); });
+  all().forEach(e => { if (e.ctx) CTXK.forEach(k => ctxV(e.ctx, k).forEach(x => vals[k].add(x))); });
   if (!CTXK.some(k => vals[k].size || qFilt[k])) { $('qF').innerHTML = ''; $('qF').hidden = true; return; }
   $('qF').hidden = false;
   $('qF').innerHTML = CTXK.map(k => { const L = [...vals[k]].sort(); if (qFilt[k] && !L.includes(qFilt[k])) L.push(qFilt[k]); return '<select data-qf="' + k + '" aria-label="Filter by ' + CTXL[k].toLowerCase() + '">' + '<option value="">' + CTXL[k] + '</option>' + L.map(v => '<option' + (qFilt[k] === v ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>').join('') + '</select>'; }).join('');
@@ -2239,6 +2325,14 @@ function insNone(A, ans) { const f = new Set(ans.map(x => x.k)), n = c => A.es.f
   const C = { act: [n(['act']), 'activities logged', 10], food: [n(['food']), 'meals and drinks logged', 10], sleep: [nd(s => s.sleep), 'nights logged', 10], mood: [nd(s => s.mood !== null || s.stress !== null), 'days with mood', 10], med: [n(['med', 'supp']), 'times logged', 10], wx: [nd(s => s.press !== null), 'days with weather', 10], ctx: [ctxSyms(A).reduce((a, x) => a + x[1], 0), 'symptoms with a setting', 5] };
   return KINDS.filter(([k]) => !f.has(k)).map(([k, l]) => ({ k, l, n: C[k][0], w: C[k][1], ok: C[k][0] >= C[k][2] })); }
 const insRow = (a, v, l, sub, val) => '<button class="rw" data-a="' + a + '" data-v="' + esc(v) + '"><span class="tx">' + esc(l) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (val ? '<span class="v">' + esc(val) + '</span>' : '') + '<span class="c" aria-hidden="true">›</span></button>';
+// Everything that hurts, counted together: Pain by body part, plus headaches, migraines and other aches by name.
+function painTotal(A) { const D = new Set(), by = {}, sev = [], names = new Set(), hd = {}, add = (o, k, d) => (o[k] = o[k] || new Set()).add(d);
+  A.es.forEach(e => { if (has(e, 'pain') && num(e.d.pain?.v) && e.d.pain.v > 0) { D.add(e.date); sev.push(e.d.pain.v); names.add('Pain'); add(by, e.d.pain.area ? AOLD[e.d.pain.area] || e.d.pain.area : 'Pain', e.date); }
+    if (has(e, 'sym')) (e.d.sym || []).forEach(s => { if (!isAche(s.name)) return; const p = symPeak(s); if (p === 0) return; D.add(e.date); if (num(p)) sev.push(p); names.add(s.name); const L = spotsOf(s).filter(x => x.a); if (isPain(s.name) && L.length) L.forEach(x => add(by, x.a, e.date)); else add(by, s.name, e.date); if (isHead(s.name)) spotsOf(s).forEach(x => { const k = cap(spotTx(x)); hd[k] = (hd[k] || 0) + 1; }); }); });
+  return { days: D.size, avg: sev.length ? avg(sev) : null, by: Object.entries(by).map(([k, v]) => [k, v.size]).sort((a, b) => b[1] - a[1]).slice(0, 6), names: [...names], hd: Object.entries(hd).sort((a, b) => b[1] - a[1]).slice(0, 6) }; }
+const painBars = (L, w) => { const m = Math.max(...L.map(x => x[1])); return L.map(([k, n]) => '<div class="pbr"><div><b>' + esc(k) + '</b><span>' + n + ' ' + w + (n === 1 ? '' : 's') + '</span></div><i><u style="width:' + Math.round(n / m * 100) + '%"></u></i></div>').join(''); };
+function painCard(A) { const P = painTotal(A); if (!P.days) return ''; const o = P.names.filter(n => !isPain(n));
+  return '<div class="gr" style="margin-bottom:0"><h2>Pain</h2></div><div class="card box" style="margin-bottom:10px"><b style="font-size:18px">Pain on ' + P.days + ' of ' + A.stats.length + ' days</b>' + (P.avg !== null ? '<p class="msg" style="margin:0">Average ' + r1(P.avg) + ' out of 10</p>' : '') + painBars(P.by, 'day') + (o.length ? '<p class="msg" style="margin:0">' + esc(o.join(', ').replace(/, ([^,]*)$/, ' and $1')) + (o.length === 1 ? ' counts' : ' count') + ' as pain here, and still ' + (o.length === 1 ? 'has its' : 'have their') + ' own page.</p>' : '') + '</div>' + (P.hd.length ? '<div class="card box" style="margin-bottom:10px"><b style="font-size:17px">Where your headaches are</b>' + painBars(P.hd, 'time') + '</div>' : ''); }
 function renderIns() {
   $('oTitle').textContent = 'Insights'; $('oSub').textContent = '';
   $('oExtra').innerHTML = '<div class="rng" style="margin-top:10px">' + [[7, '7 days'], [30, '30 days'], [90, '3 months'], [365, 'Year']].map(([v, l]) => '<button data-a="rng" data-v="' + v + '" aria-pressed="' + (range === v) + '">' + l + '</button>').join('') + '</div>';
@@ -2248,6 +2342,7 @@ function renderIns() {
     let h = t ? '<div class="gr"><div class="card"><button class="rw" data-a="sheet" data-v="test"><span class="tx">🧪 Test: ' + esc(t.act) + ' → ' + esc(t.sym) + '</span><span class="v">' + esc(testStatus(t)) + '</span><span class="c" aria-hidden="true">›</span></button></div></div>' : '';
     h += '<div class="gr" style="margin-bottom:0"><h2>What stands out</h2></div>' + (show.length ? show.map(x => '<div class="card ans"><span class="tg' + (x.lv > 1 ? '' : ' m') + '">' + (x.lv > 1 ? 'Clear' : 'Maybe') + '</span><b>' + esc(x.t) + '</b><p>' + esc(x.p) + '</p><div><button data-a="' + x.a + '" data-v="' + esc(x.v) + '" aria-label="See why: ' + esc(x.t) + '">See why ›</button>' + (x.test && x.lv < 2 ? '<button data-a="testNew" data-v="' + esc(x.test) + '">Test it for 3 weeks ›</button>' : '') + '</div></div>').join('') : '<div class="card box"><p class="msg">Nothing stands out ' + RNGT() + '.</p></div>');
     if (ans.length > 4) h += '<button class="chip" data-a="insMore" style="width:100%;justify-content:center;min-height:44px;margin-bottom:10px">' + (insMore ? 'Show fewer' : 'Show ' + (ans.length - 4) + ' more') + '</button>';
+    h += painCard(A);
     if (A.logged < 14) h += '<div class="card box"><p class="msg">Links between things need at least 14 days with entries in this period. So far: ' + A.logged + '.' + (range < 30 ? ' Try a longer period.' : '') + '</p></div>';
     if (none.length) h += '<div class="gr"><div class="card">' + insRow('insOpen', 'none', 'Nothing clear yet', none.map((x, i) => i ? x.l.toLowerCase() : x.l).join(', ')) + '</div></div>';
     h += '<div class="gr"><h2>Look closer</h2><div class="card">' + insList(A).map(([k, l]) => insRow('insOpen', k, l)).join('') + '</div></div>';
@@ -2264,10 +2359,10 @@ function insHTML() {
   if (k === 'why') { const F = symFacts(A, n); if (!F) return '<p class="msg">Not logged ' + RNGT() + '.</p>'; const mx = Math.max(1, ...F.b), S = F.S;
     let h = '<p style="margin:0;font-size:17px;line-height:1.45;font-weight:600">It came up ' + (S.n === 1 ? 'once ' : S.n + ' times ') + RNGT() + '.' + (F.peak ? ' ' + (F.peak.n === F.peak.tot ? 'All of them' : F.peak.n + ' of ' + F.peak.tot) + ' started between ' + spanW(F.peak.i) + '.' : S.times.length >= 4 ? ' No one time of day stands out.' : '') + '</p>';
     if (S.times.length) h += '<div class="card" style="padding:12px 14px"><b style="display:block;font-size:15px;margin-bottom:8px">When it starts</b><div class="b8" role="img" aria-label="Starts by time of day">' + F.b.map((v, i) => '<div>' + (v || '&nbsp;') + '<i' + (v && v === mx ? ' class="t"' : '') + ' style="height:' + Math.max(3, Math.round(v / mx * 66)) + 'px"></i><span>' + ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'][i] + '</span></div>').join('') + '</div></div>';
-    const kv = [['Usual worst point', F.pk === null ? '' : r1(F.pk) + ' of 10'], ['Usually lasts', S.dur.length ? durText(Math.round(median(S.dur))) : ''], ['The ' + (range === 365 ? 'year' : range === 90 ? '3 months' : range + ' days') + ' before', F.pre.logged ? F.pre.n + (F.pre.n === 1 ? ' time' : ' times') : ''], ['Where', isPain(n) ? (() => { const W = {}; F.L.forEach(({ s }) => { const a = s.area || 'not set'; W[a] = (W[a] || 0) + 1; }); return Object.keys(W).length === 1 && W['not set'] ? '' : Object.entries(W).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([a, c]) => a + ' ' + c).join(' · '); })() : ''], ['Also there most often', F.co]].filter(x => x[1]);
+    const kv = [['Usual worst point', F.pk === null ? '' : r1(F.pk) + ' of 10'], ['Usually lasts', S.dur.length ? durText(Math.round(median(S.dur))) : ''], ['The ' + (range === 365 ? 'year' : range === 90 ? '3 months' : range + ' days') + ' before', F.pre.logged ? F.pre.n + (F.pre.n === 1 ? ' time' : ' times') : ''], ['Where', 1 ? (() => { const W = {}; F.L.forEach(({ s }) => { const L = spotsOf(s); if (!L.length) W['not set'] = (W['not set'] || 0) + 1; L.forEach(x => { const a = cap(spotTx(x)); W[a] = (W[a] || 0) + 1; }); }); return Object.keys(W).length === 1 && W['not set'] ? '' : Object.entries(W).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([a, c]) => a + ' ' + c).join(' · '); })() : ''], ['Also there most often', F.co]].filter(x => x[1]);
     if (kv.length) h += '<div class="card kv" style="padding:4px 14px">' + kv.map(([a, b]) => '<div><span>' + a + '</span><b>' + esc(b) + '</b></div>').join('') + '</div>';
     return h + '<div class="card" style="overflow:hidden">' + insRow('insOpen', 'ent:' + n, S.n === 1 ? 'See the entry' : 'See all ' + S.n + ' entries') + (S.n >= 3 ? insRow('insAct2', n, 'What comes before it') : '') + (F.help.length ? insRow('insOpen', 'help:' + n, 'What helped') : '') + insRow('tlOpen', '', 'See it on the timeline') + '</div>' + foot; }
-  if (k === 'ent') { const F = symFacts(A, n); return F ? '<div class="card" style="overflow:hidden">' + F.L.map(({ e, s }) => { const d = symDur(e, s), p = symPeak(s); return insRow('insDay', e.id, parse(e.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + fmtTime(e.min), [isOpen(s) ? 'still going' : s.brief ? 'came and went' : d !== null ? 'lasted ' + durText(d) : '', wakeWord(s), isPain(s.name) && s.area ? s.area.toLowerCase() : ''].filter(Boolean).join(' · '), num(p) ? p + ' of 10' : 'not rated'); }).join('') + '</div>' : '<p class="msg">Nothing here.</p>'; }
+  if (k === 'ent') { const F = symFacts(A, n); return F ? '<div class="card" style="overflow:hidden">' + F.L.map(({ e, s }) => { const d = symDur(e, s), p = symPeak(s); return insRow('insDay', e.id, parse(e.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + fmtTime(e.min), [isOpen(s) ? 'still going' : s.brief ? 'came and went' : d !== null ? 'lasted ' + durText(d) : '', wakeWord(s), s.area ? s.area.toLowerCase() : ''].filter(Boolean).join(' · '), num(p) ? p + ' of 10' : 'not rated'); }).join('') + '</div>' : '<p class="msg">Nothing here.</p>'; }
   if (k === 'help') { const F = symFacts(A, n); return '<p class="msg" style="font-size:15px">Marked as helping with ' + esc(n.toLowerCase()) + ' ' + RNGT() + '.</p><div class="card kv" style="padding:4px 14px">' + (F?.help || []).map(([a, b]) => '<div><span>' + esc(a) + '</span><b>' + b + (b === 1 ? ' time' : ' times') + '</b></div>').join('') + '</div>' + foot; }
   if (k === 'none') { const N = insNone(A, insAnswers(A)); return '<p class="msg" style="font-size:15px">Compared with your symptoms ' + RNGT() + '. Nothing here clearly goes with one, or there isn’t enough logged yet.</p><div class="card kv" style="padding:4px 14px">' + N.map(x => '<div><span style="color:var(--ink)">' + x.l + '<small style="display:block;font-size:13px;color:var(--mut)">' + x.n + ' ' + (x.n === 1 ? x.w.replace(/^(\w+)s\b/, (m, w) => w === 'activitie' ? 'activity' : w) : x.w) + '</small></span><b style="align-self:center;color:' + (x.ok ? 'var(--teal)' : 'var(--mut)') + '">' + (x.ok ? 'Nothing found' : 'Needs more entries') + '</b></div>').join('') + '</div>' + foot; }
   if (k === 'trend') { const sc = A.stats.map(s => s.worst), v = sc.filter(num), hf = Math.floor(sc.length / 2), a1 = avg(sc.slice(0, hf).filter(num)), a2 = avg(sc.slice(hf).filter(num)); return '<div class="card box"><h3>Worst symptom each day</h3><div class="bars" style="height:120px" role="img" aria-label="Worst symptom each day">' + sc.map(x => '<div style="height:' + (x === null ? 0 : Math.max(3, x * 10)) + '%;background:' + (x === null ? 'transparent' : TINT[Math.max(0, Math.min(10, Math.round(x)))]) + '"></div>').join('') + '</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px"><span>' + parse(A.start).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span><span>Today</span></div></div><div class="card kv" style="padding:4px 14px"><div><span>Days with symptoms</span><b>' + v.filter(x => x > 0).length + ' of ' + A.logged + ' logged</b></div><div><span>Average on those days</span><b>' + r1(avg(v.filter(x => x > 0))) + ' of 10</b></div>' + (a1 !== null && a2 !== null ? '<div><span>First half → second half</span><b>' + r1(a1) + ' → ' + r1(a2) + '</b></div>' : '') + '</div>'; }
@@ -2282,7 +2377,7 @@ function insHTML() {
 }
 
 /* ================= my data ================= */
-const VER = 39;
+const VER = 40;
 async function renderData() { $('dVer').textContent = 'Version ' + VER + ' · screen ' + window.innerHeight + ' of ' + Math.max(screen.height, screen.width) + (document.documentElement.classList.contains('short') ? ' (short)' : '');
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
   { const P = tidyNow(); $('tidyRow').hidden = !P.total && !store.tidy; $('tidySub').textContent = P.total || 'undo'; }
@@ -2366,7 +2461,7 @@ function csv() {
     if (has(e, 'cycle')) P('Cycle', 'Flow', d.cycle?.flow, d.cycle?.note);
     if (has(e, 'note')) P('Note', '', '', d.note?.text);
     if (has(e, 'sym')) (d.sym || []).forEach(s => { const a = s.aura || {}; if ((a.looks || []).length) P('Aura', s.name + ': looked like', '', a.looks.join('; ')); if (a.side) P('Aura', s.name + ': side', a.side, ''); if (num(a.len) && a.len) P('Aura', s.name + ': aura length (min)', a.len, ''); if (a.head) P('Aura', s.name + ': headache after', a.head, num(a.after) ? 'started ' + a.after + ' min after' : ''); if ((s.helped || []).length) P('What helped', s.name, '', s.helped.join('; ')); if ((s.worse || []).length) P('Made it worse', s.name, '', s.worse.join('; ')); });
-    if (ctxHas(e.ctx)) { [['where', 'Where'], ['pos', 'Position'], ['doing', 'Doing']].forEach(([k, l]) => e.ctx[k] && P('Setting', l, e.ctx[k], e.ctx.src && e.ctx.src !== 'you' ? 'pre-filled (' + e.ctx.src + ')' : '')); if ((e.ctx.around || []).length) P('Setting', 'Surroundings', '', e.ctx.around.join('; ')); }
+    if (ctxHas(e.ctx)) { [['where', 'Where'], ['pos', 'Position'], ['doing', 'Doing']].forEach(([k, l]) => e.ctx[k] && P('Setting', l, ctxV(e.ctx, k).join('; '), e.ctx.src && e.ctx.src !== 'you' ? 'pre-filled (' + e.ctx.src + ')' : '')); if ((e.ctx.around || []).length) P('Setting', 'Surroundings', '', e.ctx.around.join('; ')); }
     if (e.wx && num(e.wx.p)) { P('Weather', 'Temperature (F)', r1(e.wx.t), ''); P('Weather', 'Air pressure (hPa)', r1(e.wx.p), 'sea level'); P('Weather', 'Humidity (%)', e.wx.h, ''); P('Weather', 'Conditions', WXC(e.wx.code), ''); }
   });
   store.checks.slice().sort((a, b) => (a.date + pad(a.min)).localeCompare(b.date + pad(b.min))).forEach(c => rows.push([c.date, fmtTime(c.min), 'Check-in', 'Feeling fine', '', ctxText(c.ctx), c.id]));
@@ -2447,10 +2542,14 @@ const CTXK = ['where', 'pos', 'doing'];
 const DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isAura = n => /aura|visual|vision|zigzag|ocular/i.test(n || '');
 const ctxOpts = k => { if (k === 'worse') return [...new Set([...runningActs().map(x => x.name), ...actNamesRecent(8).filter(x => !actHidden(x)).slice(0, 4), ...CTX.worse, ...(store.ctxOpts.worse || [])])]; const own = (store.ctxOpts[k] || []).concat(k === 'where' ? store.places.map(p => p.name) : []).filter(x => !CTX[k].some(y => y.toLowerCase() === x.toLowerCase())); return [...new Set(CTX[k].concat(own))]; };
+// Doing can hold several (a list); one is stored as plain text, as before.
+const ctxV = (c, k) => !c || !c[k] ? [] : Array.isArray(c[k]) ? c[k] : [c[k]];
+const ctxPack = L => L.length > 1 ? L : L[0] || '';
+const ctxTog = (c, k, v) => { const L = ctxV(c, k); return ctxPack(L.includes(v) ? L.filter(x => x !== v) : [...L, v]); };
 const ctxHas = c => !!(c && (c.where || c.pos || c.doing || (c.around || []).length));
 const whereText = w => ({ Car: 'In the car', Outside: 'Outside' })[w] || 'At ' + w;
-const ctxText = c => ctxHas(c) ? [...new Set([c.where && whereText(c.where), c.pos, c.doing, ...(c.around || [])].filter(Boolean))].join(' · ') : '';
-const ctxCopy = c => ({ where: c?.where || '', pos: c?.pos || '', doing: c?.doing || '', around: [...(c?.around || [])] });
+const ctxText = c => ctxHas(c) ? [...new Set([c.where && whereText(c.where), c.pos, ctxV(c, 'doing').join(', '), ...(c.around || [])].filter(Boolean))].join(' · ') : '';
+const ctxCopy = c => ({ where: c?.where || '', pos: c?.pos || '', doing: ctxPack([...ctxV(c, 'doing')]), around: [...(c?.around || [])] });
 const DOINGP = { Computer: 'at the computer', Phone: 'on the phone', Reading: 'reading', Meeting: 'in meetings', Driving: 'driving', Eating: 'eating', TV: 'watching TV', Exercise: 'exercising', Chores: 'doing chores' };
 const ctxPhrase = (k, v) => k === 'where' ? whereText(v).replace(/^\w/, ch => ch.toLowerCase()) : k === 'pos' ? 'while ' + v.toLowerCase() : 'while ' + (DOINGP[v] || 'doing “' + v + '”');
 const isSleepBlock = b => /sleep|bed|nap/i.test(b.name || '');
@@ -2509,7 +2608,7 @@ function ctxSecHTML() {
   const why = x.auto === 'routine' ? 'Filled in from your usual week: ' + esc(x.why) + '. Change anything that’s different today.' : x.auto === 'place' ? 'Pre-filled: you’re near ' + esc(x.why) + '. Change anything that’s different.' : x.auto === 'last' ? 'Copied from your last entry. Change anything that’s different.' : x.auto === 'check' ? 'From your check-in. Change anything that’s different.' : '';
   return '<section class="card sec" aria-label="The setting"><h3><span style="display:flex;align-items:center;gap:8px"><span class="cic" style="background:#0F766E;width:26px;height:26px">' + ico('pin') + '</span>The setting</span>' + (last ? '<button data-a="ctxLast">Same as last time</button>' : '') + '</h3>'
     + (why ? '<p class="msg" style="background:var(--tealbg);color:var(--teal);border-radius:10px;padding:6px 10px;font-weight:600;margin:0">' + why + '</p>' : !ctxHas(x) ? '<p class="msg" style="margin:0">Where were you and what were you doing? Optional, but it helps find triggers.' + (r && x.auto !== 'routine' ? ' <button data-a="ctxRoutine" style="color:var(--teal);font-weight:800">Fill in from my usual week</button>' : '') + '</p>' : '')
-    + ['where', 'pos', 'doing', 'around'].map(k => '<span class="fl" style="font-size:13px">' + CTXL[k] + '</span>' + ctxChips(k, x[k], k === 'around')).join('')
+    + ['where', 'pos', 'doing', 'around'].map(k => '<span class="fl" style="font-size:13px">' + CTXL[k] + (k === 'doing' ? ' · pick as many as you like' : '') + '</span>' + ctxChips(k, k === 'doing' ? ctxV(x, k) : x[k], k === 'around' || k === 'doing')).join('')
     + '<div style="display:flex;gap:16px"><button data-a="sheet" data-v="week" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My usual week ›</button><button data-a="sheet" data-v="places" style="color:var(--teal);font-weight:700;min-height:36px;font-size:14px">My places ›</button></div></section>';
 }
 // Visual migraine details and "what helped", inside one symptom.
@@ -2557,7 +2656,7 @@ function renderCheckin() {
   if (!ciDraft || (!ciTouched && Date.now() - ciAt > 15 * 60000)) { const r = routineCtx(todayId(), nowMin()), l = lastCtx(); ciDraft = ctxCopy(r ? r.ctx : l); ciDraft.around = []; ciAt = Date.now(); ciTouched = false; }
   const tags = CTXK.map(k => ciDraft[k]).filter(Boolean);
   let h = '<div class="card ci"><div class="todoh" style="color:#fff;opacity:.85"><span>QUICK CHECK-IN · ' + fmtTime(nowMin()) + '</span><button data-a="ciLater" style="color:#fff">Not now</button></div><div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">Feeling fine right now? Where are you?</b>';
-  if (ciOpen) h += CTXK.map(k => '<span class="lab" style="color:#fff;opacity:.8">' + CTXL[k] + '</span><div class="chips">' + ctxOpts(k).concat(ciDraft[k] && !ctxOpts(k).includes(ciDraft[k]) ? [ciDraft[k]] : []).map(o => '<button class="chip" data-a="ciSet" data-f="' + k + '" data-v="' + esc(o) + '" aria-pressed="' + (ciDraft[k] === o) + '">' + esc(o) + '</button>').join('') + '</div>').join('');
+  if (ciOpen) h += CTXK.map(k => '<span class="lab" style="color:#fff;opacity:.8">' + CTXL[k] + '</span><div class="chips">' + ctxOpts(k).concat(ctxV(ciDraft, k).filter(x => !ctxOpts(k).includes(x))).map(o => '<button class="chip" data-a="ciSet" data-f="' + k + '" data-v="' + esc(o) + '" aria-pressed="' + ctxV(ciDraft, k).includes(o) + '">' + esc(o) + '</button>').join('') + '</div>').join('');
   else h += '<div class="chips">' + (tags.length ? tags.map(x => '<span class="chip" style="display:inline-flex;align-items:center;background:rgba(255,255,255,.16);color:#fff;border:0">✓ ' + esc(x) + '</span>').join('') : '<span style="font-size:14px;opacity:.85">Tap Change to choose.</span>') + '<button class="chip" data-a="ciOpen" style="background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)">Change</button></div>';
   h += '<div style="display:flex;gap:8px"><button class="btn" data-a="ciSave" style="flex:1;background:#fff;color:#1F2A37">✓ Feeling fine · save</button><button class="btn" data-a="ciSym" style="background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;flex:none;width:auto">Not great</button></div>'
     + '<p style="margin:0;font-size:12px;line-height:1.4;opacity:.8">Check-ins on good moments show the app your normal day, so it can tell triggers from places you just spend a lot of time.</p></div></div>';
@@ -2581,7 +2680,7 @@ function ctxAnalysis(A, sym) {
   const dims = {}, flags = [];
   CTXK.forEach(k => {
     const o = obs.filter(e => e.ctx[k]), b = base.filter(c => c && c[k]), cnt = {}, bc = {};
-    o.forEach(e => cnt[e.ctx[k]] = (cnt[e.ctx[k]] || 0) + 1); b.forEach(c => bc[c[k]] = (bc[c[k]] || 0) + 1);
+    o.forEach(e => ctxV(e.ctx, k).forEach(v => cnt[v] = (cnt[v] || 0) + 1)); b.forEach(c => ctxV(c, k).forEach(v => bc[v] = (bc[v] || 0) + 1));
     const rows = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 4).map(([v, n]) => { const sh = n / o.length, ex = b.length >= 10 && b.length >= base.length * 0.5 ? (bc[v] || 0) / b.length : null; return { v, n, sh, ex, ratio: ex ? sh / ex : null }; });
     dims[k] = { rows, n: o.length };
     if (o.length >= 5) rows.forEach(r => { if (r.n >= 3 && r.ratio !== null && r.ratio >= 1.5 && r.sh - r.ex >= 0.15) flags.push({ k, ...r, n0: o.length }); });
@@ -2791,7 +2890,7 @@ function syncWhen() {
   $('edTime').value = pad(Math.floor(draft.min / 60)) + ':' + pad(draft.min % 60);
   $('edDate').value = draft.date;
   const t = todayId(); $('edDateL').firstChild.textContent = draft.date === t ? 'Today' : draft.date === addDays(t, -1) ? 'Yesterday' : parse(draft.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
-  $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + (draft.date === t && draft.min === nowMin() ? 'Now' : $('edDateL').firstChild.textContent);
+  stkQ(); $('edWhenT').textContent = fmtTime(draft.min); $('edWhenD').textContent = ' · ' + (draft.date === t && draft.min === nowMin() ? 'Now' : $('edDateL').firstChild.textContent);
   if ((draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none') && !draft.id) { const r = routineCtx(draft.date, draft.min); if (r ? r.name !== draft.ctx.why : draft.ctx.auto === 'routine') { draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; if (needsCtx()) renderSecs(); } }
   const sl = draft.d.sleep; if (sl && sl._autoN && sleepKind(sl) === 'night') { const n = guessNight(); if (sl.night !== n) { sl.night = n; if (draft.cats.includes('sleep')) renderSecs(); } }
 }
@@ -2807,7 +2906,7 @@ function edMode() {
 const detBtn = (k, sum) => '<button class="mrow" data-a="edDet" data-v="' + k + '" aria-expanded="' + edDet.has(k) + '"><span>' + (edDet.has(k) ? 'Fewer details' : 'More details') + (edDet.has(k) ? '' : '<span class="s">' + esc(sum) + '</span>') + '</span><span aria-hidden="true">' + (edDet.has(k) ? '▴' : '▾') + '</span></button>';
 const r5 = (label, f, v, lo, hi) => '<div class="r5"><div>' + label + '<span>1 ' + lo + ' · 5 ' + hi + '</span></div><div>' + [1, 2, 3, 4, 5].map(i => '<button data-a="set" data-f="' + f + '" data-v="' + i + '" aria-pressed="' + (v === i) + '" aria-label="' + label + ' ' + i + '">' + i + '</button>').join('') + '</div></div>';
 // Body areas used most for pain, then common ones.
-function painAreas(sel) { const n = {}; all().forEach(e => { const a = has(e, 'pain') && e.d.pain?.area; if (a) n[a] = (n[a] || 0) + 1; if (has(e, 'sym')) (e.d.sym || []).forEach(s => { if (isPain(s.name) && s.area) n[s.area] = (n[s.area] || 0) + 1; }); }); const L = [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'Head', 'Neck', 'Shoulders', 'Lower back', 'Stomach', 'Knees', 'Hips', 'Hands', 'Upper back'])].slice(0, 9); if (sel && !L.includes(sel)) L[L.length - 1] = sel; return L; }
+function painAreas(sel) { const n = {}; all().forEach(e => { const a = has(e, 'pain') && e.d.pain?.area; if (a) n[AOLD[a] || a] = (n[AOLD[a] || a] || 0) + 1; if (has(e, 'sym')) (e.d.sym || []).forEach(s => { if (isPain(s.name)) spotsOf(s).forEach(x => { if (x.a) n[x.a] = (n[x.a] || 0) + 1; }); }); }); const L = [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'Head', 'Neck', 'Shoulder', 'Lower back', 'Stomach', 'Knee', 'Hip', 'Hand', 'Upper back'])].slice(0, 9); if (sel && !L.includes(sel)) L[L.length - 1] = sel; return L; }
 // One way in for every category, wherever the button is.
 const pkNamesIn = c => c === 'sym' ? (draft.d.sym || []).map(x => x.name) : c === 'act' ? [draft.d.act?.text].filter(Boolean) : ITEMS(c, draft.d[c] || {}).map(x => x[pkField(c)]);
 function newOf(c) { if (c === 'pain') c = 'sym'; if (c === 'wake') c = 'sleep'; if (c === 'sym') return qkStart(); if (c === 'act') return openAs(); if (PK[c]) { fromMenu = false; return openPk(c, 'new'); } openEditor(null, c); }
@@ -2815,7 +2914,7 @@ function openEditor(e, cat, fav) {
   hideToast(); edPk = ''; edGrid = false; edDet = new Set(); fromMenu = false; edKind = e ? 'edit' : fav ? 'fav' : 'new'; edFav = fav ? fav.name : '';
   arranging = false; prefEd = {}; wtHtEdit = false; symUpForm = null;
   if (e) draft = JSON.parse(JSON.stringify(e));
-  else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; }
+  else if (fav) { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: [...fav.cats], d: JSON.parse(JSON.stringify(fav.d)) }; if (cur < t) (draft.d.sym || []).forEach(s => { if (s.open) { delete s.open; Object.assign(s, pastEnd(cur, 720)); } }); }
   else { const t = todayId(); draft = { id: null, date: cur, min: cur === t ? nowMin() : 720, cats: cat ? [cat] : [], d: {} }; }
   dirty = !!fav; $('edDel').hidden = !e; $('edAgain').hidden = !e;
   ['food', 'supp', 'med'].forEach(c => { if (draft.d[c]) normItems(c, draft.d[c]); }); pend = {}; bkFlash = {}; bkOpen = {};
@@ -2896,8 +2995,8 @@ function renderSecs() {
   for (const [c, l] of CATS) {
     if (!draft.cats.includes(c)) continue; defaults(c); const v = d[c];
     h += '<section class="card sec" aria-label="' + esc(l) + '"><h3><span style="display:flex;align-items:center;gap:8px">' + cic(c, 26) + esc(l) + '</span>' + '</h3>';
-    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<label class="fl" style="font-size:13px">Body area<select data-f="sym.' + i + '.area">' + opt(AREAS, s.area, 'Choose a body area (optional)') + '</select></label>' + symWakeHTML(s, i) + symDurHTML(s, i) + symChangesHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Nothing picked yet.</p>'; if (c === 'sym') h += pkBtn('sym', v.length);
-    if (c === 'pain') h += '<span class="fl" style="display:block;font-size:14px;color:var(--ink)">Where?</span><div class="w3">' + painAreas(v.area).map(a => '<button class="chip" data-a="painAt" data-v="' + esc(a) + '" aria-pressed="' + (v.area === a) + '">' + esc(a) + '</button>').join('') + '</div><select data-f="pain.area" aria-label="Another body area">' + opt(AREAS, painAreas(v.area).includes(v.area) ? '' : v.area, 'Somewhere else…') + '</select>'
+    if (c === 'sym') h += v.length ? v.map((s, i) => '<div class="symr"><div class="hd">' + esc(s.name) + '<button data-a="symDel" data-v="' + i + '">Remove</button></div><span class="fl" style="font-size:13px">How bad? (0–10)</span>' + scale('sym.' + i + '.sev', s.sev) + '<button class="mrow" data-a="bpEd" data-v="' + i + '"><span style="flex:1;min-width:0"><small style="display:block;color:var(--mut);font-size:13px">Where</small>' + (s.area ? esc(s.area) : 'Choose body parts (optional)') + '</span><span aria-hidden="true" style="color:var(--teal);font-size:20px">›</span></button>' + symWakeHTML(s, i) + symDurHTML(s, i) + symChangesHTML(s, i) + worseHTML(s, i) + auraHTML(s, i) + '</div>').join('') : '<p class="msg">Nothing picked yet.</p>'; if (c === 'sym') h += pkBtn('sym', v.length);
+    if (c === 'pain') h += '<span class="fl" style="display:block;font-size:14px;color:var(--ink)">Where?</span><div class="w3">' + painAreas(v.area).map(a => '<button class="chip" data-a="painAt" data-v="' + esc(a) + '" aria-pressed="' + (v.area === a) + '">' + esc(a) + '</button>').join('') + '</div><select data-f="pain.area" aria-label="Another body area">' + opt([...new Set([...AREAS, v.area].filter(Boolean))], painAreas(v.area).includes(v.area) ? '' : v.area, 'Somewhere else…') + '</select>'
       + '<span class="fl" style="display:block;font-size:14px;color:var(--ink)">How bad? <span style="color:var(--mut)">0 none · 10 worst</span></span><div class="p11">' + TINT.map((t, i) => '<button data-a="set" data-f="pain.v" data-v="' + i + '" style="background:' + t + '" aria-pressed="' + (v.v === i) + '" aria-label="' + i + '">' + i + '</button>').join('') + '</div>';
     if (c === 'food' || c === 'supp' || c === 'med') {
       const L = v.items, many = L.length > 1, dlId = { food: 'dlFood', supp: 'dlSupp', med: 'dlMed' }[c], noun = { food: 'food or drink', supp: 'supplement', med: 'medicine' }[c];
@@ -2953,6 +3052,7 @@ function renderSecs() {
     h += '</section>';
     if ((c === 'sym' || c === 'pain') && !ctxDone) { ctxDone = true; if (c === 'pain') { h += detBtn('ctx', ctxHas(draft.ctx) ? ctxText(draft.ctx) : 'Where you were and what you were doing'); if (edDet.has('ctx')) h += ctxSecHTML(); } else h += ctxSecHTML(); }
   }
+  if (draft.cats.includes('sym') && !draft.cats.includes('note')) { d.note = d.note || { text: '' }; h += '<section class="card sec" aria-label="Note"><label class="fl" style="color:var(--ink)">Note (optional)<textarea rows="2" data-f="note.text" placeholder="Anything you want to remember">' + esc(d.note.text || '') + '</textarea></label></section>'; }
   $('edSecs').innerHTML = h || '<p class="msg" style="text-align:center;padding:12px">Choose what you want to log above.</p>';
 }
 let symUpForm = null;
@@ -2980,7 +3080,8 @@ function lastWakeLM() { const now = lmNow(); let best = null; all().forEach(e =>
 function symDurHTML(s, i) {
   const st = symState(s);
   let h = '<span class="fl" style="font-size:13px">How long?</span><div class="seg3 dur3" role="group" aria-label="How long">' + [['open', '⏳', 'Still going'], ['ended', '⏹', 'Ended'], ['brief', '⚡', 'Came and went']].map(([k, ic, l]) => '<button data-a="symState" data-f="' + i + '" data-v="' + k + '" aria-pressed="' + (st === k) + '"><span aria-hidden="true">' + ic + '</span>' + l + '</button>').join('') + '</div>';
-  if (st === 'open') h += '<p class="msg" style="margin-top:-2px">It stays at the top of Today until you tap <b>End</b>.</p>';
+  if (st === 'open' && draft.date < todayId()) h += '<p class="msg" style="margin-top:-2px;color:light-dark(#B45309,#F5B455);font-weight:700">This counts as going on since ' + esc(shortDay(draft.date)) + ', ' + durText(lmNow() - lmOf(draft.date, draft.min)) + ' so far. If it stopped, pick Ended.</p>';
+  else if (st === 'open') h += '<p class="msg" style="margin-top:-2px">It stays at the top of Today until you tap <b>End</b>.</p>';
   if (st === 'ended') { const z = symEndLM(draft, s), d = z === null ? null : z - lmOf(draft.date, draft.min);
     h += '<div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px"><label class="fl">Ended on<input class="in" type="date" data-f="sym.' + i + '.endDate" value="' + esc(s.endDate || (z !== null ? lmDate(z) : draft.date)) + '" aria-label="Day it ended"></label>' + timeIn('sym.' + i + '.end', s.end, 'At') + '</div>'
       + (d !== null && d < 0 ? '<p class="msg" style="margin-top:-2px;color:#B42318;font-weight:700">That is before it started (' + esc(cap(lmText(lmOf(draft.date, draft.min)))) + '). Check the day and time.</p>' : d !== null ? '<p class="msg" style="margin-top:-2px">Lasted <b style="color:var(--ink)">' + durText(d) + '</b></p>' : ''); }
@@ -2999,7 +3100,7 @@ function hasData(c) {
   return { sym: () => (draft.d.sym || []).length > 0, pain: () => num(v.v), food: () => !!(foodItems(v).length || v.tags?.length), supp: () => suppItems(v).length > 0, med: () => medItems(v).length > 0, sleep: () => num(v.start), wake: () => num(v.level), vit: () => VITS.some(([k]) => num(v[k])), mood: () => num(v.mood) || num(v.energy) || num(v.stress) || num(v.fear) || num(v.anx), water: () => v.cups > 0, bath: () => !!v.kind, act: () => !!v.text?.trim(), cycle: () => !!v.flow, note: () => !!v.text?.trim() }[c]();
 }
 function saveEntry() {
-  readWheel(); flushPend();
+  readWheel(); flushPend(); if (draft.cats.includes('sym') && !draft.cats.includes('note') && (draft.d.note?.text || '').trim()) draft.cats.push('note');
   if (draft.d.wt && draft.cats.includes('wt')) { const u = draft.d.wt.unit === 'kg' ? 'kg' : 'lb'; draft.d.wt.unit = u; if (meta.wUnit !== u) { meta.wUnit = u; saveMeta(); } ['fat', 'waist'].forEach(k => { if (!num(draft.d.wt[k])) delete draft.d.wt[k]; }); }
   ['supp', 'med'].forEach(c => (draft.d[c]?.items || []).forEach(it => { const t = doseText(it); if (t) it.dose = t; if (c === 'med') it.withFood = it.timing === 'food'; DETAIL.forEach(k => { if (it[k] === '' || it[k] == null || it[k] === false) delete it[k]; }); }));
   if (draft.d.act) { if (draft.d.act.plan) { draft.d.act.open = true; draft.d.act.minutes = +draft.d.act.minutes || null; } else if (draft.d.act.open) draft.d.act.minutes = null; else if (!num(+draft.d.act.minutes) || +draft.d.act.minutes <= 0) draft.d.act.minutes = 30; else draft.d.act.minutes = +draft.d.act.minutes; }
@@ -3035,9 +3136,16 @@ async function saveFav() {
   const d = {}; cats.forEach(c => d[c] = draft.d[c]);
   store.favs.push({ id: uid(), name: name.slice(0, 40), cats, d: cleanCopy(null, d) }); persist(); markBig('You added a favorite'); toast('Saved as a favorite');
 }
-function logAgain() {
-  draft.d = cleanCopy(null, draft.d); draft.id = null; draft.date = todayId(); draft.min = nowMin(); delete draft.wx; if (ctxHas(draft.ctx)) draft.ctx = { ...ctxCopy(draft.ctx), auto: 'last' };
-  edKind = 'copy'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); $('ed').querySelector('.ovb').scrollTop = 0; toast('Copied. Check the time, then Save.');
+// Log again: today, or the same day as the entry it copies.
+let agFrom = null;
+function askAgain(id) { const e = id ? store.entries[id] : draft; if (!e) return; if (e.date >= todayId()) { if (id) openEditor(e); logAgain(); return; } agFrom = id || 'ed';
+  const o = (k, t, x) => '<button class="qko" data-a="againGo" data-v="' + k + '"><span style="flex:1"><b>' + t + '</b><span class="s">' + x + '</span></span><span aria-hidden="true" style="color:var(--teal);font-size:20px">›</span></button>';
+  $('amBody').innerHTML = '<div class="wh" style="padding-top:4px"><span style="width:44px"></span><b>Log again</b><button class="rb" data-a="amClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="msg" style="margin:8px 4px 12px;font-size:15px">Makes a new copy of <b style="color:var(--ink)">' + esc(dayLines(e)[0]?.t || dayLines(e)[0]?.m || CNAME[e.cats[0]]) + '</b>. The first one stays as it is.</p><div style="display:flex;flex-direction:column;gap:8px">' + o('today', 'Today, now', esc(shortDay(todayId())) + ', ' + fmtTime(nowMin())) + o('same', 'The same day', esc(shortDay(e.date)) + '. You pick the time.') + '</div><p class="msg" style="margin:10px 4px 4px">You can change anything before saving.</p>'; $('am').hidden = false; }
+function logAgain(same) {
+  const len = (draft.d.sym || []).map(s => symDur(draft, s));
+  draft.d = cleanCopy(null, draft.d); draft.id = null; if (!same) { draft.date = todayId(); draft.min = nowMin(); } delete draft.wx; if (ctxHas(draft.ctx)) draft.ctx = { ...ctxCopy(draft.ctx), auto: 'last' };
+  if (same) (draft.d.sym || []).forEach((s, i) => { delete s.open; const z = Math.min(lmNow(), lmOf(draft.date, draft.min) + (len[i] || 60)); s.end = clk(z); s.endDate = lmDate(z); });
+  edKind = 'copy'; $('edDel').hidden = $('edAgain').hidden = true; dirty = true; renderSecs(); setWheel(); syncWhen(); $('ed').querySelector('.ovb').scrollTop = 0; if (same && $('whenMore').hidden) $('whenBtn').click(); toast(same ? 'Copied. Set the time, then Save.' : 'Copied. Check the time, then Save.');
 }
 
 /* ================= weather ================= */
@@ -3257,7 +3365,7 @@ function renderPicker() {
   let h = '';
   if (q) { const sc = n => { const l = n.toLowerCase(); return l === ql ? 4 : l.startsWith(ql) ? 3 : l.split(/[\s(/-]+/).some(w => w.startsWith(ql)) ? 2 : ql.length > 3 && l.includes(ql) ? 1 : 0; };
     const brand = k === 'supp' || k === 'med' ? new Set(DBL(k).filter(x => ql.length > 1 && x.b.some(b => b.toLowerCase().startsWith(ql))).map(x => actKey(x.n))) : new Set();
-    const inG = x => ql.length > 2 && !L.some(y => sc(y.n)) && x.g.toLowerCase().includes(ql), hits = L.map(x => ({ ...x, s: sc(x.n) || (brand.has(x.kk) ? 1.5 : 0) || (k === 'sym' && x.kk === 'pain' && ql.length > 1 && (Object.keys(PAINS).some(o => painAt(o) && o.startsWith(ql)) || AREAS.some(a => a !== 'Other' && a.toLowerCase().startsWith(ql) || (a.replace(/(ee|ip|an|ar|e|er)s$/, '$1') + ' pain').toLowerCase().startsWith(ql))) ? 1.5 : 0) || (inG(x) ? .5 : 0) })).filter(x => x.s).sort((a, b) => b.s - a.s || b.c - a.c || a.n.localeCompare(b.n)).slice(0, 40), exact = hits.some(x => x.s === 4);
+    const inG = x => ql.length > 2 && !L.some(y => sc(y.n)) && x.g.toLowerCase().includes(ql), hits = L.map(x => ({ ...x, s: sc(x.n) || (brand.has(x.kk) ? 1.5 : 0) || (k === 'sym' && x.kk === 'pain' && ql.length > 1 && (Object.keys(PAINS).some(o => painAt(o) && o.startsWith(ql)) || !!areaFind(ql)) ? 1.5 : 0) || (inG(x) ? .5 : 0) })).filter(x => x.s).sort((a, b) => b.s - a.s || b.c - a.c || a.n.localeCompare(b.n)).slice(0, 40), exact = hits.some(x => x.s === 4);
     const db = k === 'supp' || k === 'med' ? DBL(k).filter(x => !L.some(y => y.kk === actKey(x.n)) && (sc(x.n) || x.b.some(b => b.toLowerCase().startsWith(ql)))).sort((a, b) => sc(b.n) - sc(a.n)).slice(0, 8) : [];
     if (!exact && !(k === 'sym' && painAt(q)) && !db.some(x => x.n.toLowerCase() === ql)) h += '<div class="pkc"><button class="chip" data-a="spNew" style="border-style:dashed;color:var(--teal);font-weight:800">+ Add “' + esc(q) + '”</button></div>';
     h += sec('Matches', hits) + (db.length ? '<div><div class="pkh"><span>Common ' + D.t.toLowerCase() + '</span></div><div class="pkc">' + db.map(x => '<button class="chip" data-a="spDb" data-v="' + esc(x.n) + '">+ ' + esc(x.n) + (x.b.length ? '<small>' + esc(x.b.join(', ')) + '</small>' : '') + '</button>').join('') + '</div></div>' : '');
@@ -3291,14 +3399,16 @@ async function pkRename(k, from) { const to = ((await askText('New name for “'
   if (pk.sel && pkSeld(from)) { pk.sel = new Set([...pk.sel].map(x => is(x) ? name : x)); }
   pk.open = tk; if (!persist()) return; renderPicker(); render(); toast((hit ? 'Combined into ' : 'Renamed to ') + name, () => { store = JSON.parse(snap); normStore(); persist(); if (pk) renderPicker(); render(); }); }
 // ---- After picking ----
-function pkFill(k, S) { const d = draft.d; if (k === 'sym') { d.sym = (d.sym || []).filter(x => S.some(n => actKey(n) === actKey(x.name))); S.forEach(n => { if (!d.sym.some(x => actKey(x.name) === actKey(n))) d.sym.push({ name: n, sev: null, area: '', open: true, ...(draft.wakeWith ? { wake: 'with' } : {}) }); }); return; }
+// A symptom added to a past day ends after an hour until you say otherwise. Today it is still going.
+function pastEnd(date, min) { if (date >= todayId()) return { open: true }; const z = lmOf(date, min) + 60; return { end: clk(z), endDate: lmDate(z) }; }
+function pkFill(k, S) { const d = draft.d; if (k === 'sym') { d.sym = (d.sym || []).filter(x => S.some(n => actKey(n) === actKey(x.name))); S.forEach(n => { if (!d.sym.some(x => actKey(x.name) === actKey(n))) d.sym.push({ name: n, sev: null, area: '', ...pastEnd(draft.date, draft.min), ...(draft.wakeWith ? { wake: 'with' } : {}) }); }); return; }
   if (k === 'act') { d.act = d.act || { text: '', minutes: 30, intensity: '', after: '' }; d.act.text = S[0] || ''; return; }
   const f = pkField(k); d[k] = d[k] || { items: [], ...(k === 'food' ? { tags: [] } : {}) }; d[k].items = (d[k].items || []).filter(x => S.some(n => actKey(n) === actKey(x[f]))); S.forEach(n => { if (!d[k].items.some(x => actKey(x[f]) === actKey(n))) { d[k].items.push(pkItem(k, n)); if (k === 'food') { const sv = store.lists.foods.find(x => actKey(x.text) === actKey(n)); if (sv?.tags?.length) d.food.tags = [...new Set([...(d.food.tags || []), ...sv.tags])]; } } }); normItems(k, d[k]); }
 function pkGo(now) { const { k, mode, sel } = pk; let S = [...sel], ar = pk.area || ''; if (k === 'sym') { S.forEach(n => ar = painAt(n) || ar); S = [...new Set(S.map(n => painAt(n) ? 'Pain' : n))]; } if (pk.org) { pk.org = false; pk.open = ''; $('spQ').value = ''; if (mode === 'org') { $('sp').hidden = true; pk = null; render(); if (!$('ls').hidden) renderSheet(); } else { renderPicker(); $('sp').querySelector('.ovb').scrollTop = 0; } return; }
   if ($('spQ').value.trim()) { spNew(); toast('Added “' + [...pk.sel].pop() + '”. Tap ' + (now ? PK[k].now : mode === 'into' ? 'Done' : 'Next') + ' again to go on.'); return; } if (!S.length && mode === 'new') { toast('Pick at least one ' + PK[k].one); return; }
   if (mode === 'into') { pkFill(k, S); if (k === 'sym' && ar) { const p = draft.d.sym.find(x => isPain(x.name) && !x.area && x.sev === null); if (p) p.area = ar; } draft.wakeWith = false; if (S.length || (draft.d[k]?.items || draft.d.sym || []).length === 0) dirty = true; $('sp').hidden = true; pk = null; renderCats(); renderSecs(); return; }
   const fm = fromMenu; $('sp').hidden = true;
-  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null, area: qk.syms.find(x => x.name === n)?.area || (isPain(n) ? ar : '') })); if (painOnly()) { pk = null; qk.i = 0; qk.step = 'pain'; renderQk(); return; } pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { const o = qk.syms.length === 1 && !qk.past && openSyms().find(y => actKey(y.s.name) === actKey(S[0])); if (o) { qk = null; openUp(o.e.id + '|' + o.i); toast(sNm(o.s) + ' is already going since ' + lmText(lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Update it here.'); return; } qk.step = 'sev'; qk.i = 0; renderQk(); } return; }
+  if (k === 'sym') { qk.syms = S.map(n => ({ name: n, sev: qk.syms.find(x => x.name === n)?.sev ?? null, area: qk.syms.find(x => x.name === n)?.area || (isPain(n) ? ar : ''), spots: qk.syms.find(x => x.name === n)?.spots })); if (painOnly()) { pk = null; qk.i = 0; qk.step = 'pain'; renderQk(); return; } pk = null; if (now) { qk.step = 'start'; qkCommit(true); } else { const o = qk.syms.length === 1 && !qk.past && openSyms().find(y => actKey(y.s.name) === actKey(S[0])); if (o) { qk = null; openUp(o.e.id + '|' + o.i); toast(sNm(o.s) + ' is already going since ' + lmText(lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Update it here.'); return; } qk.step = oneSym() ? 'pain' : 'sev'; qk.i = 0; renderQk(); } return; }
   if (k === 'act') { const same = asSel && actKey(asSel) === actKey(S[0]); pk = null; if (!same && !asKeep) asReset(S[0]); else if (!same) asMin = usualMin(S[0]); if (!asKeep) asStSet = false; asSel = S[0]; asKeep = false; if (now) { asWhen = 'now'; asFrom = null; asStart(); } else { renderAs(); $('as').hidden = false; } return; }
   pk = null; const before = new Set(Object.keys(store.entries)); openEditor(null, k); pkFill(k, S); draft.cats = [k]; dirty = true; fromMenu = fm; edPk = k; renderSecs(); syncWhen();
   if (now) { saveEntry(); const id = Object.keys(store.entries).find(x => !before.has(x)); if (id) toast(S.slice(0, 2).join(', ') + (S.length > 2 ? ' +' + (S.length - 2) : '') + ' saved at ' + fmtTime(store.entries[id].min), () => { delete store.entries[id]; persist(); render(); }); } }
@@ -3326,6 +3436,8 @@ document.addEventListener('click', async ev => {
     case 'tab': setTab(v); break;
     case 'day': cur = v; mon = v.slice(0, 7); $('ls').hidden = true; lsStack = []; if (tab !== 'today') setTab('today'); else { render(); scrollTo(0, 0); } break;
     case 'wk': { const t = todayId(), n = addDays(cur, +v); cur = +v > 0 && cur <= t && n > t ? t : n; render(); break; }
+    case 'stkTop': scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break;
+    case 'stkToday': cur = todayId(); mon = cur.slice(0, 7); render(); scrollTo(0, 0); break;
     case 'insWhy': lsGo('ins', () => insSec = 'why:' + v); break;
     case 'insOpen': lsGo('ins', () => insSec = v); break;
     case 'insAct2': lsGo('ins', () => { insSec = 'act'; insActSym = v; }); break;
@@ -3372,7 +3484,7 @@ document.addEventListener('click', async ev => {
     case 'wakeAdd': { const s = draft.d.sleep; s.wakes = s.wakes || []; if (!s.wakes.length) delete s.wake; s.wakes.push({ woke: null, back: null }); dirty = true; renderSecs(); break; }
     case 'wakeDel': draft.d.sleep.wakes.splice(+v, 1); dirty = true; renderSecs(); break;
     case 'symDel': draft.d.sym.splice(+v, 1); dirty = true; renderSecs(); break;
-    case 'spT': if (pkSeld(v)) { pk.sel = new Set([...pk.sel].filter(x => actKey(x) !== actKey(v))); } else { if (!PK[pk.k].multi) pk.sel.clear(); pk.sel.add(v); if (pk.k === 'sym' && isPain(v) && $('spQ').value.trim()) { const l = $('spQ').value.trim().toLowerCase(), o = Object.keys(PAINS).find(x => x.startsWith(l)); pk.area = (o && l.length > 2 && painAt(o)) || (b => b.length > 2 && AREAS.find(a => a.toLowerCase().startsWith(b)))(l.replace(/\s+pains?$/, '')) || ''; } if ($('spQ').value) $('spQ').value = ''; } renderPicker(); break;
+    case 'spT': if (pkSeld(v)) { pk.sel = new Set([...pk.sel].filter(x => actKey(x) !== actKey(v))); } else { if (!PK[pk.k].multi) pk.sel.clear(); pk.sel.add(v); if (pk.k === 'sym' && isPain(v) && $('spQ').value.trim()) { const l = $('spQ').value.trim().toLowerCase(), o = Object.keys(PAINS).find(x => x.startsWith(l)); pk.area = (o && l.length > 2 && painAt(o)) || (l.length > 2 ? areaFind(l) : ''); } if ($('spQ').value) $('spQ').value = ''; } renderPicker(); break;
     case 'spNew': spNew(); break;
     case 'spClose': spLeave(); break;
     case 'spAdd': pkGo(); break;
@@ -3394,7 +3506,8 @@ document.addEventListener('click', async ev => {
     case 'qDel': store.questions = store.questions.filter(q => q.id !== v); persist(); renderSheet(); break;
     case 'fav': { const f = store.favs.find(x => x.id === v); if (f) openEditor(null, null, f); break; }
     case 'favSave': saveFav(); break;
-    case 'again': logAgain(); break;
+    case 'again': askAgain(''); break;
+    case 'againGo': { const id = agFrom; $('am').hidden = true; if (id !== 'ed') { const e = store.entries[id]; if (!e) break; openEditor(e); } logAgain(v === 'same'); break; }
     case 'fPain': fPain = fPain === +v ? null : +v; renderTodo(); break;
     case 'followOpen': followOpen = !followOpen; renderTodo(); break;
     case 'todoHide': todoHide = true; renderTodo(); toast('Hidden until the app is opened again'); break;
@@ -3410,7 +3523,7 @@ document.addEventListener('click', async ev => {
     case 'bold': meta.bold = !meta.bold; saveMeta(); applyLook(); renderSheet(); break;
     case 'pat': lsGo('pat', () => patIdx = +v); break;
     case 'patQ': { const p = lastA?.pats[patIdx]; if (p) { store.questions.push({ id: uid(), text: 'Could this be connected? ' + p.text + ' (' + p.count + ')', done: false }); persist(); toast('Added to questions for my doctor'); } break; }
-    case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) { openEditor(e); logAgain(); } break; }
+    case 'swRepeat': { const e = store.entries[v]; closeSwipe(); if (e) askAgain(v); break; }
     case 'swDelete': { closeSwipe(); const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Entry deleted', () => { store.entries[old.id] = old; persist(); render(); }); break; }
     // More than 30 minutes after it was due, ask when it was taken instead of assuming now.
     case 'doseTake': { const [d0, , tm] = v.split('|'); if (d0 === todayId() && nowMin() > +tm + 30) openEnd('dose', v); else doseTake(v); break; }
@@ -3440,11 +3553,11 @@ document.addEventListener('click', async ev => {
     case 'pinForgot': if (await ask('Forgot your PIN? The only way back in is to erase the log on this phone, then restore your latest backup from iCloud Drive under My data.', 'Erase log', true) && await ask('Erase everything on this phone now? This cannot be undone.', 'Erase', true)) { try { localStorage.removeItem(K2); localStorage.removeItem(K1); indexedDB.deleteDatabase('healthlog'); } catch (e) {} delete meta.pin; saveMeta(); store = { version: 2, entries: {}, lists: { symptoms: [] }, favs: [], questions: [], meds: [], doses: {} }; normStore(); dataVer++; $('lock').hidden = true; setTab('data'); toast('Log erased. Restore your backup here.'); } break;
     case 'lsClose': if (!$('ls').classList.contains('half') && lsBack()) break; lsStack = []; $('ls').hidden = true; render(); if (draft && !$('ed').hidden && needsCtx()) { if (!draft.id && (draft.ctx?.auto === 'routine' || draft.ctx?.auto === 'none')) { const r = routineCtx(draft.date, draft.min); draft.ctx = r ? { ...ctxCopy(r.ctx), auto: 'routine', why: r.name } : { ...ctxCopy(null), auto: 'none' }; } renderSecs(); } break;
     case 'listDel': { const k = b.dataset.c, L = k.startsWith('ctx:') ? store.ctxOpts[k.slice(4)] : store.lists[k], x = L[+v]; L.splice(+v, 1); persist(); renderSheet(); toast('Removed', () => { L.splice(+v, 0, x); persist(); renderSheet(); }); break; }
-    case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
+    case 'ctx': { const x = draft.ctx; if (b.dataset.f === 'around') { const i = x.around.indexOf(v); i >= 0 ? x.around.splice(i, 1) : x.around.push(v); } else if (b.dataset.f === 'doing') x.doing = ctxTog(x, 'doing', v); else x[b.dataset.f] = x[b.dataset.f] === v ? '' : v; x.auto = ''; dirty = true; renderSecs(); break; }
     case 'ctxOther': { const k = b.dataset.f, path = b.dataset.p, L = { where: 'a place', doing: 'something you were doing', around: 'something around you', helped: 'something that helped', looks: 'what you saw', worse: 'something that made it worse' }[k] || 'your own';
       const n = ((await askText('Add ' + L + '. It stays as a button for next time.', '', { yes: 'Add' })) || '').slice(0, 40); if (!n || !draft) break;
       const ex = ctxOpts(k).find(y => y.toLowerCase() === n.toLowerCase()), val = ex || n; if (!ex) { if (k === 'where') store.places.push({ id: uid(), name: n }); else store.ctxOpts[k].push(n); persist(); }
-      if (path) { const arr = getPath(path) || []; if (!arr.includes(val)) arr.push(val); setPath(path, arr); } else { const x = draft.ctx; if (k === 'around') { if (!x.around.includes(val)) x.around.push(val); } else x[k] = val; x.auto = ''; dirty = true; }
+      if (path) { const arr = getPath(path) || []; if (!arr.includes(val)) arr.push(val); setPath(path, arr); } else { const x = draft.ctx; if (k === 'around') { if (!x.around.includes(val)) x.around.push(val); } else if (k === 'doing') { if (!ctxV(x, k).includes(val)) x.doing = ctxTog(x, k, val); } else x[k] = val; x.auto = ''; dirty = true; }
       renderSecs(); break; }
     case 'ctxLast': { const l = lastCtx(draft.id); if (l) { draft.ctx = { ...ctxCopy(l), auto: 'last' }; dirty = true; renderSecs(); } break; }
     case 'ctxRoutine': { const r = routineCtx(draft.date, draft.min); if (r) { draft.ctx = { ...ctxCopy(r.ctx), auto: 'routine', why: r.name }; dirty = true; renderSecs(); } break; }
@@ -3472,7 +3585,7 @@ document.addEventListener('click', async ev => {
     case 'ciClear': { if (!await ask('Remove all ' + store.checks.length + ' check-ins? Entries are not affected.', 'Remove', true)) break; const old = store.checks; store.checks = []; persist(); renderSheet(); toast('Check-ins removed', () => { store.checks = old; persist(); renderSheet(); }); break; }
     case 'ciLater': meta.ciSnooze = Date.now() + 3 * 3600e3; saveMeta(); renderCheckin(); break;
     case 'ciOpen': ciOpen = !ciOpen; renderCheckin(); break;
-    case 'ciSet': ciTouched = true; ciDraft[b.dataset.f] = ciDraft[b.dataset.f] === v ? '' : v; renderCheckin(); break;
+    case 'ciSet': ciTouched = true; ciDraft[b.dataset.f] = b.dataset.f === 'doing' ? ctxTog(ciDraft, 'doing', v) : ciDraft[b.dataset.f] === v ? '' : v; renderCheckin(); break;
     case 'ciSave': { if (!ctxHas(ciDraft)) { ciOpen = true; renderCheckin(); toast('Choose where you are first'); break; } const c = { id: uid(), date: todayId(), min: nowMin(), ctx: ctxCopy(ciDraft) }; store.checks.push(c); persist(); ciDraft = null; ciOpen = false; renderToday(); toast('Check-in saved', () => { store.checks = store.checks.filter(y => y !== c); persist(); renderToday(); }); break; }
     case 'ciSym': { const c = ciDraft ? ctxCopy(ciDraft) : null; openEditor(null, 'sym'); if (ctxHas(c)) { draft.ctx = { ...c, auto: 'check' }; renderSecs(); } break; }
     case 'symNoFollow': { const e = store.entries[v]; if (!e) break; (e.d.sym || []).forEach(s => { if (!num(s.end) && !(s.helped || []).length) s.noFollow = true; }); persist(); renderToday(); break; }
@@ -3520,13 +3633,26 @@ document.addEventListener('click', async ev => {
     case 'qmOff': edGrid = !edGrid; renderCats(); renderSecs(); $('ed').querySelector('.ovb').scrollTop = 0; break;
     case 'qkSev': { const s = qk?.syms[qk.i]; if (!s) break; s.sev = +v; renderQk(); setTimeout(() => { if (qk && qk.step === 'sev') qkNext(); }, 160); break; }
     case 'qkSkip': if (qk) qkNext(); break;
-    case 'qkBack': { if (!qk) break; if (qk.step === 'start') { qk.step = 'sev'; qk.i = qk.syms.length - 1; } else if (qk.i > 0) qk.i--; else { qk.step = 'pick'; $('qk').hidden = true; openPk('sym', 'new', { sel: qk.syms.map(x => x.name) }); break; } renderQk(); break; }
-    case 'qkHow': { if (!qk) break; qk.how = v; if (v === 'now') { qk.date = todayId(); qk.min = nowMin(); } if (v === 'woke' || v === 'earlier') { qkPicking = 'start'; $('qkTime').value = pad(Math.floor(qk.min / 60)) + ':' + pad(qk.min % 60); renderQk(); openWheelPicker($('qkTime')); break; } renderQk(); break; }
-    case 'qkState': if (qk) { qk.state = v; if (v === 'ended' && qk.endMin === null) { qk.endMin = nowMin(); qk.endDate = todayId(); } renderQk(); } break;
-    case 'qkBackBy': { if (!qk) break; if (!+v) { qk.how = 'now'; qk.date = todayId(); qk.min = nowMin(); } else { const z = (qk.how === 'now' ? lmNow() : lmOf(qk.date, qk.min)) + +v; qk.how = 'earlier'; qk.date = lmDate(z); qk.min = clk(z); } renderQk(); break; }
-    case 'qkEndPick': if (qk) { qkPicking = 'end'; $('qkTime').value = pad(Math.floor(qk.endMin / 60)) + ':' + pad(qk.endMin % 60); openWheelPicker($('qkTime')); } break;
-    case 'qkSave': if (qk?.step === 'pain' && !num(qk.syms[0].sev) && !qk.syms[0].area) { toast('Pick where it hurts or how bad it is'); break; } qkCommit(true); break;
-    case 'qkArea': { const x = qk?.syms[qk.i]; if (!x) break; x.area = x.area === v ? '' : v; renderQk(); break; }
+    case 'qkBack': { if (!qk) break; if (qk.step === 'start') { qk.step = 'sev'; qk.i = qk.syms.length - 1; } else if (qk.step !== 'pain' && qk.i > 0) qk.i--; else { qk.step = 'pick'; $('qk').hidden = true; openPk('sym', 'new', { sel: qk.syms.map(x => x.name) }); break; } renderQk(); break; }
+    case 'qkHow': { if (!qk) break; if (qk.how === v && v !== 'earlier' && !b.dataset.t && qk.step === 'pain') { qk.how = qk.past ? 'earlier' : 'now'; if (!qk.past) { qk.date = todayId(); qk.min = nowMin(); } renderQk(); break; } qk.how = v; if (v === 'with') { const lw = lastWakeLM(), z = lw ?? lmNow(); qk.date = lmDate(z); qk.min = clk(z); } if (v === 'now') { qk.date = todayId(); qk.min = nowMin(); } if (v === 'woke' || v === 'earlier') { qkPicking = 'start'; $('qkTime').value = pad(Math.floor(qk.min / 60)) + ':' + pad(qk.min % 60); renderQk(); openWheelPicker($('qkTime')); break; } renderQk(); break; }
+    case 'qkState': if (qk) { if (qk.past && v !== qk.state) qk.endSet = false; qk.state = v; if (v === 'ended' && qk.endMin === null) { qk.endMin = nowMin(); qk.endDate = todayId(); } renderQk(); } break;
+    case 'qkBackBy': { if (!qk) break; if (!+v) { qk.how = 'now'; qk.date = todayId(); qk.min = nowMin(); } else { const z = (qk.how === 'now' ? lmNow() : lmOf(qk.date, qk.min)) + +v; qk.how = qk.how === 'woke' ? 'woke' : 'earlier'; qk.date = lmDate(z); qk.min = clk(z); } renderQk(); break; }
+    case 'qkAtT': if (qk) { qk.min = +v; if (qk.how !== 'woke') qk.how = 'earlier'; renderQk(); } break;
+    case 'qkEndPick': if (qk) { qkPicking = 'end'; $('qkTime').value = hmv(qk.past ? clk(qkEndLM(qk)) : qk.endMin); openWheelPicker($('qkTime')); } break;
+    case 'qkSave': if (qk?.step === 'pain' && isPain(qk.syms[0].name) && !num(qk.syms[0].sev) && !qk.syms[0].area) { toast('Pick where it hurts or how bad it is'); break; }
+      if (qk?.past && qk.state === 'open') { const o = openSyms().find(y => qk.syms.some(x => actKey(x.name) === actKey(y.s.name) && (!isPain(x.name) || (y.s.area || '') === (x.area || '')))); if (o) { toast(sNm(o.s) + ' is already going since ' + lmText(o.st ?? lmOf(o.e.date, o.e.min)).replace('today ', '') + '. Set when this one ended.'); break; } }
+      qkCommit(true); break;
+    case 'qkArea': { const x = qk?.syms[qk.i]; if (!x) break; setSpots(x, isPain(x.name) ? (L => L.some(y => y.a === v) ? L.filter(y => y.a !== v) : [...L.filter(y => y.a), { a: v, s: '' }])(spotsOf(x)) : spotTog(spotsOf(x), v)); renderQk(); break; }
+    case 'qkSide': { const x = qk?.syms[qk.i]; if (!x) break; setSpots(x, sideAll(spotsOf(x), v)); renderQk(); break; }
+    case 'qkFace': if (qk) { const x = qk.syms[qk.i], on = qk.face || spotsOf(x).some(y => FACE.includes(y.a)); if (on) setSpots(x, spotsOf(x).filter(y => !FACE.includes(y.a))); qk.face = !on; renderQk(); } break;
+    case 'qkSpS': { const x = qk?.syms[qk.i]; if (!x) break; setSpots(x, spotsOf(x).map(y => y.a === b.dataset.f ? { ...y, s: y.s === v ? '' : v } : y)); renderQk(); break; }
+    case 'bpQk': if (qk) openBp(qk.syms[qk.i], L => { setSpots(qk.syms[qk.i], L); renderQk(); }); break;
+    case 'bpEd': { const x = draft?.d.sym?.[+v]; if (x) openBp(x, L => { setSpots(x, L); dirty = true; renderSecs(); }); break; }
+    case 'bpT': bp.L = bp.L.some(x => x.a === v) ? bp.L.filter(x => x.a !== v) : bpAdd(v); if ($('bpQ').value) $('bpQ').value = ''; renderBp(); break;
+    case 'bpS': bp.L = bp.L.map(y => y.a === b.dataset.f ? { ...y, s: y.s === v ? '' : v } : y); renderBp(); break;
+    case 'bpNew': bpNew(); break;
+    case 'bpSave': { if ($('bpQ').value.trim()) bpNew(); const f = bp.cb, L = bp.L; bp = null; $('bp').hidden = true; f(L); break; }
+    case 'bpClose': bp = null; $('bp').hidden = true; break;
     case 'qkMore': qkCommit(false); break;
     case 'qkClose': qk = null; $('qk').hidden = true; break;
     case 'wkNow': { const e = store.entries[v]; if (e) wkEnd(v, nowMin()); break; }
@@ -3547,9 +3673,10 @@ document.addEventListener('click', async ev => {
     case 'amUp': $('am').hidden = true; openUp(v); break;
     case 'amStop': $('am').hidden = true; actStop(v); break;
     case 'amWake': $('am').hidden = true; openWk(v); break;
-    case 'amAgain': { $('am').hidden = true; const e = store.entries[v]; if (e) { openEditor(e); logAgain(); } break; }
+    case 'amAgain': { $('am').hidden = true; if (store.entries[v]) askAgain(v); break; }
     case 'amDel': { $('am').hidden = true; const old = store.entries[v]; if (!old) break; delete store.entries[v]; persist(); render(); toast('Deleted ' + (summary(old).map(x => x.t).filter(Boolean).join(' · ').slice(0, 40) || 'entry'), () => { store.entries[old.id] = old; persist(); render(); }); break; }
     case 'mornNo': meta.mornAsk = meta.mornAsk || {}; meta.mornAsk[todayId()] = 'no'; Object.keys(meta.mornAsk).forEach(k => { if (k < addDays(todayId(), -14)) delete meta.mornAsk[k]; }); saveMeta(); render(); toast('Good. Have a good day.'); break;
+    case 'mornDone': meta.mornAsk = meta.mornAsk || {}; meta.mornAsk[todayId()] = 'done'; saveMeta(); render(); break;
     case 'mornYes': meta.mornAsk = meta.mornAsk || {}; meta.mornAsk[todayId()] = 'yes'; saveMeta(); startWakeSyms(); break;
     case 'wakeSym': { if (!draft.cats.includes('sym')) { draft.cats.push('sym'); defaults('sym'); } draft.wakeWith = true; renderCats(); renderSecs(); openPicker(); break; }
     case 'symWake': { const x = draft.d.sym[+b.dataset.f]; if (!x) break; if (v) x.wake = v; else delete x.wake;
@@ -3640,6 +3767,7 @@ load(); buildWheel();
 { const fit = () => { const h = $('dock').offsetHeight + document.querySelector('.tabs').offsetHeight; document.documentElement.style.setProperty('--dockH', Math.max(120, h) + 'px'); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('dock')); setTimeout(fit, 50); }
 if (!canStore) toast('This phone is blocking storage. Entries will not be kept.');
 if (Array.isArray(meta.shown) && meta.shown.length) { const S = meta.shown, a = S.includes('pain') && !S.includes('sym'), b = S.includes('wake') && !S.includes('sleep'); if (a || b) { if (a) S.push('sym'); if (b) S.push('sleep'); saveMeta(); } }
+{ const o = new MutationObserver(stkQ); document.querySelectorAll('.ov,.wp').forEach(x => o.observe(x, { attributes: true, attributeFilter: ['hidden', 'class'] })); o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); }
 applyLook(); lockNow(); setTab('today'); snapSoon();
 // iPhone: while the keyboard is open, fit full-screen panels into the space above it so the top bar (Save) stays visible,
 // and hide the bottom Save bar that the keyboard toolbar would cover.

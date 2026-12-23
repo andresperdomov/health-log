@@ -256,3 +256,12 @@
 - "How bad" can be for an earlier time. It is put in order, compared with how bad it was then, and "Ended then" ends it at that time. Updates now have Undo.
 - The full activity form has Started and Ended times. Changing one keeps the other.
 - Tall pop-ups scroll instead of going under the status bar; the time wheel always opens on top.
+
+## Version 40 (Dec 23, 2026)
+- `#stk` date strip (`stkUpd`): Today when scrolled, over every form, other tabs. Amber = not today. Header says Today / Yesterday / N days ago.
+- One symptom = one form (`painHTML`): time, where, how bad, still going, note. Several symptoms still go step by step.
+- Places: `s.spots=[{a,s}]` (side left/right/both), with `s.area` kept as the same thing in words. Read with `spotsOf`, write with `setSpots`. Old names map through `AOLD`. Full list is `#bp`.
+- `ctx.doing` is text for one, a list for several. Always read with `ctxV`.
+- Past days: symptoms end after 1 h unless told otherwise (`pastEnd`, `qkEndLM`); "still going today" is its own button.
+- Log again asks today or same day (`askAgain`). Morning card: Already logged, and hides after a symptom within an hour of waking.
+- Insights: `painTotal` counts every ache together, plus where headaches are.
