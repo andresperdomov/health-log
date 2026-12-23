@@ -273,3 +273,10 @@
 - Future days: `notYet` asks first. Past days: quick times and "Save on Mon., Dec. 21" in every form.
 - One style: `sNm` = "Headache · left temple", dates via `mdDay` / `shortDay`.
 - One-symptom form needs a number, a place or a note.
+
+## Version 42 (Dec 23, 2026)
+- Headache and Migraine forms start with a head picture: `headPic` (form), `headSVG` (drawing), `HZ` (spots, four views), `hdV` (view shown per form). Works like a mirror: your left is on the left. Color follows the number (`HCOL`). Both sides, Whole head, Same as last time. The old buttons are behind "Pick from a list instead" (`meta.headList`).
+- The same picture is in the update sheet and the full body list. A move is saved on the update: `s.ups[].spots`. `s.spots` stays the starting place. Read with `spotsAt` / `spotsEver`; `whereTx` writes "left temple, then whole head".
+- `s.feels`: throbbing, pressing, worse when moving, nausea, light, sound. Optional.
+- Insights and the doctor report: `painTotal().HF` counts per spot, one side or both, and how it felt. The app never names a headache type.
+- New places: Whole head, Base of skull.
