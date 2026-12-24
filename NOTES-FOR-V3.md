@@ -280,3 +280,11 @@
 - `s.feels`: throbbing, pressing, worse when moving, nausea, light, sound. Optional.
 - Insights and the doctor report: `painTotal().HF` counts per spot, one side or both, and how it felt. The app never names a headache type.
 - New places: Whole head, Base of skull.
+
+## Version 43 (Dec 24, 2026)
+- Body picture for symptoms with a place (`hasBody`): `BART` drawings, `BZ` spots, four views, same machinery as the head. Form names ending in B (`qkB`, `bpB`, `insB`) are the body; `picFor` switches to the head picture when the head is tapped (`hdZoom`). Old chips are behind "Pick from a list instead" (`meta.bodyList`).
+- Cycle tracking, off until turned on (`store.profile.cycle`, `cycleMode`): `periods()`, `cycleInfo()`, `cycleDayOf()`, Today card `renderCyc`, one-tap flow `cyQuick`, calendar dots, Insights `cycleCard`, report `rpCycle`. `d.cycle = {flow, cramps, tags, more, temp, note}`. Cramps count toward the day's worst number. No fertile-day guesses.
+- "Worth showing your doctor": `smartCards()` uses fixed published rules only (ICHD-3 menstrual window and medicine days, FIGO cycle limits), each with a source link and "Add to my questions". Never names a diagnosis as fact.
+- Urgent signs after saving: `urgentKind` / `showUrgent` (sudden worst headache, 10 of 10 headache, chest pain, soaking a pad every hour).
+- Copy summary: `summaryText`, editable before copying. No AI or company is named.
+- Test 6 uses the real clock and fails before about 7:10 AM Central. Not a bug in the app.
