@@ -288,3 +288,9 @@
 - Urgent signs after saving: `urgentKind` / `showUrgent` (sudden worst headache, 10 of 10 headache, chest pain, soaking a pad every hour).
 - Copy summary: `summaryText`, editable before copying. No AI or company is named.
 - Test 6 uses the real clock and fails before about 7:10 AM Central. Not a bug in the app.
+
+## Version 44 (Dec 24, 2026)
+- A nap is listed at the time it started: `napSync` keeps the entry time equal to "Fell asleep" in the form, `saveEntry` enforces it, and `napFix` corrects naps saved by older versions when the app opens or a backup is restored. Mixed entries (nap + symptom) are left alone.
+- A nap can't end later than now. A nap that starts later than now asks about yesterday.
+- A full night written down in the evening belongs to last night, not tonight (`autoNight`). A night that isn't over can't be saved with a wake-up time. The made-up "lights out = now" is dropped in that case.
+- Test 6 uses the real clock and can fail early in the morning and late in the evening. Not an app bug.
