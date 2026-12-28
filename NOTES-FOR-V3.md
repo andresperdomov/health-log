@@ -294,3 +294,8 @@
 - A nap can't end later than now. A nap that starts later than now asks about yesterday.
 - A full night written down in the evening belongs to last night, not tonight (`autoNight`). A night that isn't over can't be saved with a wake-up time. The made-up "lights out = now" is dropped in that case.
 - Test 6 uses the real clock and can fail early in the morning and late in the evening. Not an app bug.
+
+## Version 45 (Dec 28, 2026)
+- Buttons under an opened entry: End / Stop / Set wake-up each get a full-width row; Edit and Log again share a row. End buttons use the symptom's name, with the place only when two share a name.
+- Update sheet title no longer runs into Cancel. Favorite tiles in + Add show two lines at most. Small-phone fixes for "Change", "Restore, export…" and the rested labels.
+- `/tmp/scan.py`-style check: load long names, open every screen at 375 and 320 wide, flag buttons that are narrow with 3+ lines, overflow, or break words.
