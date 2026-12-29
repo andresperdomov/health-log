@@ -299,3 +299,9 @@
 - Buttons under an opened entry: End / Stop / Set wake-up each get a full-width row; Edit and Log again share a row. End buttons use the symptom's name, with the place only when two share a name.
 - Update sheet title no longer runs into Cancel. Favorite tiles in + Add show two lines at most. Small-phone fixes for "Change", "Restore, export…" and the rested labels.
 - `/tmp/scan.py`-style check: load long names, open every screen at 375 and 320 wide, flag buttons that are narrow with 3+ lines, overflow, or break words.
+
+## Version 46 (Dec 29, 2026)
+- Insights → "What comes before": `tgRun(name)` compares, inside this one log, how often a symptom started on days with a factor in the 24 hours before against the other days (`tgOutcomes`, `tgHTML`, `tgLines`, `rpTg`). Up to 180 days.
+- Rules: days the symptom was already going are left out; today is left out until it starts; a factor needs 5 days with it and 5 without, and the symptom 5 start days. Fisher's exact test (`fisher`): Likely p<0.01, Possible p<0.10, both only when the rate differs by 1.5x. "No link found" needs 10 days each way.
+- Factors: sleep the night before (`sleepByNight()[day-1]`: nights are keyed by the evening they began), waking tired, pressure change, exercise, mood, stress, anxiety, water, weekend, period window, caffeine, alcohol, top 10 foods, top 5 supplements. Pain medicines are left out on purpose (taken because of the symptom).
+- Also in Copy summary and the doctor report.
