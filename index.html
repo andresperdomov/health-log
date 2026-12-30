@@ -142,7 +142,7 @@ main.wrap{padding-top:12px}
 .tile[aria-pressed=true]{color:#fff}
 .tile[aria-pressed=true] .cic{background:rgba(255,255,255,.25)!important}
 .pks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pk{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left;font-weight:700;font-size:15px}
+.pk{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left;font-weight:700;font-size:clamp(12.5px,4vw,15px);line-height:1.2}.pk>svg,.pk>i{flex:none}
 .pk[aria-pressed=true]{border-color:#0F766E;background:var(--tealbg)}
 .pk .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
 .pk[aria-pressed=true] .ck{background:#0F766E;border-color:#0F766E}
@@ -1679,7 +1679,7 @@ function epHTML() {
   if ((s.helped || []).length) h += '<p class="msg" style="margin:0 4px 12px">Helped: ' + esc(s.helped.join(', ')) + '</p>';
   if ((s.worse || []).length) h += '<p class="msg" style="margin:0 4px 12px">Made it worse: ' + esc(s.worse.join(', ')) + '</p>';
   if (actsAt(st).length) h += '<p class="msg" style="margin:0 4px 12px">Started during ' + esc(actsAt(st).join(', ').toLowerCase()) + '.</p>';
-  h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="flex:1">⏹ End</button><button class="btn ghost" data-a="ogEarlier" data-v="' + k + '" style="flex:1;white-space:nowrap">Ended earlier…</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="flex:1">Update</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="flex:1">Edit entry</button></div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + (open ? '<button class="btn" data-a="ogEnd" data-v="' + k + '" style="grid-column:1/-1">⏹ End now</button><button class="btn ghost" data-a="ogEarlier" data-v="' + k + '" style="padding:0 8px">Ended earlier…</button><button class="btn ghost" data-a="ogUp" data-v="' + k + '" style="padding:0 8px">Update how bad</button>' : '') + '<button class="btn ghost" data-a="epEdit" data-v="' + k + '" style="grid-column:1/-1">Edit entry</button></div>';
   return h;
 }
 let tlZoom = 'week', tlEnd = null, tlSel = null;
@@ -2623,7 +2623,7 @@ function insHTML() {
 }
 
 /* ================= my data ================= */
-const VER = 46;
+const VER = 47;
 async function renderData() { $('cycSub').textContent = cycleOn() ? 'On' : 'Off'; $('dVer').textContent = 'Version ' + VER + ' · screen ' + window.innerHeight + ' of ' + Math.max(screen.height, screen.width) + (document.documentElement.classList.contains('short') ? ' (short)' : '');
   $('oTitle').textContent = 'My data'; $('oSub').textContent = 'Stored only on this iPhone'; $('oExtra').innerHTML = '';
   { const P = tidyNow(); $('tidyRow').hidden = !P.total && !store.tidy; $('tidySub').textContent = P.total || 'undo'; }

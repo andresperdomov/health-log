@@ -305,3 +305,8 @@
 - Rules: days the symptom was already going are left out; today is left out until it starts; a factor needs 5 days with it and 5 without, and the symptom 5 start days. Fisher's exact test (`fisher`): Likely p<0.01, Possible p<0.10, both only when the rate differs by 1.5x. "No link found" needs 10 days each way.
 - Factors: sleep the night before (`sleepByNight()[day-1]`: nights are keyed by the evening they began), waking tired, pressure change, exercise, mood, stress, anxiety, water, weekend, period window, caffeine, alcohol, top 10 foods, top 5 supplements. Pain medicines are left out on purpose (taken because of the symptom).
 - Also in Copy summary and the doctor report.
+
+## Version 47 (Dec 30, 2026)
+- Symptom details: End now gets a full row, "Ended earlier…" and "Update how bad" share a row, Edit entry below.
+- "Categories to show" tiles fit on small phones.
+- The cramped-button check now also opens every sheet, the Symptom details screen, each Insights detail page, and the symptom forms.
