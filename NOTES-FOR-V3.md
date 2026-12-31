@@ -317,3 +317,9 @@
 - "What comes before": for those symptoms `tgRun` switches to `mode:'level'` and compares days above the usual (median) number with the other days that have a number. Days without a number are left out, never assumed.
 - Pain card, report and Copy summary: a plain line for a long-running pain (days present, usual, worst, days lower than usual).
 - No stored data is changed or migrated.
+
+## Version 49: what helped / what made it worse, every time the number changes
+- Daily card: after a tap, if the number moved, the card asks one optional question (up: what made it worse, down: what helped). Answers go on that update (`u.worse`, `u.helped`). `dcAsk`, `dcTag`, `dcAskHTML`.
+- Update how bad: the matching question moves right under the numbers; green "Down from X to Y" note. "Anything helping?" no longer starts pre-ticked; picks are saved on the update and added to the symptom's `helped` list (never removed from it here).
+- `helpOpts(name)`: body pains get Heat, Stretching, Rest, Changing position, Massage first.
+- Insights, "What comes before": "What you noted when the number changed" counts days per answer (`saidOf`).
