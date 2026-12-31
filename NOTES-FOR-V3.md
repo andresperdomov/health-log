@@ -310,3 +310,10 @@
 - Symptom details: End now gets a full row, "Ended earlier…" and "Update how bad" share a row, Edit entry below.
 - "Categories to show" tiles fit on small phones.
 - The cramped-button check now also opens every sheet, the Symptom details screen, each Insights detail page, and the symptom forms.
+
+## Version 48: pain that doesn't go away
+- Today: a once-a-day card for any symptom going 12 h or more with no number yet today ("how is it today?", 0-10, one tap, Undo, "Not now" hides it for the day; 0 ends it). Saves as an ordinary update in `s.ups`. `renderDaily`, `meta.dcSkip`.
+- `symNums(name)`: only the numbers really given (start + updates), by day. `longRuns(ids)`: symptoms present on 7+ days and at least 3x as many days as they started.
+- "What comes before": for those symptoms `tgRun` switches to `mode:'level'` and compares days above the usual (median) number with the other days that have a number. Days without a number are left out, never assumed.
+- Pain card, report and Copy summary: a plain line for a long-running pain (days present, usual, worst, days lower than usual).
+- No stored data is changed or migrated.
